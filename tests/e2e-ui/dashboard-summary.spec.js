@@ -31,6 +31,24 @@ test('net worth shows and confirming the example figures clears the markers', as
     await expect(page.locator('#example-note')).toBeVisible();
     await expect(page.locator('#banner-income-example')).toBeVisible();
 
+    // A save that fails keeps the markers and says so.
+    await page.evaluate(() => {
+        const realSave = window.saveState;
+        window.saveState = () => {
+            window.saveState = realSave;
+            return Promise.reject(new Error('storage full'));
+        };
+    });
+    const dialog = page.waitForEvent('dialog');
+    const failedClick = page
+        .getByRole('button', { name: 'These figures are right for me' })
+        .click();
+    const alertBox = await dialog;
+    expect(alertBox.message()).toContain('Could not save');
+    await alertBox.accept();
+    await failedClick;
+    await expect(page.locator('#example-note')).toBeVisible();
+
     await page
         .getByRole('button', { name: 'These figures are right for me' })
         .click();

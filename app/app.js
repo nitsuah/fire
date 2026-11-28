@@ -214,9 +214,16 @@ function refreshAllUI() {
     if (typeof window.updateNotifUI === 'function') window.updateNotifUI();
 }
 
-function confirmExampleFigures() {
+async function confirmExampleFigures() {
+    const previous = state.assumptionsConfirmed;
     state.assumptionsConfirmed = true;
-    saveState();
+    try {
+        await saveState();
+    } catch (err) {
+        state.assumptionsConfirmed = previous;
+        console.error('Failed to save the confirmed figures:', err);
+        alert('Could not save your confirmation. Please try again.');
+    }
     refreshAllUI();
 }
 
