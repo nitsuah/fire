@@ -200,6 +200,7 @@ async function resyncStateFromServer({ force = false } = {}) {
         resyncPending = true;
         return false;
     }
+    if (syncedRevision === null && isHostedCached()) return false;
     try {
         const res = await fetch('/api/state', { cache: 'no-store' });
         if (!res.ok) return false;
@@ -330,6 +331,10 @@ async function postState(preserveSavedAt = false) {
     // whenever it is reachable (routes/state.js drops a client copy).
     if (syncedRevision === null) recordLocalNetWorthSnapshot();
     localStorage.setItem('fire_tracker_state', JSON.stringify(state));
+
+    // Hosted (a real 404 answered the probe): there is no server to post to.
+    // An unreachable server is not remembered as hosted, so it is still tried.
+    if (syncedRevision === null && isHostedCached()) return;
 
     try {
         const body =

@@ -147,7 +147,7 @@
 
 .privacy-notice {
     font-size: var(--text-xs);
-    color: var(--text-dimmed);
+    color: var(--text-muted);
     text-align: right;
     margin: 0;
     width: 100%;

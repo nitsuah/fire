@@ -27,8 +27,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Site Quick Start now shows configuration before startup, as separate steps (#665).
 - Settings → Projection Defaults now shows the same values as a fresh Projections tab ($25,000 savings, 8% return, 2.5% inflation) from one shared defaults object (#690).
 - "Add CD" now says why nothing was added when maturity is before the start date or the save fails (#691).
+- On the hosted site, saving no longer calls `/api/state`, so adding records stops logging 404 errors (#699).
+- Phone widths: menu rows, header and chart controls have touch areas of at least 44 px (#700).
+- The note at the bottom of the privacy window meets 4.5:1 contrast (#704).
+- The Settings privacy card matches the privacy policy: all opt-in connections, public lookups, where data is stored and the third-party page assets (#695).
 - Relay Worker Wrangler config added (`relay/wrangler.toml`); deploy stays with the owner (#515/#633).
 - Hosted deployments no longer request the self-hosted Stripe status route; self-hosted checks remain unchanged (#632).
+- On the hosted site, marketplace and provider cards (eBay, Etsy, Plaid, CoinTracker, Google Drive) now say plainly that an unavailable connection is not available, without server setup instructions, and eBay points to CSV upload (#693, #694).
+- Removed the static "Sandbox" badge from the Plaid card (#694).
 - Hosted privacy modal now loads the policy from the Pages output directory; a byte-for-byte test keeps the published copy synchronized (#631).
 - The hosted deploy remembers its answer per origin (`fire.deployMode` in `localStorage`, valid for 7 days), so later loads skip the `/api/state` probe and no longer log a 404 each time. A self-hosted answer is never cached (#583).
 - The tax-loss alert names the Insights tab (there is no Taxes tab) and its "Show me" button opens the Tax-Loss Harvesting card (#696).
@@ -40,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The CSV drop-zone text wraps instead of being cut off, and the privacy policy tables no longer scroll the window sideways on phones (#702).
 - The privacy window is a real dialog: it takes focus, makes the page behind it inert, returns focus on close, and closes with Escape once accepted (#703).
 - Privacy modal: the hosted-bridge design link is now an absolute GitHub URL, so it no longer 404s inside the app.
+- The Etsy, Facebook Marketplace, Mercari and Poshmark fee calculators now reject negative values: they show a message, hide results and disable Log Sale, as the eBay calculator does (#692).
 
 ### Added
 - Self-hosted Google Drive backup now has regression coverage for revoked refresh grants and transient refresh failures (#630).
