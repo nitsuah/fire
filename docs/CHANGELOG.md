@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The Pages site links the published 22-second vertical cut (`brag-22s-vert`) under the tour video (#709).
+
 ### Security
 
 - Add regression coverage that the global API-key gate protects Etsy status, toggle, and disconnect routes against missing and incorrect credentials.
@@ -17,15 +20,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - CI: pull requests now run the shared risk guard check (`.github/workflows/risk-guard.yml`) (#638).
 ### Fixed
-- The Etsy, Facebook Marketplace, Mercari and Poshmark fee calculators now reject negative values: they show a message, hide results and disable Log Sale, as the eBay calculator does (#692).
 - Site Quick Start now shows configuration before startup, as separate steps (#665).
+- Settings → Projection Defaults now shows the same values as a fresh Projections tab ($25,000 savings, 8% return, 2.5% inflation) from one shared defaults object (#690).
+- "Add CD" now says why nothing was added when maturity is before the start date or the save fails (#691).
 - Relay Worker Wrangler config added (`relay/wrangler.toml`); deploy stays with the owner (#515/#633).
 - Hosted deployments no longer request the self-hosted Stripe status route; self-hosted checks remain unchanged (#632).
 - Hosted privacy modal now loads the policy from the Pages output directory; a byte-for-byte test keeps the published copy synchronized (#631).
 - The hosted deploy remembers its answer per origin (`fire.deployMode` in `localStorage`, valid for 7 days), so later loads skip the `/api/state` probe and no longer log a 404 each time. A self-hosted answer is never cached (#583).
+- The tax-loss alert names the Insights tab (there is no Taxes tab) and its "Show me" button opens the Tax-Loss Harvesting card (#696).
+- Spending and positions CSV imports and adding an account now report through one non-blocking status message instead of browser alert boxes (#697).
 - `buildProjectionData` no longer throws when `projectionSettings` is missing, so `fire_status_summary` and `get_expenses` answer on a partial state (for example a fresh browser profile on the hosted bridge) instead of failing with a TypeError. A new test calls every MCP tool on the demo seed and on an empty state.
 - `GET/POST /api/sync/ebay/marketplace-account-deletion` answers `503` (not `500`) when the eBay verification token or endpoint URL is unset; a missing `challenge_code` stays `400`. Added `app/404.html` so unknown paths on Pages are a real 404 (#544, #520).
+- The 404 page uses the app theme (#698).
+- The mobile menu now has JSON export, JSON import and Privacy & Terms (#701).
+- The CSV drop-zone text wraps instead of being cut off, and the privacy policy tables no longer scroll the window sideways on phones (#702).
+- The privacy window is a real dialog: it takes focus, makes the page behind it inert, returns focus on close, and closes with Escape once accepted (#703).
 - Privacy modal: the hosted-bridge design link is now an absolute GitHub URL, so it no longer 404s inside the app.
+- The Etsy, Facebook Marketplace, Mercari and Poshmark fee calculators now reject negative values: they show a message, hide results and disable Log Sale, as the eBay calculator does (#692).
 
 ### Added
 - Self-hosted Google Drive backup now has regression coverage for revoked refresh grants and transient refresh failures (#630).
@@ -56,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MCP hosted browser bridge host (child 6): `app/bridge-host.mjs` enforces scope, expiry, idle timeout, reconnect grace, rate limit and call sequencing in the browser itself, keeps the non-extractable session key and approved policy in tab memory only (a reload ends the session), trims `get_transactions` results to the 256 KB frame cap with `truncated`/`nextOffset` and a bounded `byCategory`, and records a metadata-only activity log (#513).
 - Docs for the hosted MCP browser bridge: privacy policy section 6a (including the plaintext-in-memory and compromised-relay disclosure), README hosted section, security-hardening checklist rows (#516).
 - The Side Hustle Hub eBay card shows last success and last attempt (`syncHealthText`, reusable for other connectors).
+
+### Fixed
+- Imported bond funds such as BND show as "Bonds & Bond Funds" in Asset Allocation instead of Equities, using the same rule as the rebalancing tool (#688).
 
 ### Changed
 - The MCP tool core helpers (`finance-calcs`, `aggregates`, `side-gig-tax`, `rebalance-sweep`, `net-worth-history`, `cointracker-merge`, `data-freshness`, `recurring-charges`, `daily-snapshot`) are native ES modules (`.mjs`), so a browser can load them without a bundler; Node 22 loads them from the CommonJS server through `require(esm)`. The page loads them as module scripts with temporary `window` bridges and defers the classic scripts after them (#514).
