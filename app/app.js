@@ -94,7 +94,7 @@ const CSP_ACTIONS = new Set([
     'cancelEditVehicle', 'saveEditRealEstate', 'cancelEditRealEstate', 'saveEditAccount',
     'cancelEditAccount', 'saveEditCD', 'cancelEditCD',
     'toggleChaos', 'rerollChaos', 'toggleChaosProfile',
-    'saveChaosProfile', 'clearChaosProfile',
+    'saveChaosProfile', 'clearChaosProfile', 'confirmExampleFigures',
 ]);
 
 function initCspEventDelegation() {
@@ -205,6 +205,19 @@ function refreshAllUI() {
     renderMonthlyCashFlow();
     calculateAndRenderProjections();
     if (typeof window.updateNotifUI === 'function') window.updateNotifUI();
+}
+
+async function confirmExampleFigures() {
+    const previous = state.assumptionsConfirmed;
+    state.assumptionsConfirmed = true;
+    try {
+        await saveState();
+    } catch (err) {
+        state.assumptionsConfirmed = previous;
+        console.error('Failed to save the confirmed figures:', err);
+        alert('Could not save your confirmation. Please try again.');
+    }
+    refreshAllUI();
 }
 
 /* ==========================================================================
