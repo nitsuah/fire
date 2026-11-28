@@ -105,6 +105,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Add Account form shows crypto and metal fields only for those types (#686).
 - Spending Upload says that uploads do not change Base Monthly Expenses or projections (#687).
 
+### Changed
+- The privacy window opens with a short summary made of sentences from the policy, followed by the unchanged full policy (#683).
+
 ### Removed
 
 - The Estimated Net Worth block in the summary bar and its renderers; net worth stays in the compact bar tooltip. FIRE-eligible assets, target and ETA move into the compact bar tooltip. Positional banner CSS shifted to match (#482).
