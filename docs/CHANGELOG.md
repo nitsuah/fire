@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The tax-loss alert names the Insights tab (there is no Taxes tab) and its "Show me" button opens the Tax-Loss Harvesting card (#696).
 - Spending and positions CSV imports and adding an account now report through one non-blocking status message instead of browser alert boxes (#697).
 - `buildProjectionData` no longer throws when `projectionSettings` is missing, so `fire_status_summary` and `get_expenses` answer on a partial state (for example a fresh browser profile on the hosted bridge) instead of failing with a TypeError. A new test calls every MCP tool on the demo seed and on an empty state.
+- On the hosted site the Stripe card no longer shows server setup instructions (#694).
 - `GET/POST /api/sync/ebay/marketplace-account-deletion` answers `503` (not `500`) when the eBay verification token or endpoint URL is unset; a missing `challenge_code` stays `400`. Added `app/404.html` so unknown paths on Pages are a real 404 (#544, #520).
 - The 404 page uses the app theme (#698).
 - The mobile menu now has JSON export, JSON import and Privacy & Terms (#701).
