@@ -128,6 +128,11 @@
 .privacy-modal-body table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0 var(--space-lg); font-size: var(--text-sm); }
 .privacy-modal-body th { background: rgba(255,255,255,0.04); color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: var(--text-xs); letter-spacing: 0.08em; padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-divider); }
 .privacy-modal-body td { padding: var(--space-sm) var(--space-md); border: 1px solid var(--border-divider); }
+@media (max-width: 768px) {
+    .privacy-modal-body table { table-layout: fixed; overflow-wrap: anywhere; }
+    .privacy-modal-body th, .privacy-modal-body td { padding: var(--space-xs); letter-spacing: normal; }
+}
+.privacy-modal-body code { overflow-wrap: anywhere; }
 .privacy-modal-body hr { border: none; border-top: 1px solid var(--border-divider); margin: var(--space-lg) 0; }
 
 .privacy-modal-footer {
@@ -142,7 +147,7 @@
 
 .privacy-notice {
     font-size: var(--text-xs);
-    color: var(--text-dimmed);
+    color: var(--text-muted);
     text-align: right;
     margin: 0;
     width: 100%;
@@ -1463,6 +1468,16 @@
     background: rgba(255, 255, 255, 0.08);
 }
 
+.notif-link-btn {
+    background: none;
+    border: none;
+    padding: 4px 0 0;
+    color: var(--text-main);
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 13px;
+}
+
 .notif-dropdown-empty {
     color: var(--text-muted);
     font-size: var(--text-sm);
@@ -1827,4 +1842,61 @@
 .mcp-connect-return {
     display: inline-block;
     margin-top: var(--space-md);
+}
+
+/* Dashboard summary: net worth and example-figure markers */
+.dash-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md) var(--space-xl);
+    padding: var(--space-md) var(--space-lg);
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--border-radius-lg);
+}
+
+.dash-net-worth-block {
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-tagline {
+    flex: 1 1 220px;
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.example-note {
+    flex-basis: 100%;
+}
+
+.example-note[hidden] {
+    display: none;
+}
+
+.example-note p {
+    margin: 0 0 var(--space-sm);
+}
+
+.example-note-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.example-tag {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: var(--color-warning, #fbbf24);
+    font-size: var(--text-xs);
+    letter-spacing: normal;
+    text-transform: none;
+    vertical-align: middle;
+}
+
+.example-tag[hidden] {
+    display: none;
 }

@@ -49,7 +49,7 @@
 - **Diversification Suggestion Block** — Allocation-aware tips surfaced inline with the investments view.
 - **Collapse-All Toggle** — Collapses investment rows; cost basis included in facet totals.
 - **Phone-Width Positions** — Symbol, value and PnL only; a + column expands description, quantity, last price and cost basis.
-- **Asset Allocation Drill-Down** — Click a slice (or use the category buttons) to see the accounts, positions, CDs or vehicles behind it; breadcrumb/back navigation.
+- **Asset Allocation Drill-Down** — Click a slice (or use the category buttons) to see the accounts, positions, CDs or vehicles behind it; breadcrumb/back navigation. Imported bond funds (known tickers, or "bond" in the description) have their own slice, matching the rebalancing tool; MCP asset-class totals still count them with equities.
 - **Allocation Filter Reset** — Filter clears automatically when portfolio total is zero.
 
 ## Retirement Projections
@@ -116,7 +116,8 @@
 ## Dashboard & UX
 
 - **Glassmorphic Dark Theme** — High-end HTML5 layout with CSS glassmorphism and HSL color tokens.
-- **Header Summary Bar** — Net Worth, Annual Income, Spend Rate metrics; at narrow widths a single minimalist bar (FIRE progress split by net-worth allocation, hover/tap for breakdown, income and spend), moved into the sidebar in portrait; alerts bell pinned right.
+- **Dashboard Summary** — Current net worth and a one-line description; figures still at their shipped defaults are marked "Example" until changed or confirmed.
+- **Header Summary Bar** — Annual Income and Spend Rate metrics (net worth in the narrow-width breakdown); at narrow widths a single minimalist bar (FIRE progress split by net-worth allocation, hover/tap for breakdown, income and spend), moved into the sidebar in portrait; alerts bell pinned right.
 - **Responsive Navigation** — Collapsible sidebar on desktop; hamburger drawer on phones.
 - **Wide-Screen Layouts** — Dashboard top row (Growth Path, Allocation, Cash & Fixed Income) and Financial Overview cash-flow row at ≥1400px; Retirement Growth Path expander.
 - **Financial Overview** — Net Monthly Cash Flow with collapsible Income Sources / Monthly Expenses; full-width holdings, properties and vehicles.
