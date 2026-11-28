@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The CSV drop-zone text wraps instead of being cut off, and the privacy policy tables no longer scroll the window sideways on phones (#702).
 - The privacy window is a real dialog: it takes focus, makes the page behind it inert, returns focus on close, and closes with Escape once accepted (#703).
 - Privacy modal: the hosted-bridge design link is now an absolute GitHub URL, so it no longer 404s inside the app.
+- The Etsy, Facebook Marketplace, Mercari and Poshmark fee calculators now reject negative values: they show a message, hide results and disable Log Sale, as the eBay calculator does (#692).
 
 ### Added
 - Self-hosted Google Drive backup now has regression coverage for revoked refresh grants and transient refresh failures (#630).
