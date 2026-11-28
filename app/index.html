@@ -89,6 +89,11 @@
                     <svg class="nav-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.54-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.51.24-1.04.56-1.54.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.54.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.51-.24 1.04-.56 1.54-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.03-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
                     <span class="nav-label">Settings</span>
                 </button>
+                <div class="nav-drawer-actions">
+                    <button type="button" class="backup-btn" data-drawer-action="btn-backup-export">Export JSON Backup</button>
+                    <button type="button" class="backup-btn import-btn" data-drawer-action="btn-backup-import-trigger">Import JSON Backup</button>
+                    <button type="button" class="backup-btn privacy-btn" data-drawer-action="btn-nav-privacy">Privacy &amp; Terms</button>
+                </div>
             </nav>
 
             <div class="sidebar-footer">
@@ -115,13 +120,13 @@
             <!-- Top Summary Banner -->
             <header class="header-banner">
                 <div class="header-metric">
-                    <span class="metric-label">Annual Income</span>
+                    <span class="metric-label">Annual Income <span class="example-tag" id="banner-income-example" hidden>Example</span></span>
                     <span class="metric-value" id="banner-gross-income">$0</span>
                     <span class="income-sub-line income-sub-interest" id="banner-interest-income" hidden></span>
                     <span class="income-sub-line" id="banner-side-income">No side income</span>
                 </div>
                 <div class="header-metric">
-                    <span class="metric-label">Annual Spend Rate</span>
+                    <span class="metric-label">Annual Spend Rate <span class="example-tag" id="banner-spend-example" hidden>Example</span></span>
                     <span class="metric-value text-coral" id="banner-spend">$0.00</span>
                 </div>
                 <div class="header-metric">
@@ -159,6 +164,23 @@
             <div class="scroll-container">
                 <!-- TAB: Dashboard -->
                 <section class="tab-pane active" id="tab-dashboard">
+                    <!-- Current net worth and a one-line description of the app -->
+                    <!-- Not a .card: the layout manager must not adopt it. -->
+                    <div class="dash-summary">
+                        <div class="dash-net-worth-block">
+                            <span class="metric-label">Net Worth</span>
+                            <span class="metric-value" id="dash-net-worth">$0.00</span>
+                        </div>
+                        <p class="dash-tagline">fire tracks what you own and owe, and projects when you could retire.</p>
+                        <div class="example-note" id="example-note" hidden>
+                            <p><span class="example-tag">Example</span> <span id="example-note-text"></span></p>
+                            <div class="example-note-actions">
+                                <button type="button" class="action-btn" data-csp-target-click="btn-tab-expenses">Enter my income &amp; spending</button>
+                                <button type="button" class="action-btn" data-csp-click-action="confirmExampleFigures">These figures are right for me</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Two-column body: Left = Growth + Investments | Right = Allocation + Stats + CDs -->
                     <div class="dashboard-body">
                         <!-- LEFT COLUMN -->
@@ -301,6 +323,7 @@
                         <div class="card glass-card">
                             <h2 class="card-title">Net Monthly Cash Flow</h2>
                             <div class="cf-net-container">
+                                <span class="example-tag" id="cf-net-example" hidden>Example figures</span>
                                 <div class="cf-net-value" id="cf-net-value">$0</div>
                                 <div class="cf-net-label" id="cf-net-label">Enter income &amp; expenses to see your monthly net</div>
                                 <div class="cf-bar-wrap mt-4">
@@ -328,7 +351,7 @@
                             </div>
                             <div class="cf-list cf-collapsed" id="cashflow-income-list">
                                 <div class="cf-row">
-                                    <span class="cf-label">Salary / W2 (monthly)</span>
+                                    <span class="cf-label">Salary / W2 (monthly) <button type="button" class="cf-edit" data-csp-click-action="editExpenseField" data-csp-click-value="tax-gross-income" aria-label="Edit gross annual income">Edit</button></span>
                                     <span class="cf-val text-emerald" id="cf-salary">$0</span>
                                 </div>
                                 <div class="cf-row">
@@ -363,14 +386,14 @@
                                 </button>
                             </div>
                             <div class="cf-list cf-collapsed" id="cashflow-expenses-list">
-                                <div class="cf-row"><span class="cf-label">Housing</span><span class="cf-val text-coral" id="cf-housing">$0</span></div>
-                                <div class="cf-row"><span class="cf-label">Utilities</span><span class="cf-val text-coral" id="cf-utilities">$0</span></div>
-                                <div class="cf-row"><span class="cf-label">Food &amp; Groceries</span><span class="cf-val text-coral" id="cf-food">$0</span></div>
-                                <div class="cf-row"><span class="cf-label">Transportation</span><span class="cf-val text-coral" id="cf-transport">$0</span></div>
-                                <div class="cf-row"><span class="cf-label">Healthcare</span><span class="cf-val text-coral" id="cf-healthcare">$0</span></div>
-                                <div class="cf-row"><span class="cf-label">Discretionary</span><span class="cf-val text-coral" id="cf-discretionary">$0</span></div>
-                                <div class="cf-row"><span class="cf-label">Car Insurance</span><span class="cf-val text-coral" id="cf-car-insurance">$0</span></div>
-                                <div class="cf-row"><span class="cf-label">Home / Renters Insurance</span><span class="cf-val text-coral" id="cf-home-insurance">$0</span></div>
+                                <div class="cf-row"><span class="cf-label">Housing <button type="button" class="cf-edit" data-csp-click-action="editExpenseField" data-csp-click-value="exp-housing" aria-label="Edit housing">Edit</button></span><span class="cf-val text-coral" id="cf-housing">$0</span></div>
+                                <div class="cf-row"><span class="cf-label">Utilities <button type="button" class="cf-edit" data-csp-click-action="editExpenseField" data-csp-click-value="exp-utilities" aria-label="Edit utilities">Edit</button></span><span class="cf-val text-coral" id="cf-utilities">$0</span></div>
+                                <div class="cf-row"><span class="cf-label">Food &amp; Groceries <button type="button" class="cf-edit" data-csp-click-action="editExpenseField" data-csp-click-value="exp-food" aria-label="Edit food and groceries">Edit</button></span><span class="cf-val text-coral" id="cf-food">$0</span></div>
+                                <div class="cf-row"><span class="cf-label">Transportation <button type="button" class="cf-edit" data-csp-click-action="editExpenseField" data-csp-click-value="exp-transport" aria-label="Edit transportation">Edit</button></span><span class="cf-val text-coral" id="cf-transport">$0</span></div>
+                                <div class="cf-row"><span class="cf-label">Healthcare <button type="button" class="cf-edit" data-csp-click-action="editExpenseField" data-csp-click-value="exp-healthcare" aria-label="Edit healthcare">Edit</button></span><span class="cf-val text-coral" id="cf-healthcare">$0</span></div>
+                                <div class="cf-row"><span class="cf-label">Discretionary <button type="button" class="cf-edit" data-csp-click-action="editExpenseField" data-csp-click-value="exp-discretionary" aria-label="Edit discretionary spending">Edit</button></span><span class="cf-val text-coral" id="cf-discretionary">$0</span></div>
+                                <div class="cf-row"><span class="cf-label">Car Insurance <button type="button" class="cf-edit" data-csp-click-action="editExpenseField" data-csp-click-value="ins-car-amt" aria-label="Edit car insurance">Edit</button></span><span class="cf-val text-coral" id="cf-car-insurance">$0</span></div>
+                                <div class="cf-row"><span class="cf-label">Home / Renters Insurance <button type="button" class="cf-edit" data-csp-click-action="editExpenseField" data-csp-click-value="ins-home-amt" aria-label="Edit home or renters insurance">Edit</button></span><span class="cf-val text-coral" id="cf-home-insurance">$0</span></div>
                                 <div class="cf-row cf-total-row">
                                     <span class="cf-label font-bold">Total Monthly Expenses</span>
                                     <span class="cf-val text-coral font-bold" id="cf-total-expenses">$0</span>
@@ -387,7 +410,7 @@
 
                             <!-- Unified Add Form -->
                             <div class="card glass-card" data-card-title="Add Accounts &amp; Assets">
-                                <div class="ua-type-tabs">
+                                <div class="ua-type-tabs" id="qs-add-assets">
                                     <button class="ua-tab-btn active" data-ua-tab="csv">Import CSV</button>
                                     <button class="ua-tab-btn" data-ua-tab="account">Account / Asset</button>
                                     <button class="ua-tab-btn" data-ua-tab="cd">Certificate of Deposit</button>
@@ -533,7 +556,7 @@
                                             </div>
                                             <div class="form-group">
                                                 <label for="cd-principal">Principal ($)</label>
-                                                <input type="number" id="cd-principal" min="0" step="0.01" placeholder="0.00" required>
+                                                <input type="number" id="cd-principal" min="0.01" step="0.01" placeholder="0.00" required>
                                             </div>
                                             <div class="form-group">
                                                 <label for="cd-rate">APY (%)</label>
@@ -545,7 +568,8 @@
                                             </div>
                                             <div class="form-group">
                                                 <label for="cd-maturity">Maturity</label>
-                                                <input type="date" id="cd-maturity" required>
+                                                <input type="date" id="cd-maturity" required aria-describedby="cd-form-error">
+                                                <p id="cd-form-error" class="text-coral mt-2" role="alert" hidden></p>
                                             </div>
                                         </div>
                                         <button type="submit" class="primary-btn mt-2">Add CD</button>
@@ -908,6 +932,7 @@
                         <div class="card glass-card">
                             <h2 class="card-title">Spending Upload</h2>
                             <p class="card-subtitle">Upload a Chase, Capital One, or generic (Date/Description/Amount) spending CSV — each transaction is auto-categorized and lands in the table below, fully editable.</p>
+                            <p class="card-subtitle" id="spending-budget-note">Uploads are a record of what you spent. They do not change Base Monthly Expenses or your projections; those come from Basic Budget &amp; Expenses on this tab.</p>
                             <div class="import-drag-zone" id="spending-drag-zone" tabindex="0" role="button" aria-label="Upload spending CSV">
                                 <p>Drag &amp; drop a spending CSV, or click to browse</p>
                                 <input type="file" id="spending-file-input" accept=".csv" class="csp-i-001" aria-label="Spending CSV file">
@@ -1001,7 +1026,7 @@
                         </div>
 
                         <!-- Tax-Loss Harvesting -->
-                        <div class="card glass-card span-2">
+                        <div class="card glass-card span-2" id="tax-harvest-card">
                             <div class="card-title-row">
                                 <h2 class="card-title">Tax-Loss Harvesting Alerts</h2>
                                 <button class="action-btn" data-csp-click-action="renderTaxHarvestTable">Refresh</button>
@@ -1103,7 +1128,7 @@
                                 <button type="button" class="primary-btn mt-3 w-full" id="btn-save-ebay-sale">Log Sale to Side Income History</button>
                             </div>
                             
-                            <p class="text-muted mt-4 csp-i-003">Connect your eBay account from the eBay Sales Sync card in the Side Hustle Hub.</p>
+                            <p class="text-muted mt-4 csp-i-003" id="ebay-calc-connect-note">Connect your eBay account from the eBay Sales Sync card in the Side Hustle Hub.</p>
                             </div><!-- /calc-panel-ebay -->
 
                             <!-- Etsy Panel -->
@@ -1497,7 +1522,7 @@
                                 <button class="scenario-btn" data-offset="-2" data-csp-click-action="applyScenario" data-csp-click-value="-2">🐻 Bear (−2%)</button>
                                 <button class="scenario-btn active" data-offset="0" data-csp-click-action="applyScenario" data-csp-click-value="0">Base Rate</button>
                                 <button class="scenario-btn" data-offset="2" data-csp-click-action="applyScenario" data-csp-click-value="2">🐂 Bull (+2%)</button>
-                                <button type="button" class="chaos-btn" data-csp-click-action="toggleChaos" aria-pressed="false" title="Chaos mode: sprinkle realistic random life events (surgery, new job, windfall…) onto the projection">🌪️ Chaos</button>
+                                <button type="button" id="proj-chaos-btn" class="chaos-btn" data-csp-click-action="toggleChaos" aria-pressed="false" title="Chaos mode: sprinkle realistic random life events (surgery, new job, windfall…) onto the projection">🌪️ Chaos</button>
                                 <button type="button" class="chaos-reroll-btn" data-csp-click-action="rerollChaos" hidden title="Roll a different set of life events" aria-label="Reroll life events">🎲</button>
                                 <button type="button" class="chaos-profile-btn" data-csp-click-action="toggleChaosProfile" aria-controls="chaos-profile-panel" hidden title="Tailor chaos events to your household" aria-label="Tailor chaos events to your household" aria-expanded="false">👤</button>
                             </div>
@@ -1596,15 +1621,15 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="default-annual-savings">Default Annual Savings ($)</label>
-                                    <input type="number" id="default-annual-savings" min="0" step="1000" value="20000" data-csp-change-action="saveProjectionDefaults">
+                                    <input type="number" id="default-annual-savings" min="0" step="1000" value="25000" data-csp-change-action="saveProjectionDefaults">
                                 </div>
                                 <div class="form-group">
                                     <label for="default-expected-return">Default Expected Return (%)</label>
-                                    <input type="number" id="default-expected-return" min="0" max="20" step="0.5" value="7.0" data-csp-change-action="saveProjectionDefaults">
+                                    <input type="number" id="default-expected-return" min="0" max="20" step="0.5" value="8" data-csp-change-action="saveProjectionDefaults">
                                 </div>
                                 <div class="form-group">
                                     <label for="default-inflation">Default Inflation Rate (%)</label>
-                                    <input type="number" id="default-inflation" min="0" max="10" step="0.1" value="3.0" data-csp-change-action="saveProjectionDefaults">
+                                    <input type="number" id="default-inflation" min="0" max="10" step="0.1" value="2.5" data-csp-change-action="saveProjectionDefaults">
                                 </div>
                                 <div class="form-group">
                                     <label for="default-swr">Default SWR (%)</label>
@@ -1677,10 +1702,9 @@
                             <h2 class="card-title">Plaid Transaction Sync</h2>
                             <p class="card-subtitle">Link your accounts via Plaid, then automatically pull bank/card transactions and auto-categorize them into your Expenses tab, using the same categories as CSV imports. While active, manual Fidelity CSV import is disabled to prevent duplicate expenses.</p>
                                 <!-- Plaid Connector -->
-                                <div class="api-connector-panel mt-3">
+                                <div class="api-connector-panel mt-3" id="qs-connect-provider">
                                     <div class="connector-header">
                                         <h3 class="csp-i-012">🔗 Plaid Investments</h3>
-                                        <span class="badge-type badge-cd csp-i-026">Sandbox</span>
                                     </div>
                                     <p class="csp-i-013">Connect brokerage accounts to auto-import holdings and balances.</p>
                                     <button type="button" class="backup-btn import-btn w-full csp-i-027" id="btn-plaid-link">
@@ -1773,14 +1797,13 @@
                                 <button class="backup-btn" data-csp-click-action="openTermsModal">📋 Terms of Use</button>
                             </div>
                             <div class="mt-3 p-3 csp-i-029">
-                                <p class="csp-i-030"><strong>Data Storage:</strong> All financial data is stored locally in your browser (IndexedDB). No data is sent to external servers except for:</p>
+                                <p class="csp-i-030"><strong>Data Storage:</strong> Your financial data is stored in your browser (localStorage), or on your own machine when self-hosted. It leaves only for:</p>
                                 <ul class="csp-i-031">
-                                    <li>eBay API sync (if enabled) - sends only order data to your own eBay account</li>
-                                    <li>Plaid Link (if enabled) - tokens exchanged with Plaid for account aggregation</li>
-                                    <li>CoinTracker (if connected) - read-only wallet balances fetched from CoinTracker; the access token stays encrypted in your browser</li>
-                                    <li>Price quotes - public ticker symbols to Yahoo Finance</li>
+                                    <li>Connections you opt into: eBay and Etsy order sync, Plaid account sync, CoinTracker wallet balances, Stripe sync (self-hosted) and encrypted Google Drive backup</li>
+                                    <li>Lookups when prices or balances refresh: public ticker symbols, ENS names and wallet addresses, never your balances</li>
+                                    <li>An AI assistant you connect through MCP, which receives the tool results you let it read</li>
                                 </ul>
-                                <p class="csp-i-032"><strong>No Tracking:</strong> No analytics, no tracking cookies (a short-lived OAuth cookie is set only while connecting CoinTracker), no third-party scripts. Your data never leaves your device unless you explicitly use an API integration.</p>
+                                <p class="csp-i-032"><strong>No Tracking:</strong> The app adds no analytics or tracking cookies; cookies are used only to make and keep connections you opt into. Loading the page fetches fonts from Google Fonts and chart and Markdown libraries from cdn.jsdelivr.net, with no financial data. The Privacy Policy has the full list.</p>
                             </div>
                         </div>
 
@@ -1789,7 +1812,7 @@
                             <h2 class="card-title">Data Management</h2>
                             <p class="card-subtitle">Export your complete financial profile or import from backup.</p>
                             <div class="grid-organic-2 mt-3">
-                                <button class="backup-btn" data-csp-click-action="exportFullState">📤 Export Full State (JSON)</button>
+                                <button class="backup-btn" id="btn-export-json" data-csp-click-action="exportFullState">📤 Export Full State (JSON)</button>
                                 <button class="backup-btn" data-csp-click-action="exportCSV">📊 Export Holdings (CSV)</button>
                                 <button class="backup-btn import-btn" data-csp-target-click="import-file">📥 Import State (JSON)</button>
                                 <button class="backup-btn import-btn" data-csp-target-click="import-csv-file">📋 Import Holdings (CSV)</button>
@@ -1829,14 +1852,14 @@
 
     <!-- Privacy Policy Modal -->
     <div id="privacy-modal-overlay" class="privacy-modal-overlay">
-        <div class="privacy-modal" id="privacy-modal">
+        <div class="privacy-modal" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" tabindex="-1">
             <div class="privacy-modal-header">
-                <span class="privacy-modal-title">
+                <span class="privacy-modal-title" id="privacy-modal-title">
                     <svg viewBox="0 0 24 24" class="csp-i-036"><path fill="currentColor" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
                     Privacy Policy &amp; Terms of Use
                 </span>
             </div>
-            <div class="privacy-modal-body" id="privacy-modal-body">
+            <div class="privacy-modal-body" id="privacy-modal-body" tabindex="0">
                 <div class="privacy-loading">Loading…</div>
             </div>
             <div class="privacy-modal-footer" id="privacy-modal-footer"></div>
@@ -1899,6 +1922,7 @@
     <!-- Quick Start Model (must load before manager) -->
     <script defer src="lib/quick-start.js"></script>
     <script defer src="lib/quick-start-facts.js"></script>
+    <script defer src="lib/example-figures.js"></script>
     <script defer src="lib/managers/quick-start.js"></script>
     <!-- Main Controller Script -->
     <script defer src="app.js"></script>

@@ -164,21 +164,27 @@ test.describe('Chaos mode', () => {
         await expect(panel).toBeVisible();
         await expect(profileToggle).toHaveAttribute('aria-expanded', 'true');
 
-        const waitForProfileSave = () =>
-            page.waitForResponse(
-                (response) =>
-                    response.url().endsWith('/api/state') &&
-                    response.request().method() === 'POST',
-            );
-        const petsSaved = waitForProfileSave();
-        await page.locator('[data-key="pets"]').selectOption('dog');
-        await petsSaved;
-        const childrenSaved = waitForProfileSave();
-        await page.locator('[data-key="children"]').selectOption('yes');
-        await childrenSaved;
-        const housingSaved = waitForProfileSave();
-        await page.locator('[data-key="housing"]').selectOption('own');
-        await housingSaved;
+        // A hosted deploy has no server to post to, so a save is finished once
+        // the answer is in localStorage.
+        for (const [key, value] of [
+            ['pets', 'dog'],
+            ['children', 'yes'],
+            ['housing', 'own'],
+        ]) {
+            await page.locator(`[data-key="${key}"]`).selectOption(value);
+            await expect
+                .poll(() =>
+                    page.evaluate(
+                        (name) =>
+                            JSON.parse(
+                                localStorage.getItem('fire_tracker_state') ||
+                                    '{}',
+                            ).chaosProfile?.[name],
+                        key,
+                    ),
+                )
+                .toBe(value);
+        }
         await page.reload();
         await page.locator('#btn-tab-projections').click();
         await profileToggle.click();

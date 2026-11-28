@@ -49,7 +49,7 @@
 - **Diversification Suggestion Block** — Allocation-aware tips surfaced inline with the investments view.
 - **Collapse-All Toggle** — Collapses investment rows; cost basis included in facet totals.
 - **Phone-Width Positions** — Symbol, value and PnL only; a + column expands description, quantity, last price and cost basis.
-- **Asset Allocation Drill-Down** — Click a slice (or use the category buttons) to see the accounts, positions, CDs or vehicles behind it; breadcrumb/back navigation.
+- **Asset Allocation Drill-Down** — Click a slice (or use the category buttons) to see the accounts, positions, CDs or vehicles behind it; breadcrumb/back navigation. Imported bond funds (known tickers, or "bond" in the description) have their own slice, matching the rebalancing tool; MCP asset-class totals still count them with equities.
 - **Allocation Filter Reset** — Filter clears automatically when portfolio total is zero.
 
 ## Retirement Projections
@@ -116,7 +116,9 @@
 ## Dashboard & UX
 
 - **Glassmorphic Dark Theme** — High-end HTML5 layout with CSS glassmorphism and HSL color tokens.
-- **Header Summary Bar** — Net Worth, Annual Income, Spend Rate metrics; at narrow widths a single minimalist bar (FIRE progress split by net-worth allocation, hover/tap for breakdown, income and spend), moved into the sidebar in portrait; alerts bell pinned right.
+- **Edit links** — Salary and expense rows on Financial Overview jump to the matching input on Expenses.
+- **Dashboard Summary** — Current net worth and a one-line description; figures still at their shipped defaults are marked "Example" until changed or confirmed.
+- **Header Summary Bar** — Annual Income and Spend Rate metrics (net worth in the narrow-width breakdown); at narrow widths a single minimalist bar (FIRE progress split by net-worth allocation, hover/tap for breakdown, income and spend), moved into the sidebar in portrait; alerts bell pinned right.
 - **Responsive Navigation** — Collapsible sidebar on desktop; hamburger drawer on phones.
 - **Wide-Screen Layouts** — Dashboard top row (Growth Path, Allocation, Cash & Fixed Income) and Financial Overview cash-flow row at ≥1400px; Retirement Growth Path expander.
 - **Financial Overview** — Net Monthly Cash Flow with collapsible Income Sources / Monthly Expenses; full-width holdings, properties and vehicles.
@@ -130,7 +132,8 @@
   - Click a title to collapse a card. Dashboard ＋ Add widget pins cards from other tabs (keyboard-trapped picker that restores focus), ✕ removes cards, ↺ Reset restores a tab.
   - Persisted per browser (`fire_layout_v2`, migrating v1) in `app/lib/layout-manager.js`. CSP-safe: no inline handlers or style attributes.
 - **Milestone Preset Selector** — 5 financial profiles (Conservative, Standard, Aggressive, Barista FIRE, Coast FIRE) with dynamic targets based on user's income/net worth.
-- **Quick Start Hub** — Appears on the Dashboard only after the privacy notice is accepted; six steps (privacy, accounts, retirement assumptions, provider, backup, explore), the first three required and the last three optional; each step links to the existing tab or the Privacy & Terms control; progress is recomputed from real state on every render and is never stored; a provider counts only when its status endpoint reports `connected: true` (hosted deploys that keep credentials in the browser may under-report); "profile" means at least one projection assumption differs from its default; "explore" means Chaos mode was turned on at least once; dismissal is the only thing stored, in `localStorage` key `fire_quick_start_dismissed` (`'1'`), and a "Quick Start" button reopens the card.
+- **Quick Start Hub** — Appears on the Dashboard only after the privacy notice is accepted; six steps (privacy, accounts, retirement assumptions, provider, backup, explore), the first three required and the last three optional; each step opens its tab (or the Privacy & Terms control), then scrolls to, focuses and outlines the control it means; done steps read "✓ Completed"; progress updates as data is saved and when the dashboard is opened, and is never stored; any asset type counts as accounts; a downloaded JSON copy or an authorized Drive connection counts as a backup; a provider counts only when its status endpoint reports `connected: true` (hosted deploys that keep credentials in the browser may under-report); "profile" means at least one projection assumption differs from its default, or the example figures were confirmed; "explore" means Chaos mode was turned on at least once; dismissal is the only thing stored, in `localStorage` key `fire_quick_start_dismissed` (`'1'`), and a "Quick Start" button reopens the card.
+- **PWA Packaging** — Offline access and lightweight installable app.
 
 ## Integrations (UI Ready)
 
@@ -138,6 +141,7 @@
 - **Plaid Link Integration** — Plaid Link SDK embedded for bank/Fidelity aggregation; create-link-token and exchange endpoints.
 - **Vehicle Value Estimates** — Estimate overlay with depreciation model and market data sources; accept/save to vehicle record.
 - **Stripe Connection Card** — Self-hosted only; status (not configured / not connected / connected / partial / failed with error code), last-sync display, recovery hints, and confirm-guarded disconnect that deletes the encrypted restricted key (synced side-gig transactions stay).
+- **Netlify Plaid backend** — Plaid Link, account/position sync, and transaction sync are served on the hosted deploy by `netlify/functions/plaid.mjs` via the `/api/sync/plaid/*` rewrites (PR #146), with unit coverage and a `netlify.toml` routing test. Express and the function share one Plaid service (`app/lib/plaid-service.js`), covered by provider-contract tests on both adapters and a browser smoke test of the Plaid card. A live run on the hosted deploy needs the Plaid env vars set in Netlify.
 
 ## Diversification Intelligence
 
@@ -160,8 +164,5 @@
 
 ## Planned
 
-- **Netlify Plaid backend** — Plaid Link, account/position sync, and transaction sync are served on the hosted deploy by `netlify/functions/plaid.mjs` via the `/api/sync/plaid/*` rewrites (PR #146), with unit coverage and a `netlify.toml` routing test. Express and the function share one Plaid service (`app/lib/plaid-service.js`), covered by provider-contract tests on both adapters and a browser smoke test of the Plaid card. A live run on the hosted deploy needs the Plaid env vars set in Netlify.
-
 - **Tax Drag Estimation Engine** — Custom federal/state bracket support with capital gains configuration.
-- **PWA Packaging** — Offline access and lightweight installable app.
 - **Netlify Functions + Blobs Backend** — Cloud data backend so MCP can read from deployed instance.

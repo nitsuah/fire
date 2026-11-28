@@ -44,6 +44,11 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
 }
 
+/* This sheet loads after csp-inline.css, so restate the hidden state. */
+.fo-form-row.csp-i-001 {
+    display: none;
+}
+
 .fo-form-row .form-group {
     margin-bottom: 0;
 }
@@ -68,8 +73,7 @@
     border-radius: var(--border-radius);
     cursor: pointer;
     transition: var(--transition-fast);
-    white-space: nowrap;
-    flex-shrink: 0;
+    min-width: 0;
 }
 .fo-import-drop:hover,
 .fo-import-drop.drag-over {
@@ -93,6 +97,8 @@
 }
 
 .fo-import-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: var(--text-sm);
     color: rgba(255,255,255,0.55);
 }

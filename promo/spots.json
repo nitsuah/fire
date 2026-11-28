@@ -74,8 +74,8 @@
       "visual": "none"
     },
     {
-      "id": "16-read-only-tools",
-      "title": "16 Read-Only Tools",
+      "id": "20-read-only-tools",
+      "title": "20 Read-Only Tools",
       "category": "MCP Server",
       "screenshots": [],
       "spots": [
@@ -124,6 +124,14 @@
     {
       "id": "passive-income-lab-claude-skill",
       "title": "passive-income-lab Claude Skill",
+      "category": "MCP Server",
+      "screenshots": [],
+      "spots": [],
+      "visual": "none"
+    },
+    {
+      "id": "data-freshness",
+      "title": "Data Freshness",
       "category": "MCP Server",
       "screenshots": [],
       "spots": [],
@@ -256,6 +264,13 @@
         "connect-55s",
         "brag-22s-vert"
       ]
+    },
+    {
+      "id": "net-worth-history",
+      "title": "Net-Worth History",
+      "category": "Net Worth Tracking",
+      "screenshots": [],
+      "spots": []
     },
     {
       "id": "p-l-table",
@@ -594,6 +609,14 @@
       "visual": "none"
     },
     {
+      "id": "server-side-re-price",
+      "title": "Server-Side Re-Price",
+      "category": "Prices",
+      "screenshots": [],
+      "spots": [],
+      "visual": "none"
+    },
+    {
       "id": "jsonata-mapping-templates",
       "title": "JSONata Mapping Templates",
       "category": "Webhook / Sync Framework",
@@ -639,6 +662,14 @@
     {
       "id": "xss-hardening",
       "title": "XSS Hardening",
+      "category": "Privacy",
+      "screenshots": [],
+      "spots": [],
+      "visual": "none"
+    },
+    {
+      "id": "netlify-google-drive-backup",
+      "title": "Netlify Google Drive backup",
       "category": "Privacy",
       "screenshots": [],
       "spots": [],
@@ -774,6 +805,13 @@
       ]
     },
     {
+      "id": "quick-start-hub",
+      "title": "Quick Start Hub",
+      "category": "Dashboard & UX",
+      "screenshots": [],
+      "spots": []
+    },
+    {
       "id": "ebay-oauth-status",
       "title": "eBay OAuth Status",
       "category": "Integrations (UI Ready)",
@@ -793,6 +831,13 @@
     {
       "id": "vehicle-value-estimates",
       "title": "Vehicle Value Estimates",
+      "category": "Integrations (UI Ready)",
+      "screenshots": [],
+      "spots": []
+    },
+    {
+      "id": "stripe-connection-card",
+      "title": "Stripe Connection Card",
       "category": "Integrations (UI Ready)",
       "screenshots": [],
       "spots": []
@@ -898,6 +943,22 @@
       "screenshots": [],
       "spots": [],
       "visual": "none"
+    },
+    {
+      "id": "netlify-plaid-backend",
+      "title": "Netlify Plaid backend",
+      "category": "Integrations (UI Ready)",
+      "screenshots": [],
+      "spots": [],
+      "visual": "none"
+    },
+    {
+      "id": "pwa-packaging",
+      "title": "PWA Packaging",
+      "category": "Dashboard & UX",
+      "screenshots": [],
+      "spots": [],
+      "visual": "none"
     }
   ],
   "spots": [
@@ -915,7 +976,7 @@
         "crypto-accounts",
         "vehicle-tracker",
         "bull-bear-scenario-bands",
-        "16-read-only-tools"
+        "20-read-only-tools"
       ],
       "published": "site/assets/fire-tracker.mp4",
       "rendered": "2026-10-09"
@@ -958,7 +1019,7 @@
         "fee-calculator",
         "ebay-order-sync-compliance",
         "income-logs",
-        "16-read-only-tools",
+        "20-read-only-tools",
         "fire-coach-claude-skill",
         "optional-encryption"
       ],
@@ -1015,7 +1076,7 @@
         "financial-overview-tab",
         "spending-upload",
         "risk-concentration-badges",
-        "16-read-only-tools"
+        "20-read-only-tools"
       ],
       "published": null,
       "rendered": "2026-10-07"
@@ -1032,7 +1093,7 @@
         "income-logs",
         "webhook-deduplication",
         "side-hustle-accelerators",
-        "16-read-only-tools",
+        "20-read-only-tools",
         "etsy-order-sync",
         "mercari-poshmark-fb-marketplace-csv-import"
       ],
@@ -1076,7 +1137,7 @@
         "privacy-modal",
         "customizable-layout-sections",
         "customize",
-        "16-read-only-tools",
+        "20-read-only-tools",
         "fire-coach-claude-skill",
         "settings-page",
         "mobile-responsive-layout"
@@ -1098,7 +1159,7 @@
         "crypto-accounts",
         "vehicle-tracker",
         "bull-bear-scenario-bands",
-        "16-read-only-tools"
+        "20-read-only-tools"
       ],
       "published": "site/assets/brag-22s-vert.mp4",
       "rendered": "2026-10-14"

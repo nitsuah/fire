@@ -200,6 +200,7 @@ async function resyncStateFromServer({ force = false } = {}) {
         resyncPending = true;
         return false;
     }
+    if (syncedRevision === null && isHostedCached()) return false;
     try {
         const res = await fetch('/api/state', { cache: 'no-store' });
         if (!res.ok) return false;
@@ -306,6 +307,8 @@ function recordLocalNetWorthSnapshot(now = new Date()) {
 }
 
 function saveState({ preserveSavedAt = false } = {}) {
+    // Quick Start progress follows the data as soon as it changes.
+    globalThis.refreshQuickStart?.({ cached: true });
     const run = saveQueue.then(
         () => postState(preserveSavedAt),
         () => postState(preserveSavedAt),
@@ -328,6 +331,10 @@ async function postState(preserveSavedAt = false) {
     // whenever it is reachable (routes/state.js drops a client copy).
     if (syncedRevision === null) recordLocalNetWorthSnapshot();
     localStorage.setItem('fire_tracker_state', JSON.stringify(state));
+
+    // Hosted (a real 404 answered the probe): there is no server to post to.
+    // An unreachable server is not remembered as hosted, so it is still tried.
+    if (syncedRevision === null && isHostedCached()) return;
 
     try {
         const body =
@@ -363,20 +370,9 @@ async function postState(preserveSavedAt = false) {
 }
 
 // Backup Export & Import Utility
-document.getElementById('btn-backup-export').addEventListener('click', () => {
-    const dataStr =
-        'data:text/json;charset=utf-8,' +
-        encodeURIComponent(JSON.stringify(state, null, 2));
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', dataStr);
-    downloadAnchor.setAttribute(
-        'download',
-        `fire_tracker_backup_${new Date().toISOString().slice(0, 10)}.json`,
-    );
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-});
+document
+    .getElementById('btn-backup-export')
+    .addEventListener('click', () => exportFullState());
 
 const backupFileTrigger = document.getElementById('btn-backup-import-trigger');
 const backupFileInput = document.getElementById('backup-file-input');
