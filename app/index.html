@@ -1779,14 +1779,13 @@
                                 <button class="backup-btn" data-csp-click-action="openTermsModal">📋 Terms of Use</button>
                             </div>
                             <div class="mt-3 p-3 csp-i-029">
-                                <p class="csp-i-030"><strong>Data Storage:</strong> All financial data is stored locally in your browser (IndexedDB). No data is sent to external servers except for:</p>
+                                <p class="csp-i-030"><strong>Data Storage:</strong> Your financial data is stored in your browser (localStorage), or on your own machine when self-hosted. It leaves only for:</p>
                                 <ul class="csp-i-031">
-                                    <li>eBay API sync (if enabled) - sends only order data to your own eBay account</li>
-                                    <li>Plaid Link (if enabled) - tokens exchanged with Plaid for account aggregation</li>
-                                    <li>CoinTracker (if connected) - read-only wallet balances fetched from CoinTracker; the access token stays encrypted in your browser</li>
-                                    <li>Price quotes - public ticker symbols to Yahoo Finance</li>
+                                    <li>Connections you opt into: eBay and Etsy order sync, Plaid account sync, CoinTracker wallet balances, Stripe sync (self-hosted) and encrypted Google Drive backup</li>
+                                    <li>Lookups when prices or balances refresh: public ticker symbols, ENS names and wallet addresses, never your balances</li>
+                                    <li>An AI assistant you connect through MCP, which receives the tool results you let it read</li>
                                 </ul>
-                                <p class="csp-i-032"><strong>No Tracking:</strong> No analytics, no tracking cookies (a short-lived OAuth cookie is set only while connecting CoinTracker), no third-party scripts. Your data never leaves your device unless you explicitly use an API integration.</p>
+                                <p class="csp-i-032"><strong>No Tracking:</strong> The app adds no analytics or tracking cookies; cookies are used only to make and keep connections you opt into. Loading the page fetches fonts from Google Fonts and chart and Markdown libraries from cdn.jsdelivr.net, with no financial data. The Privacy Policy has the full list.</p>
                             </div>
                         </div>
 
