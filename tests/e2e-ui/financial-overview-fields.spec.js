@@ -34,6 +34,18 @@ test('the account form shows only the fields for the chosen type', async ({
     await expect(metal).toBeVisible();
 });
 
+test('the reveal helper exists even when Quick Start is dismissed', async ({
+    page,
+}) => {
+    await page.evaluate(() =>
+        localStorage.setItem('fire_quick_start_dismissed', '1'),
+    );
+    await page.reload();
+    await page.locator('#btn-tab-financial').click();
+    await page.locator('[data-csp-click-value="exp-food"]').click();
+    await expect(page.locator('#exp-food')).toBeFocused();
+});
+
 for (const field of ['tax-gross-income', 'exp-housing', 'ins-car-amt']) {
     test(`the Edit link for ${field} focuses that input`, async ({ page }) => {
         await page.locator(`[data-csp-click-value="${field}"]`).click();

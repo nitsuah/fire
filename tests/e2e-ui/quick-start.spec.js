@@ -107,10 +107,13 @@ test.describe('Quick Start Hub', () => {
         await page.locator('#btn-tab-dashboard').click();
         await page.locator('#quick-start-steps li').nth(2).click();
         await expect(page.locator('#tab-projections')).toBeVisible();
+        await expect(page.locator('#proj-settings-card')).toBeFocused();
+        await expect(page.locator('#proj-settings-card')).toBeInViewport();
 
         await page.locator('#btn-tab-dashboard').click();
         await page.locator('#quick-start-steps li').nth(3).click();
         await expect(page.locator('#tab-settings')).toBeVisible();
+        await expect(page.locator('#qs-connect-provider')).toBeFocused();
         await expect(page.locator('#qs-connect-provider')).toBeInViewport();
 
         await page.locator('#btn-tab-dashboard').click();
