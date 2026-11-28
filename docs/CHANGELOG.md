@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Settings privacy card matches the privacy policy: all opt-in connections, public lookups, where data is stored and the third-party page assets (#695).
 - Relay Worker Wrangler config added (`relay/wrangler.toml`); deploy stays with the owner (#515/#633).
 - Hosted deployments no longer request the self-hosted Stripe status route; self-hosted checks remain unchanged (#632).
+- `promo/spots.json` lists the shipped features it was missing, and the MCP entry now says 20 tools (#711).
 - On the hosted site, marketplace and provider cards (eBay, Etsy, Plaid, CoinTracker, Google Drive) now say plainly that an unavailable connection is not available, without server setup instructions, and eBay points to CSV upload (#693, #694).
 - Removed the static "Sandbox" badge from the Plaid card (#694).
 - Hosted privacy modal now loads the policy from the Pages output directory; a byte-for-byte test keeps the published copy synchronized (#631).
