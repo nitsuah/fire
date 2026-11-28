@@ -202,6 +202,42 @@ describe('quick start manager', () => {
         );
     });
 
+    it('ignores a render that finishes after a newer one', async () => {
+        globalThis.fetch = async () => ({ ok: false });
+        const { list } = setup(true);
+        // Let the first render finish all its requests before mocking.
+        await new Promise((r) => setTimeout(r, 20));
+        const pending = [];
+        globalThis.fetch = () =>
+            new Promise((resolve) => pending.push(resolve));
+        globalThis.FireQuickStartFacts = {
+            buildQuickStartFacts: ({ providerStatuses }) => ({
+                providers: providerStatuses.some((s) => s?.connected),
+            }),
+        };
+        const settle = async (from, connected) => {
+            // Provider requests go out together; the Drive one follows.
+            for (let i = from; i < from + 6; i++) {
+                while (!pending[i]) await new Promise((r) => setTimeout(r));
+                pending[i]({ ok: true, json: async () => ({ connected }) });
+            }
+        };
+        const older = globalThis.refreshQuickStart();
+        while (pending.length < 5) await new Promise((r) => setTimeout(r));
+        const olderRequests = pending.splice(0);
+        const newer = globalThis.refreshQuickStart();
+        await settle(0, true);
+        await newer;
+        const providerStep = () => list.children[3].className;
+        expect(providerStep()).toContain('done');
+
+        pending.splice(0, pending.length, ...olderRequests);
+        await settle(0, false);
+        await older;
+        expect(providerStep()).toContain('done');
+        delete globalThis.FireQuickStartFacts;
+    });
+
     it('refreshQuickStart shows the card once consent arrives, without new handlers', () => {
         const { els, store } = setup(false);
         expect(els['quick-start-card'].hidden).toBe(true);

@@ -215,6 +215,7 @@ async function confirmExampleFigures() {
         await saveState();
     } catch (err) {
         state.assumptionsConfirmed = previous;
+        window.refreshQuickStart?.({ cached: true });
         console.error('Failed to save the confirmed figures:', err);
         alert('Could not save your confirmation. Please try again.');
     }

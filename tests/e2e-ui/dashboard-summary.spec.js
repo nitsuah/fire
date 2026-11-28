@@ -31,12 +31,18 @@ test('net worth shows and confirming the example figures clears the markers', as
     await expect(page.locator('#example-note')).toBeVisible();
     await expect(page.locator('#banner-income-example')).toBeVisible();
 
-    // A save that fails keeps the markers and says so.
+    // A save that fails keeps the markers, rolls Quick Start back and says so.
+    const profileStep = page.locator('#quick-start-steps li').nth(2);
     await page.evaluate(() => {
-        const realSave = window.saveState;
-        window.saveState = () => {
-            window.saveState = realSave;
-            return Promise.reject(new Error('storage full'));
+        state.projectionSettings = {
+            ...window.FireQuickStartFacts.DEFAULT_PROJECTION,
+        };
+        const realSetItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+            if (key !== 'fire_tracker_state')
+                return realSetItem.call(this, key, value);
+            Storage.prototype.setItem = realSetItem;
+            throw new Error('storage full');
         };
     });
     const dialog = page.waitForEvent('dialog');
@@ -48,6 +54,7 @@ test('net worth shows and confirming the example figures clears the markers', as
     await alertBox.accept();
     await failedClick;
     await expect(page.locator('#example-note')).toBeVisible();
+    await expect(profileStep).not.toContainText('Completed');
 
     await page
         .getByRole('button', { name: 'These figures are right for me' })

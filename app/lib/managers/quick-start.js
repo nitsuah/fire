@@ -114,6 +114,15 @@
     function revealTarget(id) {
         const el = id && root.document.getElementById(id);
         if (!el) return;
+        // The layout manager can pin a card to another tab or collapse it.
+        const pane = el.closest('.tab-pane');
+        if (pane && !pane.classList.contains('active'))
+            root.document
+                .getElementById(pane.id.replace(/^tab-/, 'btn-tab-'))
+                ?.click();
+        const collapsed = el.closest('.card.lm-collapsed');
+        if (collapsed)
+            root.LayoutManager?.setCollapsed(collapsed.dataset.lmId, false);
         if (
             !el.matches('button, a[href], input, select, textarea') &&
             !el.hasAttribute('tabindex')
@@ -201,9 +210,11 @@
         }
 
         let statuses = null;
+        let renderCount = 0;
 
         // { cached: true } recomputes from the last status answers.
         async function render(options) {
+            const sequence = ++renderCount;
             keepReopenBesideCard();
             const consented = !!readKey(CONSENT_KEY);
             const dismissed = readKey(DISMISS_KEY) === '1';
@@ -218,7 +229,8 @@
             if (!statuses || options?.cached !== true)
                 statuses = fetchStatuses();
             const facts = await loadFacts(statuses);
-            renderSteps(facts);
+            // A newer render may already have painted newer answers.
+            if (sequence === renderCount) renderSteps(facts);
         }
 
         function renderSync() {

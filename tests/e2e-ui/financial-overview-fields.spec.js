@@ -54,6 +54,25 @@ for (const field of ['tax-gross-income', 'exp-housing', 'ins-car-amt']) {
     });
 }
 
+for (const [name, move] of [
+    ['collapsed', 'setCollapsed'],
+    ['pinned to the Dashboard', 'borrow'],
+]) {
+    test(`Edit reaches an input whose card is ${name}`, async ({ page }) => {
+        await page.evaluate((method) => {
+            const card = document
+                .getElementById('tax-gross-income')
+                .closest('.card');
+            // Not persisted, so later specs keep the default layout.
+            window.LayoutManager.save = () => {};
+            window.LayoutManager[method](card.dataset.lmId, true, false);
+        }, move);
+        await page.locator('[data-csp-click-value="tax-gross-income"]').click();
+        await expect(page.locator('#tax-gross-income')).toBeFocused();
+        await expect(page.locator('#tax-gross-income')).toBeInViewport();
+    });
+}
+
 test('Spending Upload says uploads do not change the budget', async ({
     page,
 }) => {
