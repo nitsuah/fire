@@ -133,6 +133,7 @@
   - Persisted per browser (`fire_layout_v2`, migrating v1) in `app/lib/layout-manager.js`. CSP-safe: no inline handlers or style attributes.
 - **Milestone Preset Selector** — 5 financial profiles (Conservative, Standard, Aggressive, Barista FIRE, Coast FIRE) with dynamic targets based on user's income/net worth.
 - **Quick Start Hub** — Appears on the Dashboard only after the privacy notice is accepted; six steps (privacy, accounts, retirement assumptions, provider, backup, explore), the first three required and the last three optional; each step opens its tab (or the Privacy & Terms control), then scrolls to, focuses and outlines the control it means; done steps read "✓ Completed"; progress updates as data is saved and when the dashboard is opened, and is never stored; any asset type counts as accounts; a downloaded JSON copy or an authorized Drive connection counts as a backup; a provider counts only when its status endpoint reports `connected: true` (hosted deploys that keep credentials in the browser may under-report); "profile" means at least one projection assumption differs from its default, or the example figures were confirmed; "explore" means Chaos mode was turned on at least once; dismissal is the only thing stored, in `localStorage` key `fire_quick_start_dismissed` (`'1'`), and a "Quick Start" button reopens the card.
+- **PWA Packaging** — Offline access and lightweight installable app.
 
 ## Integrations (UI Ready)
 
@@ -140,6 +141,7 @@
 - **Plaid Link Integration** — Plaid Link SDK embedded for bank/Fidelity aggregation; create-link-token and exchange endpoints.
 - **Vehicle Value Estimates** — Estimate overlay with depreciation model and market data sources; accept/save to vehicle record.
 - **Stripe Connection Card** — Self-hosted only; status (not configured / not connected / connected / partial / failed with error code), last-sync display, recovery hints, and confirm-guarded disconnect that deletes the encrypted restricted key (synced side-gig transactions stay).
+- **Netlify Plaid backend** — Plaid Link, account/position sync, and transaction sync are served on the hosted deploy by `netlify/functions/plaid.mjs` via the `/api/sync/plaid/*` rewrites (PR #146), with unit coverage and a `netlify.toml` routing test. Express and the function share one Plaid service (`app/lib/plaid-service.js`), covered by provider-contract tests on both adapters and a browser smoke test of the Plaid card. A live run on the hosted deploy needs the Plaid env vars set in Netlify.
 
 ## Diversification Intelligence
 
@@ -162,8 +164,5 @@
 
 ## Planned
 
-- **Netlify Plaid backend** — Plaid Link, account/position sync, and transaction sync are served on the hosted deploy by `netlify/functions/plaid.mjs` via the `/api/sync/plaid/*` rewrites (PR #146), with unit coverage and a `netlify.toml` routing test. Express and the function share one Plaid service (`app/lib/plaid-service.js`), covered by provider-contract tests on both adapters and a browser smoke test of the Plaid card. A live run on the hosted deploy needs the Plaid env vars set in Netlify.
-
 - **Tax Drag Estimation Engine** — Custom federal/state bracket support with capital gains configuration.
-- **PWA Packaging** — Offline access and lightweight installable app.
 - **Netlify Functions + Blobs Backend** — Cloud data backend so MCP can read from deployed instance.
