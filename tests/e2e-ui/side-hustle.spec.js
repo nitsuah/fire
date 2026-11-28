@@ -229,6 +229,9 @@ test.describe('Platform Fee Calculator', () => {
                 cost: 2,
                 net: 7,
             };
+            // The test server's ledger is shared: other tests log $10 sales too,
+            // so only rows added here count.
+            const existing = new Set(state.sideGigLedger.map((e) => e.id));
             const first = logCalculatorSale('Mercari', sale);
             await logCalculatorSale('Poshmark', sale);
             failFirst(new Error('disk full'));
@@ -236,8 +239,10 @@ test.describe('Platform Fee Calculator', () => {
             // eslint-disable-next-line no-global-assign
             saveState = realSave;
             return state.sideGigLedger
-                .filter((e) =>
-                    /^(Mercari|Poshmark) Sale: \$10 Item$/.test(e.desc),
+                .filter(
+                    (e) =>
+                        !existing.has(e.id) &&
+                        /^(Mercari|Poshmark) Sale: \$10 Item$/.test(e.desc),
                 )
                 .map((e) => e.category);
         });

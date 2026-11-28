@@ -1004,11 +1004,13 @@ function validateCalcInputs(prefix, fields, extraInvalid = []) {
         const input = document.getElementById(id);
         const raw = input.value.trim();
         const value = Number(raw);
+        // A half-typed number ("1e") reads as '' but is not a blank field.
         const bad =
-            raw !== '' &&
-            (!Number.isFinite(value) ||
-                value < 0 ||
-                (max !== undefined && value > max));
+            input.validity.badInput ||
+            (raw !== '' &&
+                (!Number.isFinite(value) ||
+                    value < 0 ||
+                    (max !== undefined && value > max)));
         const range =
             max === undefined ? 'zero or greater' : `between 0 and ${max}`;
         input.setCustomValidity(bad ? `${label} must be ${range}.` : '');
