@@ -345,3 +345,21 @@
 .mit-value.is-up { color: var(--color-success); }
 .mit-value.is-down { color: var(--color-danger); }
 .chaos-chip-cause { color: var(--text-muted); font-style: italic; }
+
+/* Phone widths: menu rows, header and chart controls get 44px touch areas. */
+@media (max-width: 768px) {
+    .nav-btn,
+    .notif-bell-btn,
+    .sidebar-collapse-btn,
+    .period-btn,
+    .platform-tab-btn,
+    .proj-preset-btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    .notif-bell-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
