@@ -947,7 +947,7 @@
     {
       "id": "netlify-plaid-backend",
       "title": "Netlify Plaid backend",
-      "category": "Planned",
+      "category": "Integrations (UI Ready)",
       "screenshots": [],
       "spots": [],
       "visual": "none"
@@ -955,7 +955,7 @@
     {
       "id": "pwa-packaging",
       "title": "PWA Packaging",
-      "category": "Planned",
+      "category": "Dashboard & UX",
       "screenshots": [],
       "spots": [],
       "visual": "none"
