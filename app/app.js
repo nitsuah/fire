@@ -95,6 +95,7 @@ const CSP_ACTIONS = new Set([
     'cancelEditAccount', 'saveEditCD', 'cancelEditCD',
     'toggleChaos', 'rerollChaos', 'toggleChaosProfile',
     'saveChaosProfile', 'clearChaosProfile', 'confirmExampleFigures',
+    'editExpenseField',
 ]);
 
 function initCspEventDelegation() {
@@ -214,10 +215,17 @@ async function confirmExampleFigures() {
         await saveState();
     } catch (err) {
         state.assumptionsConfirmed = previous;
+        window.refreshQuickStart?.({ cached: true });
         console.error('Failed to save the confirmed figures:', err);
         alert('Could not save your confirmation. Please try again.');
     }
     refreshAllUI();
+}
+
+// Financial Overview's read-only rows: open Expenses at the matching input.
+function editExpenseField(inputId) {
+    document.getElementById('btn-tab-expenses')?.click();
+    setTimeout(() => window.revealControl?.(inputId), 0);
 }
 
 /* ==========================================================================
@@ -468,6 +476,12 @@ function exportFullState() {
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
+    try {
+        localStorage.setItem('fire_json_export_at', new Date().toISOString());
+    } catch {
+        /* storage unavailable: the backup step just stays open */
+    }
+    window.refreshQuickStart?.({ cached: true });
 }
 
 function exportCSV() {

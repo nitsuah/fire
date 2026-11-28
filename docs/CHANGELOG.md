@@ -97,6 +97,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stripe (self-hosted): document the encrypted restricted-key credential/status contract and local-only disconnect; live provider verification and hosted credential storage remain unavailable (#409).
 - Settings gains a Stripe connection card showing status and last sync, with a confirm-guarded disconnect (#349).
 
+### Fixed
+- Each Quick Start step scrolls to, focuses and outlines its control; the Chaos Mode step now opens Projections, where the button is (#680).
+- Downloading a JSON copy completes the Quick Start backup step, so hosted visitors can finish it (#681).
+- Quick Start progress updates as you work, marks done steps with "✓ Completed", counts every asset type and accepts confirmed example figures (#682).
+- Financial Overview's salary and expense rows have "Edit" links that focus the matching input on Expenses (#685).
+- The Add Account form shows crypto and metal fields only for those types (#686).
+- Spending Upload says that uploads do not change Base Monthly Expenses or projections (#687).
+
 ### Removed
 
 - The Estimated Net Worth block in the summary bar and its renderers; net worth stays in the compact bar tooltip. FIRE-eligible assets, target and ETA move into the compact bar tooltip. Positional banner CSS shifted to match (#482).
