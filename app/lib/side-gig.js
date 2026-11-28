@@ -910,6 +910,8 @@ async function loadPlaidSettingsPanel(note = null) {
     const statusEl = document.getElementById('settings-plaid-status');
     const syncBtn = document.getElementById('btn-plaid-sync-now');
     if (!toggle || !statusEl) return;
+    // Paint from the right backend: wait (bounded) for the deploy mode.
+    if (typeof FireDeployMode !== 'undefined') await FireDeployMode.whenKnown();
     try {
         const { res, data } = await plaidRequest('/api/sync/plaid/status');
         if (!res.ok)

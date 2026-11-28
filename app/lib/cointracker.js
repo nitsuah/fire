@@ -85,6 +85,8 @@ async function ctRefreshStatus() {
         // to whether this browser still holds a blob.
         ctStatus = null;
     }
+    // The wording depends on the deploy mode, so wait (bounded) for it.
+    await globalThis.FireDeployMode?.whenKnown();
     renderCoinTrackerCard();
 }
 
