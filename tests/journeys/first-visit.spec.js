@@ -47,7 +47,7 @@ test(
                 await settle(page);
                 await expect(page.locator('#quick-start-card')).toBeVisible();
                 await expect(page.locator('#quick-start-progress')).toHaveText(
-                    /^[1-5] of 6 done$/,
+                    /^[1-5] of 6 done( · essentials completed)?$/,
                 );
                 await expect(
                     page.locator('#quick-start-steps li', {
