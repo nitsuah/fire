@@ -120,7 +120,7 @@ describe('resolveMetalValue', () => {
         );
     });
 
-    it('throws 502 with a clean message when Yahoo returns non-JSON', async () => {
+    it('Yahoo non-JSON: clean 502', async () => {
         const htmlError = new SyntaxError('<html>upstream</html>');
         vi.stubGlobal(
             'fetch',
@@ -137,7 +137,7 @@ describe('resolveMetalValue', () => {
         expect(err.message).not.toContain('<html>');
     });
 
-    it('throws 502 when the Yahoo body stream fails with a non-SyntaxError', async () => {
+    it('Yahoo body-stream failure: clean 502', async () => {
         vi.stubGlobal(
             'fetch',
             vi.fn().mockResolvedValue({
@@ -152,7 +152,7 @@ describe('resolveMetalValue', () => {
         expect(err.message).not.toContain('terminated');
     });
 
-    it('falls back to Yahoo when metals.dev returns non-JSON and Yahoo is valid', async () => {
+    it('metals.dev non-JSON: falls back to Yahoo', async () => {
         process.env.METALS_API_KEY = 'test-key';
         const htmlError = new SyntaxError('<html>upstream</html>');
         const fetchMock = vi
