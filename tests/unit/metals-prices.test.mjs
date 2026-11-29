@@ -126,7 +126,9 @@ describe('resolveMetalValue', () => {
             'fetch',
             vi.fn().mockResolvedValue({
                 ok: true,
-                json: async () => { throw htmlError; },
+                json: async () => {
+                    throw htmlError;
+                },
             }),
         );
         await expect(resolveMetalValue('gold', 1)).rejects.toThrow(
@@ -144,7 +146,9 @@ describe('resolveMetalValue', () => {
             .fn()
             .mockResolvedValueOnce({
                 ok: true,
-                json: async () => { throw htmlError; },
+                json: async () => {
+                    throw htmlError;
+                },
             })
             .mockResolvedValueOnce({
                 ok: true,
