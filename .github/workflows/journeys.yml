@@ -19,18 +19,41 @@ on:
       - 'promo/demo-mocks.js'
       - '.github/workflows/journeys.yml'
 
-permissions:
-  contents: write # bot/journeys branch only
-  issues: write
+permissions: {}
 
 concurrency:
   group: journeys-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  journeys:
-    uses: nitsuah/.github/.github/workflows/journeys.yml@main
+  # Pull requests run repo code and only print a summary, so they get a
+  # read-only token.
+  journeys-pr:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      issues: read
+    uses: nitsuah/.github/.github/workflows/journeys.yml@908566a08bfd75a22d9d86fff9d4ddfb9b5cb535 # main 2026-11-29
     with:
+      kit-ref: 908566a08bfd75a22d9d86fff9d4ddfb9b5cb535 # same commit as the workflow ref above; bump both together
+      # Keep in step with @playwright/test in package.json.
+      image: mcr.microsoft.com/playwright:v1.65.1-jammy
+      command: npm run test:journeys
+      features: promo/spots.json
+      repro: |
+        docker build -f config/Dockerfile.playwright -t fire-playwright-e2e .
+        docker run --rm -e CI=true fire-playwright-e2e npm run test:journeys
+
+  # Nightly and manual runs file and close bot:journey issues and update the
+  # bot/journeys branch.
+  journeys:
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: write # bot/journeys branch only
+      issues: write
+    uses: nitsuah/.github/.github/workflows/journeys.yml@908566a08bfd75a22d9d86fff9d4ddfb9b5cb535 # main 2026-11-29
+    with:
+      kit-ref: 908566a08bfd75a22d9d86fff9d4ddfb9b5cb535 # same commit as the workflow ref above; bump both together
       # Keep in step with @playwright/test in package.json.
       image: mcr.microsoft.com/playwright:v1.65.1-jammy
       command: npm run test:journeys
