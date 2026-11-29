@@ -119,4 +119,63 @@ describe('resolveMetalValue', () => {
             /failed \(503\)/,
         );
     });
+
+    it('Yahoo non-JSON: clean 502', async () => {
+        const htmlError = new SyntaxError('<html>upstream</html>');
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: true,
+                json: async () => {
+                    throw htmlError;
+                },
+            }),
+        );
+        const err = await resolveMetalValue('gold', 1).catch((e) => e);
+        expect(err.status).toBe(502);
+        expect(err.message).toMatch(/Yahoo returned an unreadable reply/);
+        expect(err.message).not.toContain('<html>');
+    });
+
+    it('Yahoo body-stream failure: clean 502', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: true,
+                json: async () => {
+                    throw new TypeError('terminated');
+                },
+            }),
+        );
+        const err = await resolveMetalValue('gold', 1).catch((e) => e);
+        expect(err.status).toBe(502);
+        expect(err.message).not.toContain('terminated');
+    });
+
+    it('metals.dev non-JSON: falls back to Yahoo', async () => {
+        process.env.METALS_API_KEY = 'test-key';
+        const htmlError = new SyntaxError('<html>upstream</html>');
+        const fetchMock = vi
+            .fn()
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => {
+                    throw htmlError;
+                },
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({
+                    chart: {
+                        result: [{ meta: { regularMarketPrice: 2200 } }],
+                    },
+                }),
+            });
+        vi.stubGlobal('fetch', fetchMock);
+
+        const result = await resolveMetalValue('gold', 1);
+        expect(result.usdValue).toBeCloseTo(2090, 6);
+        expect(result.source).toBe('yahoo-finance');
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
 });
