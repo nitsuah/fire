@@ -140,6 +140,29 @@ describe('resolveEns', () => {
         const calledUrl = fetch.mock.calls[0][0];
         expect(calledUrl).toMatch(/\/you\.eth$/);
     });
+
+    it('rejects with status 502 when JSON parse fails', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: true,
+                status: 200,
+                json: async () => {
+                    throw new SyntaxError('<html>upstream</html>');
+                },
+            }),
+        );
+
+        await expect(cb.resolveEns('you.eth')).rejects.toMatchObject({
+            status: 502,
+        });
+
+        try {
+            await cb.resolveEns('you.eth');
+        } catch (err) {
+            expect(err.message).not.toContain('<html>');
+        }
+    });
 });
 
 describe('resolveCryptoValue ticker path', () => {
@@ -268,6 +291,52 @@ describe('resolveCryptoValue ticker path', () => {
 
         await expect(cb.resolveCryptoValue('ETH', 2)).rejects.toMatchObject({
             status: 504,
+        });
+    });
+
+    it('rejects with status 502 when JSON parse fails for non-stablecoin', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: true,
+                status: 200,
+                json: async () => {
+                    throw new SyntaxError('<html>upstream</html>');
+                },
+            }),
+        );
+
+        await expect(cb.resolveCryptoValue('BTC', 1)).rejects.toMatchObject({
+            status: 502,
+        });
+
+        try {
+            await cb.resolveCryptoValue('BTC', 1);
+        } catch (err) {
+            expect(err.message).not.toContain('<html>');
+        }
+    });
+
+    it('returns usdValue 2 for stablecoin when JSON parse fails', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: true,
+                status: 200,
+                json: async () => {
+                    throw new SyntaxError('<html>upstream</html>');
+                },
+            }),
+        );
+
+        const result = await cb.resolveCryptoValue('USDC', 2);
+
+        expect(result).toEqual({
+            usdValue: 2,
+            price: 1,
+            quantity: 2,
+            ticker: 'USDC',
+            source: 'stablecoin-peg',
         });
     });
 });
