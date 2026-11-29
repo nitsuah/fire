@@ -400,7 +400,9 @@ const nonJsonReply = {
     ok: true,
     status: 200,
     json: async () => {
-        throw new SyntaxError('Unexpected token < in JSON: <html>upstream</html>');
+        throw new SyntaxError(
+            'Unexpected token < in JSON: <html>upstream</html>',
+        );
     },
 };
 
