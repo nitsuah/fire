@@ -131,12 +131,25 @@ describe('resolveMetalValue', () => {
                 },
             }),
         );
-        await expect(resolveMetalValue('gold', 1)).rejects.toThrow(
-            /Yahoo returned an unreadable reply/,
+        const err = await resolveMetalValue('gold', 1).catch((e) => e);
+        expect(err.status).toBe(502);
+        expect(err.message).toMatch(/Yahoo returned an unreadable reply/);
+        expect(err.message).not.toContain('<html>');
+    });
+
+    it('throws 502 when the Yahoo body stream fails with a non-SyntaxError', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: true,
+                json: async () => {
+                    throw new TypeError('terminated');
+                },
+            }),
         );
-        await expect(resolveMetalValue('gold', 1)).rejects.toThrow(
-            expect.objectContaining({ status: 502 }),
-        );
+        const err = await resolveMetalValue('gold', 1).catch((e) => e);
+        expect(err.status).toBe(502);
+        expect(err.message).not.toContain('terminated');
     });
 
     it('falls back to Yahoo when metals.dev returns non-JSON and Yahoo is valid', async () => {

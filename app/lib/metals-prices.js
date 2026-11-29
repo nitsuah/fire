@@ -49,13 +49,14 @@ async function fetchFromMetalsDev(metal, apiKey) {
     try {
         data = await res.json();
     } catch (err) {
-        if (err instanceof SyntaxError) {
-            throw Object.assign(
-                new Error('metals.dev returned an unreadable reply'),
-                { status: 502 },
-            );
-        }
-        throw err;
+        // Any body failure (bad JSON, a dropped or aborted stream) is a clean 502;
+        // the upstream text stays out of the message and rides along as `cause`.
+        throw Object.assign(
+            new Error('metals.dev returned an unreadable reply', {
+                cause: err,
+            }),
+            { status: 502 },
+        );
     }
     const price = data?.metals?.[metal];
     if (!Number.isFinite(price)) {
@@ -92,13 +93,14 @@ async function fetchFromYahoo(metal) {
             try {
                 data = await res.json();
             } catch (err) {
-                if (err instanceof SyntaxError) {
-                    throw Object.assign(
-                        new Error('Yahoo returned an unreadable reply'),
-                        { status: 502 },
-                    );
-                }
-                throw err;
+                // Any body failure (bad JSON, a dropped or aborted stream) is a clean 502;
+                // the upstream text stays out of the message and rides along as `cause`.
+                throw Object.assign(
+                    new Error('Yahoo returned an unreadable reply', {
+                        cause: err,
+                    }),
+                    { status: 502 },
+                );
             }
             const price = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
             if (Number.isFinite(price)) {
