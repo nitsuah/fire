@@ -395,3 +395,61 @@ describe('fetchYahooChart', () => {
         expect(f).not.toHaveBeenCalled();
     });
 });
+
+const nonJsonReply = {
+    ok: true,
+    status: 200,
+    json: async () => {
+        throw new SyntaxError(
+            'Unexpected token < in JSON: <html>upstream</html>',
+        );
+    },
+};
+
+describe('non-JSON provider replies', () => {
+    it('yahoo default resolves to {}', async () => {
+        mockFetch({ 'query1.finance.yahoo.com': nonJsonReply });
+        expect(await fetchPrices(['AAPL'])).toEqual({});
+    });
+
+    it('alphavantage then yahoo both non-JSON resolves to {}', async () => {
+        process.env.PRICE_PROVIDER = 'alphavantage';
+        mockFetch({
+            'alphavantage.co': nonJsonReply,
+            'query1.finance.yahoo.com': nonJsonReply,
+        });
+        expect(await fetchPrices(['AAPL'])).toEqual({});
+    });
+
+    it('polygon then yahoo both non-JSON resolves to {}', async () => {
+        process.env.PRICE_PROVIDER = 'polygon';
+        mockFetch({
+            'api.polygon.io': nonJsonReply,
+            'query1.finance.yahoo.com': nonJsonReply,
+        });
+        expect(await fetchPrices(['AAPL'])).toEqual({});
+    });
+
+    it('fetchYahooChart skips AAPL non-JSON and returns MSFT only', async () => {
+        const validChart = json({
+            chart: {
+                result: [
+                    {
+                        meta: {
+                            regularMarketPrice: 10,
+                            chartPreviousClose: 8,
+                        },
+                    },
+                ],
+            },
+        });
+        mockFetch({
+            'v8/finance/chart/AAPL': nonJsonReply,
+            'v8/finance/chart/MSFT': validChart,
+        });
+        const out = await fetchYahooChart(['AAPL', 'MSFT']);
+        expect(Object.keys(out)).toEqual(['MSFT']);
+        expect(out.MSFT.price).toBe(10);
+        expect(out.MSFT.changePercent).toBe(25);
+    });
+});
