@@ -45,7 +45,18 @@ async function fetchFromMetalsDev(metal, apiKey) {
             { status: 502 },
         );
     }
-    const data = await res.json();
+    let data;
+    try {
+        data = await res.json();
+    } catch (err) {
+        if (err instanceof SyntaxError) {
+            throw Object.assign(
+                new Error('metals.dev returned an unreadable reply'),
+                { status: 502 },
+            );
+        }
+        throw err;
+    }
     const price = data?.metals?.[metal];
     if (!Number.isFinite(price)) {
         throw Object.assign(
@@ -77,7 +88,18 @@ async function fetchFromYahoo(metal) {
                 );
                 continue;
             }
-            const data = await res.json();
+            let data;
+            try {
+                data = await res.json();
+            } catch (err) {
+                if (err instanceof SyntaxError) {
+                    throw Object.assign(
+                        new Error('Yahoo returned an unreadable reply'),
+                        { status: 502 },
+                    );
+                }
+                throw err;
+            }
             const price = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
             if (Number.isFinite(price)) {
                 return { pricePerOz: price, source: 'yahoo-finance' };

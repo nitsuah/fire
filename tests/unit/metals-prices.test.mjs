@@ -119,4 +119,46 @@ describe('resolveMetalValue', () => {
             /failed \(503\)/,
         );
     });
+
+    it('throws 502 with a clean message when Yahoo returns non-JSON', async () => {
+        const htmlError = new SyntaxError('<html>upstream</html>');
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: true,
+                json: async () => { throw htmlError; },
+            }),
+        );
+        await expect(resolveMetalValue('gold', 1)).rejects.toThrow(
+            /Yahoo returned an unreadable reply/,
+        );
+        await expect(resolveMetalValue('gold', 1)).rejects.toThrow(
+            expect.objectContaining({ status: 502 }),
+        );
+    });
+
+    it('falls back to Yahoo when metals.dev returns non-JSON and Yahoo is valid', async () => {
+        process.env.METALS_API_KEY = 'test-key';
+        const htmlError = new SyntaxError('<html>upstream</html>');
+        const fetchMock = vi
+            .fn()
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => { throw htmlError; },
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                json: async () => ({
+                    chart: {
+                        result: [{ meta: { regularMarketPrice: 2200 } }],
+                    },
+                }),
+            });
+        vi.stubGlobal('fetch', fetchMock);
+
+        const result = await resolveMetalValue('gold', 1);
+        expect(result.usdValue).toBeCloseTo(2090, 6);
+        expect(result.source).toBe('yahoo-finance');
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
 });
