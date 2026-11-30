@@ -11,6 +11,10 @@ const spot = JSON.parse(
         'utf8',
     ),
 );
+const compose = readFileSync(
+    new URL('../../promo/claude-skills/compose.html', import.meta.url),
+    'utf8',
+);
 
 describe('Claude skills promo source', () => {
     it('uses the three shipped skill names and their documented purpose', () => {
@@ -22,6 +26,15 @@ describe('Claude skills promo source', () => {
             expect(readme).toContain(name);
         expect(readme).toContain("checks the user's runway first");
         expect(readme).toContain('drafts platform-specific listings');
+        for (const name of [
+            'fire-coach',
+            'reseller-autopilot',
+            'passive-income-lab',
+        ])
+            expect(compose).toContain(name);
+        expect(compose).toContain('FIRE playbook, live read-only numbers');
+        expect(compose).toContain('Sold comps, platform-fee comparisons');
+        expect(compose).toContain('Runway-first ideas, realistic effort and capital');
     });
 
     it('keeps the promo duration and narration bounded', () => {
