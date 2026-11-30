@@ -175,13 +175,28 @@ const { mockPrices } = require('./demo-mocks.js');
         if (!box) throw new Error(`Metric tooltip not found: ${selector}`);
         const width = 520;
         const height = 260;
-        const x = Math.max(0, Math.min(1920 - width, box.x + box.width / 2 - width / 2));
+        const x = Math.max(
+            0,
+            Math.min(1920 - width, box.x + box.width / 2 - width / 2),
+        );
         const y = Math.max(0, Math.min(1080 - height, box.y - height + 20));
-        await page.screenshot({ path: `${C}/${filename}`, clip: { x, y, width, height } });
+        await page.screenshot({
+            path: `${C}/${filename}`,
+            clip: { x, y, width, height },
+        });
     };
-    await captureMetricTip('label[for="proj-swr"] .info-tip', 'metric-swr-tip.png');
-    await captureMetricTip('#tab-projections .milestone-header-actions .info-tip:nth-of-type(1)', 'metric-coast-tip.png');
-    await captureMetricTip('#tab-projections .milestone-header-actions .info-tip:nth-of-type(2)', 'metric-lean-fat-tip.png');
+    await captureMetricTip(
+        'label[for="proj-swr"] .info-tip',
+        'metric-swr-tip.png',
+    );
+    await captureMetricTip(
+        '#tab-projections .milestone-header-actions .info-tip:nth-of-type(1)',
+        'metric-coast-tip.png',
+    );
+    await captureMetricTip(
+        '#tab-projections .milestone-header-actions .info-tip:nth-of-type(2)',
+        'metric-lean-fat-tip.png',
+    );
 
     // Full-viewport tab shots (for the landing page / longer spots)
     for (const t of ['insights', 'sidegig', 'expenses']) {
