@@ -12,11 +12,11 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
 |------|-------------------|-----------------------------------|-------|
 | **Plaid aggregation** | ✅ Yes (live in this repo) | ✅ Yes — only `investments` product requested; no transfer/payment endpoints called | Recommended. Used by Fidelity NetBenefits, Rocket Money, Monarch, Copilot. |
 | **Fidelity Direct API (RIA beta)** | ❌ No — registered investment advisors only | N/A | Not available to retail apps. |
-| **OFX/QFX file download** | ✅ Yes (manual) | ✅ Trivially — file is user-supplied | Fidelity supports OFX export; parse locally. Lower maintenance than CSV. |
+| **OFX/QFX file download** | ⚠️ Proposed only | Read-only file, but no parser in this app | Potential future fallback; not currently importable here. |
 | **CSV export (current)** | ✅ Yes | ✅ Trivially | Already implemented. User-initiated, local parse only. |
 | **Screen scraping / reverse-engineered APIs** | ❌ No | ❌ No | Violates ToS; fragile; credentials leave user control. |
 
-**Recommendation:** **Go with Plaid** (already integrated) + **keep CSV/OFX as fallbacks**. Do not pursue direct Fidelity API — none exists for this use case.
+**Recommendation:** **Use Plaid** (already integrated) + keep the existing CSV importer as the manual fallback. OFX/QFX is a possible future option only; this app does not parse it. Do not pursue direct Fidelity API — none exists for this use case.
 
 ---
 
@@ -87,16 +87,16 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
 ## Terms / Constraints / Residual Risks
 | Risk | Likelihood | Mitigation |
 |------|------------|------------|
-| Plaid–Fidelity agreement changes / coverage drops | Low (major partnership) | CSV/OFX fallback already implemented |
+| Plaid–Fidelity agreement changes / coverage drops | Low (major partnership) | CSV fallback already implemented |
 | Plaid pricing increases | Medium | Free sandbox for dev; monitor per-item cost |
-| User revokes Plaid link | Normal | Handled: `invalid_grant` → `plaid_revoked` cleanup |
+| User revokes Plaid link | Normal | Current code handles `ITEM_LOGIN_REQUIRED`; revocation cleanup outcome is unverified |
 | Fidelity blocks aggregator (screen-scrape fallback) | N/A — we don't scrape | N/A |
 | Credential phishing via fake Plaid Link | Low | Plaid Link runs in iframe on `cdn.plaid.com`; we never see credentials |
 ---
-## Safe CSV / OFX Fallback (Already Implemented)
+## Safe CSV Fallback (Already Implemented)
 - **CSV import:** `app/lib/csv-import.js` parses Fidelity `Positions.csv` export (Symbol, Quantity, Last Price, Current Value, Account Name). Multi-account aggregation supported. Runs entirely in browser — no credentials leave client.
-- **OFX/QFX parsing:** Not yet implemented but trivial to add (OFX is structured XML; `ofx-parse` npm package exists). Would replace CSV as more reliable format.
-- **User flow:** Settings → Import CSV/OFX → file picker → local parse → preview → confirm → merges into `importedPositions`.
+- **OFX/QFX parsing:** Not implemented; treat as a proposed future enhancement, not an available fallback.
+- **User flow:** Settings → Import CSV → file picker → local parse → preview → confirm → merges into `importedPositions`. CSV import is disabled while Plaid sync is active; disable Plaid sync in Settings to use CSV import.
 ---
 ## Go / No-Go Decision
 ### ✅ GO: Plaid aggregation (primary)
@@ -104,9 +104,9 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
 - Covers Fidelity + 12,000+ other institutions.
 - User credentials never touch our infrastructure.
 
-### ✅ GO: CSV/OFX manual import (fallback)
+### ✅ GO: CSV manual import (fallback)
 - Zero dependency, zero risk, already works.
-- OFX parsing can be added in <100 lines if CSV format drifts.
+- OFX support requires a separately tested parser and explicit product decision; it is not part of the current fallback.
 
 ### ❌ NO-GO: Direct Fidelity API
 - Does not exist for retail aggregation.
@@ -117,7 +117,7 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
 ---
 ## Recommendation for This Project
 1. **Keep Plaid as primary Fidelity sync** — already implemented, tested, deployed.
-2. **Add OFX parser** as a lightweight alternative to CSV (more stable format).
+2. **Keep CSV as the manual fallback**; consider OFX only after verifying export compatibility and adding a tested parser.
 3. **Document clearly** in UI: "Fidelity sync via Plaid (read-only). CSV import is disabled while Plaid sync is active; disable Plaid sync in Settings to import CSV."
 4. **Do not pursue** direct Fidelity API — monitor Fidelity Developer Portal annually for public retail OAuth.
 
