@@ -1,0 +1,14 @@
+{
+  "title": "fire — vehicle value estimate",
+  "duration": 12,
+  "fps": 30,
+  "poster": 5.2,
+  "scenes": [["s1", 0, 4], ["s2", 4, 9], ["s3", 9, 12]],
+  "voice": "af_heart",
+  "speed": 1.05,
+  "narration": [
+    { "t": 0.2, "say": "Estimate a vehicle from its purchase price, mileage, and condition." },
+    { "t": 4.2, "say": "This is the local depreciation model, not a live market quote." },
+    { "t": 8.8, "say": "Review the suggested value and range before accepting it." }
+  ]
+}
