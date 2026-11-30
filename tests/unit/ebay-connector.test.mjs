@@ -211,12 +211,12 @@ describe('ebay-connector', () => {
                 }),
             );
 
-            await expect(ebay.refreshAccessToken('refresh-token')).rejects.toMatchObject(
-                {
-                    message: 'eBay returned an unreadable reply',
-                    status: 502,
-                },
-            );
+            await expect(
+                ebay.refreshAccessToken('refresh-token'),
+            ).rejects.toMatchObject({
+                message: 'eBay returned an unreadable reply',
+                status: 502,
+            });
         });
     });
 
@@ -292,12 +292,12 @@ describe('ebay-connector', () => {
                 }),
             );
 
-            await expect(ebay.fetchCompletedOrders('access-token')).rejects.toMatchObject(
-                {
-                    message: 'eBay returned an unreadable reply',
-                    status: 502,
-                },
-            );
+            await expect(
+                ebay.fetchCompletedOrders('access-token'),
+            ).rejects.toMatchObject({
+                message: 'eBay returned an unreadable reply',
+                status: 502,
+            });
         });
     });
 
