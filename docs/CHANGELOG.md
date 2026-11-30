@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multichain wallet lookups show a fixed message when a provider replies with something that is not JSON (#743).
 
 ### Added
+- Route-level coverage for the eBay token refresh route (`POST /api/sync/ebay/refresh`) (#745).
 - The dashboard shows current net worth as a number, with a one-line description of the app (#684, #679).
 - Income, spending and growth figures that are still the shipped defaults are marked "Example" until you change or confirm them (#679).
 
