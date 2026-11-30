@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///repo/app/lib/css/base.css">
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg-app);color:var(--text-main);font-family:var(--font-body)}
+#stage{position:relative;width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 45%,rgba(139,92,246,.18),transparent 65%),var(--bg-app)}
+h1{position:absolute;left:120px;top:105px;font:700 76px/1.05 var(--font-heading);letter-spacing:-2.5px}
+.sub{position:absolute;left:124px;top:205px;font-size:27px;color:var(--text-muted)}
+.cards{position:absolute;left:100px;right:100px;top:340px;display:flex;gap:26px}
+.card{flex:1;min-height:390px;padding:32px;border:1px solid var(--card-border);border-radius:22px;background:rgba(15,19,30,.94);box-shadow:0 25px 70px #0008;opacity:0;transform:translateY(36px)}
+.icon{font-size:54px}.name{font:700 34px var(--font-heading);margin:20px 0 14px;color:#c4b5fd}
+.desc{font-size:25px;line-height:1.4;color:var(--text-muted);min-height:105px}
+.tag{display:inline-block;margin-top:25px;padding:10px 15px;border-radius:999px;border:1px solid rgba(16,185,129,.4);color:#6ee7b7;font-size:18px}
+.foot{position:absolute;left:0;right:0;bottom:100px;text-align:center;font-size:24px;color:var(--text-muted);opacity:0}
+</style></head><body><main id="stage"><h1>More than a tracker.</h1><div class="sub">Three Claude skills turn fire's tools and playbooks into practical workflows.</div>
+<div class="cards">
+<section class="card"><div class="icon">🔥</div><div class="name">fire-coach</div><div class="desc">FIRE playbook, live read-only numbers, and a guide to every app tab.</div><span class="tag">Understand your plan</span></section>
+<section class="card"><div class="icon">📦</div><div class="name">reseller-autopilot</div><div class="desc">Sold comps, platform-fee comparisons, profit checks, and listing drafts.</div><span class="tag">You post the listings</span></section>
+<section class="card"><div class="icon">🌱</div><div class="name">passive-income-lab</div><div class="desc">Runway-first ideas, realistic effort and capital, and a 30-day launch plan.</div><span class="tag">Protect runway first</span></section>
+</div><div class="foot">Educational workflows · fire never trades or posts listings</div></main>
+<script>
+const SPOT=window.SPOT;window.DURATION=SPOT.duration;window.FPS=SPOT.fps;
+const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+window.render=t=>{document.querySelector('h1').style.opacity=ease(t/.7);document.querySelector('.sub').style.opacity=ease((t-.2)/.7);document.querySelectorAll('.card').forEach((el,i)=>{const a=ease((t-(.8+i*.35))/.7);el.style.opacity=a;el.style.transform=`translateY(${(1-a)*36}px)`});document.querySelector('.foot').style.opacity=ease((t-5)/.8)};
+window.ready=(async()=>{await document.fonts.ready;window.render(0);return true})();
+</script></body></html>
