@@ -3,6 +3,8 @@
 **Date:** 2026-11-30  
 **Status:** Research complete — go/no-go decision documented below
 
+> **Scope note:** This document addresses **only acceptance criterion 1 of issue #263** ("Document and verify the supported Fidelity data-access provider"). Criteria 2–8 (server-side read-only enforcement, negative tests for write operations, data import, idempotent syncs, connection status persistence, comprehensive tests, setup documentation) require code changes and are tracked separately. This PR does **not** close #263.
+
 ---
 
 ## Executive Summary
