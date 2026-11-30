@@ -85,6 +85,8 @@ let app;
 let computeMarketplaceDeletionChallengeResponse;
 let readState;
 let mutateState;
+let saveTokens;
+let loadTokens;
 
 beforeAll(async () => {
     app = (await import('../../app/server.js')).default;
@@ -93,6 +95,7 @@ beforeAll(async () => {
     // db.json is encrypted at rest under SYNC_MASTER_KEY, so go through the
     // app's own accessors rather than parsing the file.
     ({ readState, mutateState } = await import('../../app/lib/db.js'));
+    ({ saveTokens, loadTokens } = await import('../../app/lib/token-store.js'));
 });
 
 afterEach(() => {
@@ -366,6 +369,62 @@ describe('GET /api/sync/ebay/callback', () => {
 
         const status = await request(app).get('/api/sync/ebay/status');
         expect(status.body.connected).toBe(true);
+    });
+});
+
+describe('POST /api/sync/ebay/refresh', () => {
+    it('returns 401 when no eBay tokens are stored', async () => {
+        const res = await request(app).post('/api/sync/ebay/refresh');
+        expect(res.status).toBe(401);
+        expect(res.body.error).toMatch(/No eBay tokens/);
+    });
+
+    it('returns 200 and merges refreshed tokens into stored tokens', async () => {
+        process.env.EBAY_CLIENT_ID = 'test-client-id';
+        process.env.EBAY_CLIENT_SECRET = 'test-client-secret';
+        saveTokens('ebay', {
+            access_token: 'old-at',
+            refresh_token: 'old-rt',
+        });
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => ({
+                ok: true,
+                json: async () => ({
+                    access_token: 'new-at',
+                    expires_in: 7200,
+                }),
+            })),
+        );
+        const res = await request(app).post('/api/sync/ebay/refresh');
+        expect(res.status).toBe(200);
+        expect(res.body.status).toBe('success');
+        expect(JSON.stringify(res.body)).not.toContain('new-at');
+        const tokens = loadTokens('ebay');
+        expect(tokens.access_token).toBe('new-at');
+        expect(tokens.refresh_token).toBe('old-rt');
+    });
+
+    it('returns 502 when refreshAccessToken throws and leaves tokens unchanged', async () => {
+        process.env.EBAY_CLIENT_ID = 'test-client-id';
+        process.env.EBAY_CLIENT_SECRET = 'test-client-secret';
+        saveTokens('ebay', {
+            access_token: 'old-at',
+            refresh_token: 'old-rt',
+        });
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(async () => ({
+                ok: false,
+                status: 401,
+                text: async () => 'invalid_refresh_token',
+            })),
+        );
+        const res = await request(app).post('/api/sync/ebay/refresh');
+        expect(res.status).toBe(502);
+        expect(res.body.error).toMatch(/token refresh failed/);
+        const tokens = loadTokens('ebay');
+        expect(tokens.access_token).toBe('old-at');
     });
 });
 

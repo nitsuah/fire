@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Pages site links the published 22-second vertical cut (`brag-22s-vert`) under the tour video (#709).
 
 ### Added
+- Route-level coverage for the eBay token refresh route (`POST /api/sync/ebay/refresh`) (#745).
 - The dashboard shows current net worth as a number, with a one-line description of the app (#684, #679).
 - Income, spending and growth figures that are still the shipped defaults are marked "Example" until you change or confirm them (#679).
 
