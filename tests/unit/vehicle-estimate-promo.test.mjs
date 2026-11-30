@@ -1,9 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const seed = readFileSync(new URL('../../promo/demo-seed.js', import.meta.url), 'utf8');
-const capture = readFileSync(new URL('../../promo/capture.js', import.meta.url), 'utf8');
-const spot = JSON.parse(readFileSync(new URL('../../promo/vehicle-estimates/spot.json', import.meta.url), 'utf8'));
+const seed = readFileSync(
+    new URL('../../promo/demo-seed.js', import.meta.url),
+    'utf8',
+);
+const capture = readFileSync(
+    new URL('../../promo/capture.js', import.meta.url),
+    'utf8',
+);
+const spot = JSON.parse(
+    readFileSync(
+        new URL('../../promo/vehicle-estimates/spot.json', import.meta.url),
+        'utf8',
+    ),
+);
 
 describe('vehicle estimate promo fixture', () => {
     it('uses a fictional purchase price without adding a VIN', () => {
