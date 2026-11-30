@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(new URL('../../app/lib/css/layout.css', import.meta.url), 'utf8');
 const spec = readFileSync(new URL('../../tests/e2e-ui/dashboard-layout.spec.js', import.meta.url), 'utf8');
 const capture = readFileSync(new URL('../../promo/capture.js', import.meta.url), 'utf8');
+const pipeline = readFileSync(new URL('../../promo/pipeline.sh', import.meta.url), 'utf8');
 const compose = readFileSync(new URL('../../promo/wide-screen/compose.html', import.meta.url), 'utf8');
 const spot = JSON.parse(readFileSync(new URL('../../promo/wide-screen/spot.json', import.meta.url), 'utf8'));
 
@@ -25,6 +26,7 @@ describe('wide-screen promo source', () => {
     it('connects the real capture, composition, and bounded scene timeline', () => {
         expect(capture).toContain('
         expect(compose).toContain('src="crops/dash.png"');
+        expect(pipeline).toContain('cp -r /out/capture/crops "$W/crops"');
         expect(spot.duration).toBe(12);
         expect(spot.scenes).toHaveLength(3);
         expect(spot.scenes.at(-1)).toEqual(['s3', 9, 12]);
