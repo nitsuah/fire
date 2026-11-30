@@ -41,6 +41,10 @@ describe('Claude skills promo source', () => {
 
     it('keeps the promo duration and narration bounded', () => {
         expect(spot.duration).toBe(15);
-        expect(spot.narration).toHaveLength(3);\n        const narration = spot.narration.map(({ say }) => say).join(' ');\n        expect(narration).toContain('Fire Coach explains your plan');\n        expect(narration).toContain('prices and drafts listings');\n        expect(narration).toContain('checks runway before planning');
+        expect(spot.narration).toHaveLength(3);
+        const narration = spot.narration.map(({ say }) => say).join(' ');
+        expect(narration).toContain('Fire Coach explains your plan');
+        expect(narration).toContain('prices and drafts listings');
+        expect(narration).toContain('checks runway before planning');
     });
 });
