@@ -30,7 +30,13 @@ const spot = JSON.parse(
 
 describe('wide-screen promo source', () => {
     it('matches the shipped 1400px dashboard layout and E2E coverage', () => {
-        expect(css).toMatch(/@media \(min-width:\s*1400px\)/);
+        const wideScreenLayout = css.match(
+            /@media \\(min-width:\\s*1400px\\) \\{([\\s\\S]*?)\\n\\}/,
+        )?.[1];
+        expect(wideScreenLayout).toBeDefined();
+        expect(wideScreenLayout).toMatch(
+            /\\.dashboard-body\\s*\\{[^}]*grid-template-columns:\\s*repeat\\(3,\\s*minmax\\(0,\\s*1fr\\)\\)/,
+        );
         expect(css).toContain('#dash-card-growth');
         expect(css).toContain('#dash-card-alloc');
         expect(css).toContain('#dash-card-cash');
