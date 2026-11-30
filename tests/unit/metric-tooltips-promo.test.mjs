@@ -18,9 +18,13 @@ const spot = JSON.parse(
 
 describe('metric tooltip promo source', () => {
     it('captures the shipped SWR, Coast FIRE, and Lean/Fat FIRE definitions', () => {
-        expect(html).toContain('data-tip="The percentage you can safely withdraw');
+        expect(html).toContain(
+            'data-tip="The percentage you can safely withdraw',
+        );
         expect(html).toContain('data-tip="Coast FIRE: the amount where');
-        expect(html).toContain('data-tip="Lean FIRE: retire on a minimal budget');
+        expect(html).toContain(
+            'data-tip="Lean FIRE: retire on a minimal budget',
+        );
         expect(capture).toContain('metric-swr-tip.png');
         expect(capture).toContain('metric-coast-tip.png');
         expect(capture).toContain('metric-lean-fat-tip.png');
