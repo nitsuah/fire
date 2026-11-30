@@ -7,8 +7,8 @@
   "voice": "af_heart",
   "speed": 1.05,
   "narration": [
-    { "t": 0.2, "say": "On a wide screen, your dashboard makes room for the whole picture." },
-    { "t": 4.0, "say": "Growth, allocation, and cash share one row, with positions spanning below." },
-    { "t": 8.6, "say": "More of your plan, visible at once." }
+    { "t": 0.2, "say": "On a wide screen, your dashboard makes room for more." },
+    { "t": 4.0, "say": "Growth, allocation, and cash sit side by side above positions." },
+    { "t": 8.6, "say": "See more of your plan without switching between cards." }
   ]
 }
