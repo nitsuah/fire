@@ -199,6 +199,7 @@ These items came from the current browser/production pass. **P0** items are corr
 - [ ] **Add provider-contract tests for all price/balance integrations**
   - Priority: P1. A common failure mode is a provider returning HTML/plain text while the browser assumes JSON.
   - Acceptance Criteria: shared fetch helper tests assert content-type/body diagnostics; route tests assert JSON error envelopes; provider adapters never leak raw HTML into user-facing errors.
+  - eBay connector slice: exchangeCodeForTokens, refreshAccessToken, fetchCompletedOrders wrap `res.json()` with `readJson` that throws a 502 on non-JSON replies (#744).
 
 - [x] **Add sync-health state to the Side Hustle Hub**
   - Priority: P1. Pair the eBay move with the roadmap's broader connector-health direction: connected/disconnected, last attempt, last success, and actionable failure.

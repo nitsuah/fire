@@ -44,6 +44,16 @@ function buildAuthorizationUrl(redirectUri, state) {
     return `${auth}/oauth2/authorize?${params.toString()}`;
 }
 
+async function readJson(res) {
+    try {
+        return await res.json();
+    } catch {
+        const err = new Error('eBay returned an unreadable reply');
+        err.status = 502;
+        throw err;
+    }
+}
+
 async function exchangeCodeForTokens(code, redirectUri) {
     const { clientId, clientSecret } = getEnv();
     const { api } = getBaseUrls();
@@ -68,7 +78,7 @@ async function exchangeCodeForTokens(code, redirectUri) {
         const text = await res.text();
         throw new Error(`eBay token exchange failed (${res.status}): ${text}`);
     }
-    return res.json();
+    return readJson(res);
 }
 
 async function refreshAccessToken(storedRefreshToken) {
@@ -100,7 +110,7 @@ async function refreshAccessToken(storedRefreshToken) {
         err.body = text;
         throw err;
     }
-    return res.json();
+    return readJson(res);
 }
 
 async function fetchCompletedOrders(
@@ -129,7 +139,7 @@ async function fetchCompletedOrders(
         err.status = res.status;
         throw err;
     }
-    return res.json();
+    return readJson(res);
 }
 
 // True only for ledger rows created by the Order API sync (id is exactly
