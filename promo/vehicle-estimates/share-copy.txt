@@ -1,0 +1,1 @@
+fire estimates a vehicle using its purchase price, mileage and condition. This demo uses a fictional 2014 Chevy Malibu and the app's local depreciation model — not a live market quote. Review the suggested value and range before accepting it. Try it at https://fire.nitsuah.io.
