@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The Pages site links text transcripts for the 22-second and Chaos mode videos, published from `site/assets` so the links resolve (#714).
+- eBay connect, refresh and order sync show a fixed message when eBay replies with something that is not JSON.
 - First-visit journey accepts the Quick Start "essentials completed" progress text, and the journey screenshot baselines match the current UI.
 - The Pages site links the published 22-second vertical cut (`brag-22s-vert`) under the tour video (#709).
 - Multichain wallet lookups show a fixed message when a provider replies with something that is not JSON (#743).
