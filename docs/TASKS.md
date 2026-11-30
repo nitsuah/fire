@@ -200,6 +200,7 @@ These items came from the current browser/production pass. **P0** items are corr
   - Priority: P1. A common failure mode is a provider returning HTML/plain text while the browser assumes JSON.
   - Acceptance Criteria: shared fetch helper tests assert content-type/body diagnostics; route tests assert JSON error envelopes; provider adapters never leak raw HTML into user-facing errors.
   - eBay connector slice: exchangeCodeForTokens, refreshAccessToken, fetchCompletedOrders wrap `res.json()` with `readJson` that throws a 502 on non-JSON replies (#744).
+  - Multichain slice: getJson wraps res.json() in try/catch; unreadable provider replies become a fixed message instead of raw HTML (#743).
 
 - [x] **Add sync-health state to the Side Hustle Hub**
   - Priority: P1. Pair the eBay move with the roadmap's broader connector-health direction: connected/disconnected, last attempt, last success, and actionable failure.
@@ -252,12 +253,11 @@ for shipped capabilities. Its follow-up items are below._
 
 ### PROD Phase 1 — Real-Time Data Connectors ✅ (open items in ROADMAP.md 2027 Q1)
 
-- [ ] Model real eBay fee brackets in `calculateEbayFeesTotal` (`app/lib/side-gig.js`), not just a flat rate + order fee.
+- [x] Model real eBay fee brackets in `calculateEbayFeesTotal` (`app/lib/side-gig.js`), not just a flat rate + order fee.
   - Priority: P1
-  - Done: part 1 (#566) added `EBAY_FEE_RULES` and `calculateEbayFeesByRule` in `app/lib/finance-platforms.js`; part 2 (#569) made `#ebay-category-rate` hold rule ids and `calculateEbayFeesTotal` resolve their tiers (the page loads `finance-platforms.js` as `FireFinancePlatforms`). Acceptance criteria met; only the `/ebay/refresh` route test below remains open.
+  - Done: part 1 (#566) added `EBAY_FEE_RULES` and `calculateEbayFeesByRule` in `app/lib/finance-platforms.js`; part 2 (#569) made `#ebay-category-rate` hold rule ids and `calculateEbayFeesTotal` resolve their tiers (the page loads `finance-platforms.js` as `FireFinancePlatforms`). Acceptance criteria met; the `/ebay/refresh` route test is now added (#745).
   - Context: flagged by CodeRabbit on PR #103 (2026-09-10) — the calculator (pre-existing, not introduced by that PR) applies one percentage across the whole transaction value with the pre-#103-corrected $0.30 order fee. Real eBay fee structure has marginal percentage tiers above each category's sale cap, and several categories' effective rate changes at that cap. The $0.30-vs-$0.40 order-fee threshold was fixed directly (order value ≤$10 vs. >$10); the marginal-bracket-per-category modeling was not — it needs each category's actual cap/tier data (not currently captured anywhere in this codebase) and a real per-category fee-rule schema, not a scalar percentage dropdown.
   - Acceptance Criteria: `ebay-category-rate` stores a fee-rule identifier (not a bare percentage), and `calculateEbayFeesTotal` resolves that rule's tiers/caps rather than multiplying one flat rate across the full transaction value.
-  - Also covers: `/ebay/refresh` remains the one eBay sync route without a route-level (HTTP) test.
 
 ---
 

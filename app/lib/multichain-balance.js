@@ -100,7 +100,11 @@ async function getJson(url, init = {}, fetchImpl = fetch) {
         signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
+    try {
+        return await res.json();
+    } catch {
+        throw new Error('Provider returned an unreadable reply');
+    }
 }
 
 function priceToken(t) {
