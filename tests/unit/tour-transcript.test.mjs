@@ -34,7 +34,8 @@ describe('85-second tour transcript', () => {
         const figureEnd = html.indexOf('</figure>', videoStart);
         expect(videoStart).toBeGreaterThanOrEqual(0);
         expect(figureEnd).toBeGreaterThan(videoStart);
-        expect(html.slice(figureEnd, figureEnd + 250)).toMatch(
+        const afterFigure = figureEnd + '</figure>'.length;
+        expect(html.slice(afterFigure, afterFigure + 250)).toMatch(
             /^\s*<p class="video-transcript-link"><a href="assets\/tour-85s-transcript\.txt"/,
         );
     });
