@@ -2,13 +2,9 @@
 
 **Date:** 2026-11-30  
 **Status:** Research complete — go/no-go decision documented below
-
 > **Scope note:** This document addresses **only acceptance criterion 1 of issue #263** ("Document and verify the supported Fidelity data-access provider"). Criteria 2–8 (server-side read-only enforcement, negative tests for write operations, data import, idempotent syncs, connection status persistence, comprehensive tests, setup documentation) require code changes and are tracked separately. This PR does **not** close #263.
-
 ---
-
 ## Executive Summary
-
 **No supported, production-ready, read-only API path exists for direct Fidelity integration as of 2026-11-30.**  
 Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggregation. The only viable paths are:
 
@@ -34,19 +30,16 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
   - **No retail brokerage account aggregation OAuth/API** listed.
 - **Authentication:** OAuth 2.0 client credentials / authorization code — but only for approved partners.
 - **Retail access:** Not offered. Public docs explicitly target "RIAs, TAMPs, fintechs building on custody" — not consumer aggregation.
-
 ### 2. Fidelity Direct API (Beta)
 - **Audience:** SEC-registered investment advisors (RIAs) with Fidelity clearing relationship.
 - **Scopes:** Account positions, balances, transactions, *and* trade execution.
 - **Availability:** Private beta; application required; not open to self-hosted personal tools.
 - **Source:** Fidelity Institutional communications (2024-2025); no public sign-up.
-
 ### 3. OFX / Direct Connect (Quicken / Microsoft Money legacy)
 - **Support:** Fidelity supports OFX/QFX download via website (Accounts → Statements → Download → OFX).
 - **Protocol:** OFX 2.1.1 over HTTPS; some institutions still run Direct Connect (OFX over custom port) but Fidelity retired Direct Connect ~2021.
 - **Read-only:** Yes — download is one-way; no transaction initiation possible.
 - **Automation:** Requires user to log in, download file, upload to app. No unattended sync.
-
 ### 4. Fidelity API for Workplace (NetBenefits)
 - **Scope:** 401(k)/HSA/ESPP via employer plan.
 - **Auth:** Employer-granted API keys; not usable for personal brokerage accounts.
@@ -70,13 +63,11 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
 - **No transfer/payment/processor/signal endpoints** — trade/transfer **excluded server-side**.
 - **Production status:** Live on hosted deploy (`netlify/functions/plaid.mjs`), sandbox-ready self-hosted.
 - **Terms:** Plaid free sandbox; production pricing per-item. Fidelity data sharing governed by Plaid–Fidelity agreement.
-
 ### Yodlee / Envestnet | Yodlee
 - Covers Fidelity; similar OAuth flow; enterprise pricing; not free tier.
 
 ### MX (MoneyDesktop)
 - Covers Fidelity; B2B only.
-
 ### Akoya (Fidelity-backed)
 - **Status:** Fidelity is an investor/partner; Akoya provides API network for permissioned data sharing.
 - **Access:** Requires becoming an Akoya data recipient (contract, compliance review).
@@ -92,11 +83,8 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
 | Fidelity Direct (RIA) | Positions, balances, transactions, **orders/execution** | **Yes** — trading scopes exist | ❌ Would need explicit scope restriction; not available anyway |
 | OFX/QFX | Statement download only | **No** — protocol is pull-only | ✅ Trivial |
 | CSV export | User file upload | **No** | ✅ Trivial |
-
 ---
-
 ## Terms / Constraints / Residual Risks
-
 | Risk | Likelihood | Mitigation |
 |------|------------|------------|
 | Plaid–Fidelity agreement changes / coverage drops | Low (major partnership) | CSV/OFX fallback already implemented |
@@ -104,19 +92,13 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
 | User revokes Plaid link | Normal | Handled: `invalid_grant` → `plaid_revoked` cleanup |
 | Fidelity blocks aggregator (screen-scrape fallback) | N/A — we don't scrape | N/A |
 | Credential phishing via fake Plaid Link | Low | Plaid Link runs in iframe on `cdn.plaid.com`; we never see credentials |
-
 ---
-
 ## Safe CSV / OFX Fallback (Already Implemented)
-
 - **CSV import:** `app/lib/csv-import.js` parses Fidelity `Positions.csv` export (Symbol, Quantity, Last Price, Current Value, Account Name). Multi-account aggregation supported. Runs entirely in browser — no credentials leave client.
 - **OFX/QFX parsing:** Not yet implemented but trivial to add (OFX is structured XML; `ofx-parse` npm package exists). Would replace CSV as more reliable format.
 - **User flow:** Settings → Import CSV/OFX → file picker → local parse → preview → confirm → merges into `importedPositions`.
-
 ---
-
 ## Go / No-Go Decision
-
 ### ✅ GO: Plaid aggregation (primary)
 - Production-ready, read-only enforceable, live in repo.
 - Covers Fidelity + 12,000+ other institutions.
@@ -132,11 +114,8 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
 
 ### ❌ NO-GO: Screen scraping / reverse-engineered private APIs
 - Violates Fidelity ToS; fragile; credentials leave user control; legal risk.
-
 ---
-
 ## Recommendation for This Project
-
 1. **Keep Plaid as primary Fidelity sync** — already implemented, tested, deployed.
 2. **Add OFX parser** as a lightweight alternative to CSV (more stable format).
 3. **Document clearly** in UI: "Fidelity sync via Plaid (read-only). Manual CSV/OFX always available."
