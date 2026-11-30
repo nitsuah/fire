@@ -42,7 +42,15 @@ async function resolveEns(name) {
         throw Object.assign(new Error(`ENS lookup failed (${res.status})`), {
             status: 502,
         });
-    const data = await res.json();
+    let data;
+    try {
+        data = await res.json();
+    } catch {
+        throw Object.assign(
+            new Error('ENS lookup returned an unreadable reply'),
+            { status: 502 },
+        );
+    }
     const addr = data.address || data.Address || data.addr;
     if (!addr || !ETH_ADDR_RE.test(addr)) {
         throw Object.assign(
@@ -83,7 +91,16 @@ async function getTickerUsdPrice(ticker) {
             { status: 502 },
         );
     }
-    const data = await res.json();
+    let data;
+    try {
+        data = await res.json();
+    } catch {
+        if (isStable) return 1.0;
+        throw Object.assign(
+            new Error(`Price fetch for ${ticker} returned an unreadable reply`),
+            { status: 502 },
+        );
+    }
     const price = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
     if (!price) {
         if (isStable) return 1.0;
