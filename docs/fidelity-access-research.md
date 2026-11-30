@@ -62,7 +62,7 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
   - `/transactions/sync` (optional, for categorization)
 - **No transfer/payment/processor/signal endpoints** — trade/transfer **excluded server-side**.
 - **Production status:** Live on hosted deploy (`netlify/functions/plaid.mjs`), sandbox-ready self-hosted.
-- **Terms:** Plaid free sandbox; production pricing per-item. Fidelity data sharing governed by Plaid–Fidelity agreement.
+- **Terms:** Sandbox does not prove production access. Pay-as-you-go must request Fidelity in Plaid Dashboard → OAuth institutions; Growth/Custom access follows about four weeks after production approval.
 ### Yodlee / Envestnet | Yodlee
 - Covers Fidelity; similar OAuth flow; enterprise pricing; not free tier.
 
@@ -118,7 +118,7 @@ Fidelity does not publish a public OAuth 2.0 / REST API for retail account aggre
 ## Recommendation for This Project
 1. **Keep Plaid as primary Fidelity sync** — already implemented, tested, deployed.
 2. **Add OFX parser** as a lightweight alternative to CSV (more stable format).
-3. **Document clearly** in UI: "Fidelity sync via Plaid (read-only). Manual CSV/OFX always available."
+3. **Document clearly** in UI: "Fidelity sync via Plaid (read-only). CSV import is disabled while Plaid sync is active; disable Plaid sync in Settings to import CSV."
 4. **Do not pursue** direct Fidelity API — monitor Fidelity Developer Portal annually for public retail OAuth.
 
 ---
