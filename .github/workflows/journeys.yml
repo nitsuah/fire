@@ -47,7 +47,7 @@ jobs:
   # Nightly and manual runs file and close bot:journey issues and update the
   # bot/journeys branch.
   journeys:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     permissions:
       contents: write # bot/journeys branch only
       issues: write
