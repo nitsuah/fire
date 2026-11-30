@@ -1,0 +1,1 @@
+fire's Safe Withdrawal Rate, Coast FIRE, and Lean / Fat FIRE labels include hover definitions explaining what each metric means. This spot uses the exact tooltip text from the shipped app, captured from the real UI. Explanatory copy, not personalized financial advice. https://fire.nitsuah.io
