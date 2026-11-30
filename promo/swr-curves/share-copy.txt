@@ -1,0 +1,1 @@
+fire's Projections lets you compare 3%, 3.5%, and 4% safe-withdrawal assumptions. The selected rate changes the FIRE target and projection, and milestone forecasts update with it. Custom rates are supported. This is a planning model, not a guarantee or individualized financial advice. https://fire.nitsuah.io
