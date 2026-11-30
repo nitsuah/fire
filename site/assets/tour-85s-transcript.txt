@@ -1,0 +1,12 @@
+Transcript — fire 85s narrated tour
+
+When can you actually retire? Not someday. A real age, worked out from your real numbers.
+fire is a self-hosted FIRE tracker. Every account you own lands on one dashboard: net worth, income, spending, and how close you are to financial independence.
+Brokerage and Roth accounts, high-yield savings, an ENS wallet, gold by the ounce, CDs. And yes, even the 2014 Malibu.
+Projections turn that into a retirement date. Then stress-test it. A bear market pushes it out, a bull market pulls it in.
+Chaos mode rolls real life onto the plan. A layoff, a vet bill, an inheritance. So the date you plan around survives surprises.
+Insights flags what you're over-exposed to, losses you can harvest before year end, and the trades that get you back to your target mix.
+The Side Hustle Hub works out your real margin after platform fees, and connected eBay sales flow straight into your ledger.
+And Claude can read all of it. Sixteen read-only MCP tools and a FIRE coach skill answer with your actual numbers.
+Your data lives in one file on your own machine, encrypted at rest. fire is read-only, so it never moves a cent. And it's open source.
+fire. Try it live at fire dot nitsuah dot io.
