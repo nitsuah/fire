@@ -1,0 +1,14 @@
+{
+  "title": "fire — metric tooltips",
+  "duration": 15,
+  "fps": 30,
+  "poster": 7.5,
+  "scenes": [["s1", 0, 5], ["s2", 5, 10], ["s3", 10, 15]],
+  "voice": "af_heart",
+  "speed": 1.05,
+  "narration": [
+    { "t": 0.2, "say": "The Safe Withdrawal Rate tooltip explains the rate and the four percent rule." },
+    { "t": 5.2, "say": "Coast FIRE explains how an existing portfolio can grow to its target." },
+    { "t": 10.2, "say": "Lean and Fat FIRE describe lower and higher budget targets." }
+  ]
+}
