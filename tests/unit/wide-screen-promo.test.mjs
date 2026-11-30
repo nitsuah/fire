@@ -23,7 +23,12 @@ describe('wide-screen promo source', () => {
         expect(css).toContain('#dash-card-alloc');
         expect(css).toContain('#dash-card-cash');
         expect(css).toContain('#dash-card-positions');
-        expect(spec).toContain('1600');
+        expect(spec).toContain(
+            'test.use({ viewport: { width: 1600, height: 1000 } });',
+        );
+        expect(spec).toContain(
+            'growth, allocation and cash sit in one row above full-width positions',
+        );
     });
 
     it('uses a short bounded promo and real dashboard capture', () => {
