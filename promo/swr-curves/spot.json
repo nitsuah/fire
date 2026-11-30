@@ -1,0 +1,15 @@
+{
+  "title": "fire — Safe Withdrawal Rate curves",
+  "duration": 15,
+  "fps": 30,
+  "poster": 7.5,
+  "synth": "swr-curves",
+  "scenes": [["s1", 0, 5], ["s2", 5, 10], ["s3", 10, 15]],
+  "voice": "af_heart",
+  "speed": 1.05,
+  "narration": [
+    { "t": 0.2, "say": "The withdrawal rate changes the target and the retirement projection." },
+    { "t": 5.0, "say": "Compare 3, 3.5, and 4 percent using the same portfolio assumptions." },
+    { "t": 10.0, "say": "Milestone forecasts update with the selected rate." }
+  ]
+}

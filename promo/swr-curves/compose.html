@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="file:///repo/app/lib/css/base.css">
+<style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg-app);color:var(--text-main);font-family:var(--font-body)}
+#stage{position:relative;width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 42%,rgba(139,92,246,.18),transparent 65%),var(--bg-app)}
+h1{position:absolute;left:110px;top:75px;font:700 72px/1.05 var(--font-heading);letter-spacing:-2px}
+.sub{position:absolute;left:116px;top:170px;font-size:25px;color:var(--text-muted)}
+.cards{position:absolute;left:90px;right:90px;top:285px;display:flex;gap:24px}
+.card{flex:1;padding:18px;border:1px solid var(--card-border);border-radius:18px;background:rgba(15,19,30,.94);box-shadow:0 24px 70px #0008;opacity:0;transform:translateY(32px)}
+.label{font:600 25px var(--font-heading);margin:0 0 12px 4px;color:#c4b5fd}
+.card img{display:block;width:100%;height:360px;object-fit:contain;border-radius:8px}
+.rates{position:absolute;left:0;right:0;bottom:90px;display:flex;justify-content:center;gap:20px;opacity:0}
+.card.updated{animation:milestone-pulse 1s ease-out both}@keyframes milestone-pulse{0%{box-shadow:0 24px 70px #0008}35%{box-shadow:0 0 0 8px rgba(139,92,246,.28),0 24px 70px #0008}100%{box-shadow:0 24px 70px #0008}}\n.rate{padding:12px 22px;border:1px solid rgba(139,92,246,.4);border-radius:999px;background:#8b5cf622;font-size:24px;font-weight:700}
+</style></head><body><main id="stage"><h1>One plan. Different withdrawal rates.</h1><div class="sub">The selected SWR changes the FIRE target, projection path, and milestone forecasts.</div>
+<div class="cards">
+<section class="card"><div class="label">3.5% · Conservative preset</div><img src="crops/hero-preset-0.png" alt="Real Projections screen with the conservative 3.5 percent preset"></section>
+<section class="card"><div class="label">4.0% · Standard preset</div><img src="crops/hero-preset-1.png" alt="Real Projections screen with the standard 4 percent preset"></section>
+<section class="card"><div class="label">Milestone forecasts</div><img src="crops/card-milestones.png" alt="Real milestone forecasts from the Projections tab"></section>
+</div><div class="rates"><span class="rate">3.0%</span><span class="rate">3.5%</span><span class="rate">4.0%</span><span class="rate">Custom</span></div></main>
+<script>
+const SPOT=window.SPOT;window.DURATION=SPOT.duration;window.FPS=SPOT.fps;
+const ease=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+window.render=t=>{document.querySelector('h1').style.opacity=ease(t/.7);document.querySelector('.sub').style.opacity=ease((t-.2)/.7);document.querySelectorAll('.card').forEach((el,i)=>{const a=ease((t-(.7+i*.35))/.7);el.style.opacity=a;el.style.transform=`translateY(${(1-a)*32}px)`});document.querySelector('.rates').style.opacity=ease((t-5)/.8);const milestone=document.querySelector('.card:nth-child(3)');milestone.classList.toggle('updated',t>=10)};
+window.ready=(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));window.render(0);return true})();
+</script></body></html>
