@@ -34,7 +34,9 @@ describe('Claude skills promo source', () => {
             expect(compose).toContain(name);
         expect(compose).toContain('FIRE playbook, live read-only numbers');
         expect(compose).toContain('Sold comps, platform-fee comparisons');
-        expect(compose).toContain('Runway-first ideas, realistic effort and capital');
+        expect(compose).toContain(
+            'Runway-first ideas, realistic effort and capital',
+        );
     });
 
     it('keeps the promo duration and narration bounded', () => {
