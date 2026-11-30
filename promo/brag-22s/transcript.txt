@@ -1,8 +1,8 @@
 Transcript — fire 22s launch spot
 
-0:00 – "When can I retire?"
-3:00 – "Your whole net worth, on one dashboard, on your machine."
-7:00 – "Stocks, crypto, gold, CDs. Everything counts. Even the Malibu."
-11:00 – "Then stress-test your retire date against bear and bull markets."
-15:00 – "Ask Claude about your money, with sixteen read-only tools."
-18:00 – "fire. Try it live at fire.nitsuah.io"
+0:00.0 – "When can I retire?"
+0:03.0 – "Your whole net worth, on one dashboard, on your machine."
+0:07.0 – "Stocks, crypto, gold, CDs. Everything counts. Even the Malibu."
+0:11.0 – "Then stress-test your retire date against bear and bull markets."
+0:15.0 – "Ask Claude about your money, with sixteen read-only tools."
+0:18.0 – "fire. Try it live at fire.nitsuah.io"
