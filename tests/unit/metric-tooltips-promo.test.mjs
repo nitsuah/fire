@@ -29,8 +29,12 @@ describe('metric tooltip promo source', () => {
         expect(capture).toContain('metric-coast-tip.png');
         expect(capture).toContain('metric-lean-fat-tip.png');
         expect(capture).toContain("page.click('#btn-tab-projections')");
-        expect(capture).toContain("#tab-projections .milestone-header-actions .info-tip:nth-of-type(1)");
-        expect(capture).toContain("#tab-projections .milestone-header-actions .info-tip:nth-of-type(2)");
+        expect(capture).toContain(
+            '#tab-projections .milestone-header-actions .info-tip:nth-of-type(1)',
+        );
+        expect(capture).toContain(
+            '#tab-projections .milestone-header-actions .info-tip:nth-of-type(2)',
+        );
     });
 
     it('keeps the promo bounded and source-based', () => {
