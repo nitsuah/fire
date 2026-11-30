@@ -20,7 +20,7 @@ describe('Claude skills promo source', () => {
             'passive-income-lab',
         ])
             expect(readme).toContain(name);
-        expect(readme).toContain('checks the user\'s runway first');
+        expect(readme).toContain("checks the user's runway first");
         expect(readme).toContain('drafts platform-specific listings');
     });
 
