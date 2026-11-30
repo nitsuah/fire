@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - First-visit journey accepts the Quick Start "essentials completed" progress text, and the journey screenshot baselines match the current UI.
 - The Pages site links the published 22-second vertical cut (`brag-22s-vert`) under the tour video (#709).
+- Multichain wallet lookups show a fixed message when a provider replies with something that is not JSON (#743).
 
 ### Added
 - The dashboard shows current net worth as a number, with a one-line description of the app (#684, #679).

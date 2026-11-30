@@ -17,6 +17,21 @@ const token = (over = {}, value = '1000000') => ({
     },
 });
 
+// Helper: provider returns 200 but with non-JSON body.
+const unreadable = () => ({
+    ok: true,
+    status: 200,
+    json: async () => {
+        throw new SyntaxError('<html>upstream</html>');
+    },
+});
+const withBadHost = (host) => {
+    const good = fakeFetch({});
+    return vi.fn(async (url, init) =>
+        new URL(String(url)).hostname === host ? unreadable() : good(url, init),
+    );
+};
+
 // Fake explorers: per-host native balances/tokens; RPC hosts answer with a
 // hex balance; hosts in `fail` return 503.
 function fakeFetch({ natives = {}, tokens = {}, fail = [] } = {}) {
@@ -147,5 +162,27 @@ describe('getMultichainValue', () => {
         ]);
         expect(s.map((c) => c.chain)).toEqual(['c', 'a', 'd']);
         expect(s[1].topTokens).toEqual([{ symbol: 'X', usdValue: 4 }]);
+    });
+
+    it('explorer chain: provider returns 200 with unreadable body', async () => {
+        const r = await mc.getMultichainValue(ADDR, {
+            fetchImpl: withBadHost('eth.blockscout.com'),
+        });
+        const eth = r.chains.find((c) => c.chain === 'ethereum');
+        expect(eth.ok).toBe(false);
+        expect(eth.warning).toMatch(/unreadable reply/i);
+        expect(eth.warning).not.toMatch(/<html>/);
+        expect(r.partial).toBe(true);
+    });
+
+    it('rpc chain: provider returns 200 with unreadable body', async () => {
+        const r = await mc.getMultichainValue(ADDR, {
+            fetchImpl: withBadHost('bsc-rpc.publicnode.com'),
+        });
+        const bnb = r.chains.find((c) => c.chain === 'bnb');
+        expect(bnb.ok).toBe(false);
+        expect(bnb.warning).toMatch(/unreadable reply/i);
+        expect(bnb.warning).not.toMatch(/<html>/);
+        expect(r.partial).toBe(true);
     });
 });
