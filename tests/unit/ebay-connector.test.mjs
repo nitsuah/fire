@@ -140,6 +140,28 @@ describe('ebay-connector', () => {
                 'eBay token exchange failed (400): invalid_grant',
             );
         });
+
+        it('throws on non-JSON reply', async () => {
+            vi.stubGlobal(
+                'fetch',
+                vi.fn().mockResolvedValue({
+                    ok: true,
+                    json: async () => {
+                        throw new SyntaxError('<html>upstream</html>');
+                    },
+                }),
+            );
+
+            await expect(
+                ebay.exchangeCodeForTokens(
+                    'auth-code',
+                    'http://localhost/callback',
+                ),
+            ).rejects.toMatchObject({
+                message: 'eBay returned an unreadable reply',
+                status: 502,
+            });
+        });
     });
 
     describe('refreshAccessToken', () => {
@@ -176,6 +198,25 @@ describe('ebay-connector', () => {
             ).rejects.toThrow(
                 'eBay token refresh failed (401): invalid_refresh_token',
             );
+        });
+
+        it('throws on non-JSON reply', async () => {
+            vi.stubGlobal(
+                'fetch',
+                vi.fn().mockResolvedValue({
+                    ok: true,
+                    json: async () => {
+                        throw new SyntaxError('<html>upstream</html>');
+                    },
+                }),
+            );
+
+            await expect(
+                ebay.refreshAccessToken('refresh-token'),
+            ).rejects.toMatchObject({
+                message: 'eBay returned an unreadable reply',
+                status: 502,
+            });
         });
     });
 
@@ -237,6 +278,25 @@ describe('ebay-connector', () => {
             ).rejects.toMatchObject({
                 status: 401,
                 message: expect.stringContaining('eBay Order API failed (401)'),
+            });
+        });
+
+        it('throws on non-JSON reply', async () => {
+            vi.stubGlobal(
+                'fetch',
+                vi.fn().mockResolvedValue({
+                    ok: true,
+                    json: async () => {
+                        throw new SyntaxError('<html>upstream</html>');
+                    },
+                }),
+            );
+
+            await expect(
+                ebay.fetchCompletedOrders('access-token'),
+            ).rejects.toMatchObject({
+                message: 'eBay returned an unreadable reply',
+                status: 502,
             });
         });
     });
