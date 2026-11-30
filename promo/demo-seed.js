@@ -116,6 +116,7 @@ const SEED = {
             make: 'Chevy',
             model: 'Malibu',
             currentValue: 6000,
+            purchasePrice: 24000,
             loanBalance: 0,
             condition: 'Good',
             mileage: 128000,

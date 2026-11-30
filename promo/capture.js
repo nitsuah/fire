@@ -120,6 +120,16 @@ const { mockPrices } = require('./demo-mocks.js');
     for (let i = 0, n = await vr.count(); i < n; i++)
         await vr.nth(i).screenshot({ path: `${C}/vrow-${i}.png` });
 
+    // Capture the real local depreciation estimate (no VIN/provider lookup).
+    await page.locator('#veh-est-btn-car').click();
+    const estimateOverlay = page.locator('#veh-est-overlay');
+    await estimateOverlay
+        .locator('.veh-est-row')
+        .first()
+        .waitFor({ state: 'visible' });
+    await estimateOverlay.screenshot({ path: `${C}/vehicle-estimate.png` });
+    await estimateOverlay.locator('.veh-est-close').click();
+
     // Projections chart in base / bear / bull
     await page.click('#btn-tab-projections');
     await sleep(1800);
