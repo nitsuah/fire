@@ -14,12 +14,24 @@ describe('wide-screen promo source', () => {
         expect(css).toContain('#dash-card-alloc');
         expect(css).toContain('#dash-card-cash');
         expect(css).toContain('#dash-card-positions');
-        expect(spec).toContain('test.use({ viewport: { width: 1600, height: 1000 } });');
-        expect(spec).toContain('growth, allocation and cash sit in one row above full-width positions');
+        expect(spec).toContain(
+            'test.use({ viewport: { width: 1600, height: 1000 } });',
+        );
+        expect(spec).toContain(
+            'growth, allocation and cash sit in one row above full-width positions',
+        );
     });
 
     it('connects the real capture, composition, and bounded scene timeline', () => {
-        expect(capture).toContain('\${C}/dash.png');
+        expect(capture).toContain('
+        expect(compose).toContain('src="crops/dash.png"');
+        expect(spot.duration).toBe(12);
+        expect(spot.scenes).toHaveLength(3);
+        expect(spot.scenes.at(-1)).toEqual(['s3', 9, 12]);
+        expect(spot.narration).toHaveLength(3);
+    });
+});
+ + '{C}/dash.png');
         expect(compose).toContain('src="crops/dash.png"');
         expect(spot.duration).toBe(12);
         expect(spot.scenes).toHaveLength(3);
