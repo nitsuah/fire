@@ -1,0 +1,14 @@
+{
+  "title": "fire — wide-screen dashboard",
+  "duration": 12,
+  "fps": 30,
+  "poster": 5,
+  "scenes": [["s1", 0, 3], ["s2", 3, 9], ["s3", 9, 12]],
+  "voice": "af_heart",
+  "speed": 1.05,
+  "narration": [
+    { "t": 0.2, "say": "On a wide screen, your dashboard makes room for the whole picture." },
+    { "t": 4.0, "say": "Growth, allocation, and cash share one row, with positions spanning below." },
+    { "t": 8.6, "say": "More of your plan, visible at once." }
+  ]
+}
