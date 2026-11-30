@@ -123,7 +123,10 @@ const { mockPrices } = require('./demo-mocks.js');
     // Capture the real local depreciation estimate (no VIN/provider lookup).
     await page.locator('#veh-est-btn-car').click();
     const estimateOverlay = page.locator('#veh-est-overlay');
-    await estimateOverlay.locator('.veh-est-row').first().waitFor({ state: 'visible' });
+    await estimateOverlay
+        .locator('.veh-est-row')
+        .first()
+        .waitFor({ state: 'visible' });
     await estimateOverlay.screenshot({ path: `${C}/vehicle-estimate.png` });
     await estimateOverlay.locator('.veh-est-close').click();
 
