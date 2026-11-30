@@ -1,9 +1,9 @@
 Transcript — fire Chaos mode, mitigations + custom layout spot
 
-0:00.0 – "Every retirement plan assumes nothing goes wrong."
-0:03.5 – "Chaos mode rolls real life onto your plan. Surgery, a baby, a windfall."
-0:08.5 – "Hover any marker to see what it cost."
-0:11.5 – "It works on your phone. Reroll for a different life."
-0:14.5 – "Tick the coverage you have, and the hits shrink."
-0:18.0 – "Collapse, reorder, or pin any card."
-0:21.0 – "Plan for the life you'll actually live."
+0.0s – "Every retirement plan assumes nothing goes wrong."
+3.5s – "Chaos mode rolls real life onto your plan. Surgery, a baby, a windfall."
+8.5s – "Hover any marker to see what it cost."
+11.5s – "It works on your phone. Reroll for a different life."
+14.5s – "Tick the coverage you have, and the hits shrink."
+18.0s – "Collapse, reorder, or pin any card."
+21.0s – "Plan for the life you'll actually live."
