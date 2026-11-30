@@ -1,0 +1,14 @@
+{
+  "title": "fire — Claude skills",
+  "duration": 15,
+  "fps": 30,
+  "poster": 7.5,
+  "scenes": [["s1", 0, 5], ["s2", 5, 10], ["s3", 10, 15]],
+  "voice": "af_heart",
+  "speed": 1.05,
+  "narration": [
+    { "t": 0.2, "say": "Three Claude skills, built around fire's read-only data." },
+    { "t": 5.2, "say": "Fire Coach explains your plan. Reseller Autopilot prices and drafts listings." },
+    { "t": 10.2, "say": "Passive Income Lab checks runway before planning low-touch income streams." }
+  ]
+}
