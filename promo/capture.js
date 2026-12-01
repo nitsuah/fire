@@ -14,6 +14,9 @@ const { chromium } = require('/deps/node_modules/playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs');
 const SEED = require('./demo-seed.js');
+const { parseCaptureFeatures } = require('./capture-features.js');
+
+const { features: CAPTURE_FEATURES, filtered: FEATURES_FILTERED } = parseCaptureFeatures();
 
 const OUT = '/out/capture';
 const C = `${OUT}/crops`;
