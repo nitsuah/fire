@@ -183,6 +183,17 @@ export default [
         },
     },
 
+    // Browser-side module: unified asset form
+    {
+        files: ['app/lib/managers/asset-form.js'],
+        languageOptions: {
+            sourceType: 'module',
+            globals: {
+                ...globals.browser,
+            },
+        },
+    },
+
     // GitHub Pages landing page (site/)
     {
         files: ['site/**/*.js'],

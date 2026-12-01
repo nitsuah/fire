@@ -17,3 +17,5 @@ function initUnifiedAssetForm() {
         });
     });
 }
+
+window.initUnifiedAssetForm = initUnifiedAssetForm;
