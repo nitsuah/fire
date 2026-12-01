@@ -16,7 +16,9 @@ const fs = require('fs');
 const SEED = require('./demo-seed.js');
 const { parseCaptureFeatures } = require('./capture-features.js');
 
-const { features: CAPTURE_FEATURES, filtered: FEATURES_FILTERED } = parseCaptureFeatures();
+// Validate the optional feature selection; capture filtering is handled by the
+// promo capture steps that consume the parsed selection.
+parseCaptureFeatures();
 
 const OUT = '/out/capture';
 const C = `${OUT}/crops`;
