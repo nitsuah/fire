@@ -45,3 +45,24 @@ test('--features=unknown-key throws clear error listing supported keys', () => {
         /unknown feature key: unknown-key; supported: net-worth-history, quick-start-hub/
     );
 });
+
+test('--features= with whitespace-only value throws clear error', () => {
+    assert.throws(
+        () => parseCaptureFeatures(['node', 'script.js', '--features=   ']),
+        /--features= value must include at least one feature key/
+    );
+});
+
+test('--features= with delimiter-only value throws clear error', () => {
+    assert.throws(
+        () => parseCaptureFeatures(['node', 'script.js', '--features=, ,']),
+        /--features= value must include at least one feature key/
+    );
+});
+
+test('--features= preserves additional equals signs for unknown-key validation', () => {
+    assert.throws(
+        () => parseCaptureFeatures(['node', 'script.js', '--features=net-worth-history=unknown']),
+        /unknown feature key: net-worth-history=unknown/
+    );
+});
