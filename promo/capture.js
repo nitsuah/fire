@@ -14,6 +14,11 @@ const { chromium } = require('/deps/node_modules/playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs');
 const SEED = require('./demo-seed.js');
+const { parseCaptureFeatures } = require('./capture-features.js');
+
+// Validate the optional feature selection; capture filtering is handled by the
+// promo capture steps that consume the parsed selection.
+parseCaptureFeatures();
 
 const OUT = '/out/capture';
 const C = `${OUT}/crops`;
