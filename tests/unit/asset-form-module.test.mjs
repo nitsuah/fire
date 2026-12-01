@@ -19,8 +19,7 @@ describe('Unified asset form native module wiring', () => {
         );
         const assetFormTag =
             '<script type="module" src="lib/managers/asset-form.js"></script>';
-        const appTag =
-            '<script defer src="app.js"></script>';
+        const appTag = '<script defer src="app.js"></script>';
         expect(html).toContain(assetFormTag);
         expect(html).toContain(appTag);
         expect(html.indexOf(assetFormTag)).toBeLessThan(html.indexOf(appTag));
