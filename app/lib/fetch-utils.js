@@ -11,13 +11,12 @@ export async function fetchJson(url, options) {
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
         const text = await res.text().catch(() => '');
+        const isHtmlOrXml = contentType.includes('text/html') || contentType.includes('application/xml') || contentType.includes('text/xml');
         return {
             ok: false,
             status: res.status,
             data: {
-                error: `Server returned a non-JSON response (HTTP ${res.status}).${
-                    text ? ` ${text.slice(0, 200)}` : ''
-                }`,
+                error: `Server returned a non-JSON response (HTTP ${res.status}, ${contentType || 'unknown content-type'}).${isHtmlOrXml ? '' : ` ${text.slice(0, 200)}`}`,
             },
         };
     }
