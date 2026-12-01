@@ -5,7 +5,7 @@ describe('fetchJson', () => {
         vi.restoreAllMocks();
     });
 
-    it('returns structured JSON errors for HTML responses', async () => {
+    it('returns structured JSON errors for HTML responses without HTML body', async () => {
         vi.stubGlobal(
             'fetch',
             vi.fn().mockResolvedValue(
@@ -22,9 +22,10 @@ describe('fetchJson', () => {
         expect(result.ok).toBe(false);
         expect(result.status).toBe(404);
         expect(result.data.error).toContain(
-            'Server returned a non-JSON response (HTTP 404)',
+            'Server returned a non-JSON response (HTTP 404',
         );
-        expect(result.data.error).toContain('<!DOCTYPE html>');
+        expect(result.data.error).toContain('text/html');
+        expect(result.data.error).not.toContain('<!DOCTYPE html>');
     });
 
     it('returns parsed JSON without changing successful responses', async () => {
