@@ -118,6 +118,7 @@ export default [
             'app/lib/daily-snapshot.mjs',
             'app/lib/finance-calcs.mjs',
             'app/lib/side-gig-tax.mjs',
+            'app/lib/side-gig-fees.mjs',
             'app/lib/rebalance-sweep.mjs',
             'app/lib/net-worth-history.mjs',
             'app/lib/cointracker-merge.mjs',

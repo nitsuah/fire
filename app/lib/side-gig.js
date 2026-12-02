@@ -1485,17 +1485,6 @@ async function logCalculatorSale(platform, r) {
     showSideGigToast(`${platform} sale logged to the Side Gig Ledger.`);
 }
 
-// Mercari: 10% of item price + buyer-paid shipping. The 2.9% + $0.50
-// payment processing fee has been charged to sellers at some times and to
-// buyers at others, so it's an opt-in checkbox.
-function calculateMercariFeesTotal(price, buyerShipping, sellerPaysProcessing) {
-    const base = (price || 0) + (buyerShipping || 0);
-    if (base <= 0) return 0;
-    const selling = base * 0.1;
-    const processing = sellerPaysProcessing ? base * 0.029 + 0.5 : 0;
-    return selling + processing;
-}
-
 function readMercariInputs() {
     const price = calcNum('mercari-price');
     const buyerShipping = calcNum('mercari-shipping-buyer');
@@ -1505,7 +1494,11 @@ function readMercariInputs() {
         document.getElementById('mercari-processing')?.checked,
     );
     const gross = price + buyerShipping;
-    const fees = calculateMercariFeesTotal(price, buyerShipping, processing);
+    const fees = window.calculateMercariFeesTotal(
+        price,
+        buyerShipping,
+        processing,
+    );
     return {
         price,
         gross,
@@ -1516,18 +1509,11 @@ function readMercariInputs() {
     };
 }
 
-// Poshmark: $2.95 flat under $15, 20% at $15+; the buyer pays the label.
-function calculatePoshmarkFeesTotal(price) {
-    const p = price || 0;
-    if (p <= 0) return 0;
-    return p < 15 ? 2.95 : p * 0.2;
-}
-
 function readPoshmarkInputs() {
     const price = calcNum('poshmark-price');
     const shipping = calcNum('poshmark-shipping-discount');
     const cost = calcNum('poshmark-cost');
-    const fees = calculatePoshmarkFeesTotal(price);
+    const fees = window.calculatePoshmarkFeesTotal(price);
     return {
         price,
         gross: price,
@@ -1586,16 +1572,6 @@ function calculatePoshmarkProfit() {
     renderCalcResults('poshmark', readPoshmarkInputs());
 }
 
-function calculateEtsyFeesTotal(price, shipping, adsRate) {
-    const p = price || 0;
-    const s = shipping || 0;
-    const listing = 0.2;
-    const transaction = (p + s) * 0.065;
-    const payment = (p + s) * 0.03 + 0.25;
-    const ads = (p + s) * ((adsRate || 0) / 100);
-    return listing + transaction + payment + ads;
-}
-
 function validateEtsyInputs() {
     return validateCalcInputs('etsy', [
         ['etsy-price', 'Item price'],
@@ -1622,7 +1598,7 @@ function calculateEtsyProfit() {
         parseFloat(document.getElementById('etsy-ads-rate')?.value) || 0;
 
     const gross = price + shipping;
-    const fees = calculateEtsyFeesTotal(price, shipping, adsRate);
+    const fees = window.calculateEtsyFeesTotal(price, shipping, adsRate);
     const net = gross - fees - shippingActual - cost;
     const roi = cost > 0 ? (net / cost) * 100 : 0;
 
@@ -1637,11 +1613,6 @@ function calculateEtsyProfit() {
     const profitEl = document.getElementById('etsy-res-profit');
     if (profitEl)
         profitEl.className = `result-value ${net < 0 ? 'text-coral' : 'text-emerald'}`;
-}
-
-function calculateFBFeesTotal(price, isShipped) {
-    if (!isShipped) return 0;
-    return Math.max((price || 0) * 0.05, 0.4);
 }
 
 function validateFBInputs() {
@@ -1664,7 +1635,7 @@ function calculateFBProfit() {
     const isShipped =
         document.getElementById('fb-is-shipped')?.checked || false;
 
-    const fees = calculateFBFeesTotal(price, isShipped);
+    const fees = window.calculateFBFeesTotal(price, isShipped);
     const net = price - fees - shippingActual - cost;
     const roi = cost > 0 ? (net / cost) * 100 : 0;
 

@@ -31,6 +31,7 @@ const SHELL_ASSETS = [
     '/lib/finance-calcs.mjs',
     '/lib/finance-core.js',
     '/lib/side-gig-tax.mjs',
+    '/lib/side-gig-fees.mjs',
     '/lib/cointracker-merge.mjs',
     '/lib/aggregates.mjs',
     '/lib/daily-snapshot.mjs',
