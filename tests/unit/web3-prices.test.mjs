@@ -208,4 +208,87 @@ describe('refreshWalletBalance', () => {
         expect(result.lastBalance).toBe(0);
         expect(result.warning).toBeUndefined();
     });
+
+    it('preserves lastUsdValue and lastPrice when Bitcoin balance succeeds but coingecko returns 429', async () => {
+        vi.stubGlobal(
+            'fetch',
+            mockFetchByUrl({
+                'blockstream.info': () =>
+                    okJson({
+                        chain_stats: {
+                            funded_txo_sum: 250000000,
+                            spent_txo_sum: 50000000,
+                        },
+                    }),
+                'coingecko.com': () => badStatus(429),
+            }),
+        );
+        const wallet = {
+            id: 'w11',
+            address: 'bc1qxyz',
+            chain: 'bitcoin',
+            lastUsdValue: 60000,
+            lastPrice: 60000,
+        };
+        const result = await refreshWalletBalance(wallet);
+        expect(result.lastBalance).toBe(2); // (250000000-50000000) sats = 2 BTC
+        expect(result.lastUsdValue).toBe(60000);
+        expect(result.lastPrice).toBe(60000);
+        expect(result.warning).toBe(
+            'USD price unavailable; showing the last known value',
+        );
+    });
+
+    it('sets lastUsdValue and lastPrice to null when no previous value and coingecko returns 429', async () => {
+        vi.stubGlobal(
+            'fetch',
+            mockFetchByUrl({
+                'blockstream.info': () =>
+                    okJson({
+                        chain_stats: {
+                            funded_txo_sum: 150000000,
+                            spent_txo_sum: 50000000,
+                        },
+                    }),
+                'coingecko.com': () => badStatus(429),
+            }),
+        );
+        const wallet = {
+            id: 'w12',
+            address: 'bc1qxyz',
+            chain: 'bitcoin',
+        };
+        const result = await refreshWalletBalance(wallet);
+        expect(result.lastBalance).toBe(1); // (150000000-50000000) sats = 1 BTC
+        expect(result.lastUsdValue).toBeNull();
+        expect(result.lastPrice).toBeNull();
+        expect(result.warning).toBe('USD price unavailable');
+    });
+
+    it('values an emptied wallet at 0 even when the price is unavailable', async () => {
+        vi.stubGlobal(
+            'fetch',
+            mockFetchByUrl({
+                'blockstream.info': () =>
+                    okJson({
+                        chain_stats: {
+                            funded_txo_sum: 50000000,
+                            spent_txo_sum: 50000000,
+                        },
+                    }),
+                'coingecko.com': () => badStatus(429),
+            }),
+        );
+        const result = await refreshWalletBalance({
+            id: 'w13',
+            address: 'bc1qxyz',
+            chain: 'bitcoin',
+            lastUsdValue: 60000,
+            lastPrice: 60000,
+        });
+        expect(result.lastBalance).toBe(0);
+        expect(result.lastUsdValue).toBe(0);
+        expect(result.lastPrice).toBe(60000);
+        expect(result.warning).toBeUndefined();
+    });
 });
