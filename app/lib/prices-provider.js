@@ -2,6 +2,8 @@
 
 const { pricesCache, refreshYahooCrumb } = require('./yahoo-prices');
 
+const isPrice = (value) => Number.isFinite(value) && value > 0;
+
 function getProvider() {
     const override = process.env.PRICE_PROVIDER;
     if (override) return override.toLowerCase();
@@ -21,10 +23,8 @@ async function fetchAlphaVantage(symbols) {
             });
             if (!res.ok) continue;
             const data = await res.json();
-            const quote = data['Global Quote'];
-            if (quote && quote['05. price']) {
-                results[symbol] = parseFloat(quote['05. price']);
-            }
+            const price = parseFloat(data?.['Global Quote']?.['05. price']);
+            if (isPrice(price)) results[symbol] = price;
         } catch {
             // fall through — caller falls back
         }
@@ -43,9 +43,8 @@ async function fetchPolygon(symbols) {
             });
             if (!res.ok) continue;
             const data = await res.json();
-            if (data.results?.p) {
-                results[symbol] = data.results.p;
-            }
+            const price = data?.results?.p;
+            if (isPrice(price)) results[symbol] = price;
         } catch {
             // fall through
         }
