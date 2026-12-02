@@ -8,8 +8,7 @@ import { describe, expect, it } from 'vitest';
 const script = fileURLToPath(
     new URL('../../promo/swr-curves/synth.py', import.meta.url),
 );
-const hasNumpy = (cmd) =>
-    spawnSync(cmd, ['-c', 'import numpy']).status === 0;
+const hasNumpy = (cmd) => spawnSync(cmd, ['-c', 'import numpy']).status === 0;
 const py = ['python3', 'python'].find(hasNumpy);
 
 // The promo render image ships numpy; skip where it is not installed.
