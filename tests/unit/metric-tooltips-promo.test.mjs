@@ -28,13 +28,30 @@ describe('metric tooltip promo source', () => {
         expect(capture).toContain('metric-swr-tip.png');
         expect(capture).toContain('metric-coast-tip.png');
         expect(capture).toContain('metric-lean-fat-tip.png');
-        expect(capture).toContain("page.click('#btn-tab-projections')");
         expect(capture).toContain(
             '#tab-projections .milestone-header-actions .info-tip:nth-of-type(1)',
         );
         expect(capture).toContain(
             '#tab-projections .milestone-header-actions .info-tip:nth-of-type(2)',
         );
+    });
+
+    it('activates the Projections tab and settings before the first tooltip capture', () => {
+        const helper = capture.indexOf('const captureMetricTip');
+        const firstCall = capture.indexOf('await captureMetricTip(');
+        expect(helper).toBeGreaterThan(-1);
+        expect(firstCall).toBeGreaterThan(helper);
+        // Last tab click and settings toggle before the helper is defined.
+        const tab = capture.lastIndexOf(
+            "page.click('#btn-tab-projections')",
+            helper,
+        );
+        const toggle = capture.lastIndexOf('#proj-settings-toggle', helper);
+        const ready = capture.indexOf("'#proj-swr'", toggle);
+        expect(tab).toBeGreaterThan(-1);
+        expect(toggle).toBeGreaterThan(tab);
+        expect(ready).toBeGreaterThan(toggle);
+        expect(ready).toBeLessThan(helper);
     });
 
     it('keeps the promo bounded and source-based', () => {
