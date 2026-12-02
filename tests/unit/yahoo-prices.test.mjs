@@ -33,6 +33,8 @@ describe('refreshYahooCrumb', () => {
                             getSetCookie: () => [
                                 'A1=one; Path=/',
                                 'A3=three; Path=/',
+                                // Only A1 and A3 are kept, so this one must be dropped.
+                                'B=no; Path=/',
                             ],
                         },
                     };
@@ -50,6 +52,23 @@ describe('refreshYahooCrumb', () => {
         expect(pricesCache.cookie).toBe('A1=one; A3=three');
         expect(fetch).toHaveBeenCalledTimes(2);
         expect(fetch.mock.calls[1][1].headers.Cookie).toBe('A1=one; A3=three');
+    });
+
+    it('accepts a crumb of exactly 100 characters', async () => {
+        const crumb = 'a'.repeat(100);
+        vi.stubGlobal(
+            'fetch',
+            vi
+                .fn()
+                .mockResolvedValueOnce({
+                    ok: true,
+                    headers: { getSetCookie: () => ['A1=test; Path=/'] },
+                })
+                .mockResolvedValueOnce({ ok: true, text: async () => crumb }),
+        );
+
+        expect(await refreshYahooCrumb()).toBe(true);
+        expect(pricesCache.crumb).toBe(crumb);
     });
 
     it('no getSetCookie: falls back to headers.get', async () => {
