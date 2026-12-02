@@ -103,6 +103,8 @@ describe('fetchPrices', () => {
             expect(f).toHaveBeenCalledTimes(2);
             expect(f.mock.calls[0][0]).toContain('function=GLOBAL_QUOTE');
             expect(f.mock.calls[0][0]).toContain('apikey=test-av');
+            expect(f.mock.calls[1][0]).toContain('function=GLOBAL_QUOTE');
+            expect(f.mock.calls[1][0]).toContain('apikey=test-av');
         });
 
         it('url-encodes symbols', async () => {
@@ -170,6 +172,16 @@ describe('fetchPrices', () => {
             });
             expect(await fetchPrices(['ZZZ'])).toEqual({});
         });
+
+        it('falls back to Yahoo when price is N/A', async () => {
+            mockFetch({
+                alphavantage: json({
+                    'Global Quote': { '05. price': 'N/A' },
+                }),
+                'v7/finance/quote': yahooQuote(['AAPL', 175]),
+            });
+            expect(await fetchPrices(['AAPL'])).toEqual({ AAPL: 175 });
+        });
     });
 
     describe('Polygon', () => {
@@ -227,6 +239,14 @@ describe('fetchPrices', () => {
             expect(
                 f.mock.calls.every(([u]) => !String(u).includes('yahoo')),
             ).toBe(true);
+        });
+
+        it('falls back to Yahoo when results.p is non-numeric HTML', async () => {
+            mockFetch({
+                'api.polygon.io': json({ results: { p: '<html>' } }),
+                'v7/finance/quote': yahooQuote(['AAPL', 180]),
+            });
+            expect(await fetchPrices(['AAPL'])).toEqual({ AAPL: 180 });
         });
     });
 
