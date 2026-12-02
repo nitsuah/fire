@@ -49,6 +49,8 @@ describe('refreshYahooCrumb', () => {
         expect(result).toBe(true);
         expect(pricesCache.crumb).toBe('abc123');
         expect(pricesCache.cookie).toBe('A1=one; A3=three');
+        expect(fetch).toHaveBeenCalledTimes(2);
+        expect(fetch.mock.calls[1][1].headers.Cookie).toBe('A1=one; A3=three');
     });
 
     it('no getSetCookie: falls back to headers.get', async () => {
