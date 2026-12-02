@@ -173,7 +173,10 @@ const { mockPrices } = require('./demo-mocks.js');
     await sc.screenshot({ path: `${C}/scenarios.png` });
 
     // Capture the shipped metric tooltips with their exact app copy.
+    await page.click('#btn-tab-projections');
+    await page.locator('#tab-projections').waitFor({ state: 'visible' });
     await page.locator('#proj-settings-toggle').click();
+    await page.locator('#proj-swr').waitFor({ state: 'visible' });
     const captureMetricTip = async (selector, filename) => {
         const tip = page.locator(selector);
         await tip.scrollIntoViewIfNeeded();
@@ -181,13 +184,17 @@ const { mockPrices } = require('./demo-mocks.js');
         await sleep(250);
         const box = await tip.boundingBox();
         if (!box) throw new Error(`Metric tooltip not found: ${selector}`);
+        const vp = page.viewportSize() || { width: 1920, height: 1080 };
         const width = 520;
         const height = 260;
         const x = Math.max(
             0,
-            Math.min(1920 - width, box.x + box.width / 2 - width / 2),
+            Math.min(vp.width - width, box.x + box.width / 2 - width / 2),
         );
-        const y = Math.max(0, Math.min(1080 - height, box.y - height + 20));
+        const y = Math.max(
+            0,
+            Math.min(vp.height - height, box.y - height + 20),
+        );
         await page.screenshot({
             path: `${C}/${filename}`,
             clip: { x, y, width, height },
