@@ -40,6 +40,18 @@ describe.skipIf(!py)('swr-curves synth.py', () => {
         expect(peak).toBeGreaterThan(100);
     });
 
+    it('sizes the data chunk from the requested duration', () => {
+        // data bytes = seconds * 44100 frames * 2 channels * 2 bytes
+        for (const seconds of [0.5, 1]) {
+            const name = `len-${seconds}`;
+            expect(run({ duration: seconds, narration: [] }, name).status).toBe(
+                0,
+            );
+            const wav = readFileSync(join(dir, `${name}.wav`));
+            expect(wav.readUInt32LE(40)).toBe(seconds * 44100 * 2 * 2);
+        }
+    });
+
     it('exits with a clear message when duration is missing', () => {
         const r = run({ narration: [] }, 'bad');
         expect(r.status).not.toBe(0);
