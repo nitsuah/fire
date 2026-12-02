@@ -1,5 +1,10 @@
-import { describe, it, expect, vi } from 'vitest';
-import { calculateMercariFeesTotal, calculatePoshmarkFeesTotal, calculateEtsyFeesTotal, calculateFBFeesTotal } from '../../app/lib/side-gig-fees.mjs';
+import { describe, it, expect } from 'vitest';
+import {
+    calculateMercariFeesTotal,
+    calculatePoshmarkFeesTotal,
+    calculateEtsyFeesTotal,
+    calculateFBFeesTotal,
+} from '../../app/lib/side-gig-fees.mjs';
 
 describe('calculateMercariFeesTotal', () => {
     it('returns 0 for zero or negative base', () => {

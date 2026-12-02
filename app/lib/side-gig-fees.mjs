@@ -35,12 +35,9 @@ export function calculateFBFeesTotal(price, isShipped) {
 }
 
 // Attach to window for browser usage
-if (
-    typeof globalThis !== 'undefined' &&
-    typeof globalThis.window !== 'undefined'
-) {
-    globalThis.window.calculateMercariFeesTotal = calculateMercariFeesTotal;
-    globalThis.window.calculatePoshmarkFeesTotal = calculatePoshmarkFeesTotal;
-    globalThis.window.calculateEtsyFeesTotal = calculateEtsyFeesTotal;
-    globalThis.window.calculateFBFeesTotal = calculateFBFeesTotal;
+if (typeof window !== 'undefined') {
+    window.calculateMercariFeesTotal = calculateMercariFeesTotal;
+    window.calculatePoshmarkFeesTotal = calculatePoshmarkFeesTotal;
+    window.calculateEtsyFeesTotal = calculateEtsyFeesTotal;
+    window.calculateFBFeesTotal = calculateFBFeesTotal;
 }
