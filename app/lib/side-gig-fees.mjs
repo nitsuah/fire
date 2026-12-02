@@ -1,6 +1,9 @@
 // side-gig-fees.mjs
 // Pure fee calculation functions extracted from side-gig.js
 
+// Mercari: 10% of item price + buyer-paid shipping. The 2.9% + $0.50
+// payment processing fee has been charged to sellers at some times and to
+// buyers at others, so it's an opt-in checkbox.
 export function calculateMercariFeesTotal(
     price,
     buyerShipping,
@@ -13,6 +16,7 @@ export function calculateMercariFeesTotal(
     return selling + processing;
 }
 
+// Poshmark: $2.95 flat under $15, 20% at $15+; the buyer pays the label.
 export function calculatePoshmarkFeesTotal(price) {
     const p = price || 0;
     if (p <= 0) return 0;
