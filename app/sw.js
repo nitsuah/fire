@@ -46,6 +46,7 @@ const SHELL_ASSETS = [
     '/lib/charts/allocation.js',
     '/lib/charts/net-worth-history.js',
     '/lib/tables/dashboard.js',
+    '/lib/tables/diversification-state.js',
     '/lib/tables/vehicles.js',
     '/lib/tables/real-estate.js',
     '/lib/tables/positions.js',
