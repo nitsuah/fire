@@ -41,9 +41,8 @@ function hostedHarness() {
     // The script defines renderDiversificationSuggestions as a global function
     // We need to get a reference to it after it's defined
     const originalRender = context.renderDiversificationSuggestions;
-    context.renderDiversificationSuggestions = vi.fn(
-        (...args) =>
-            originalRender(...args),
+    context.renderDiversificationSuggestions = vi.fn((...args) =>
+        originalRender(...args),
     );
     return {
         context,
@@ -106,31 +105,27 @@ describe('diversification-state', () => {
     describe('dismissTip', () => {
         it('stores tip under fire_dismissed_div_tips', () => {
             const { context, values } = hostedHarness();
-            context.dismissTip(
-        'x',
-    );
-            expect(JSON.parse(values.get('fire_dismissed_div_tips'))).toEqual(['x']);
+            context.dismissTip('x');
+            expect(JSON.parse(values.get('fire_dismissed_div_tips'))).toEqual([
+                'x',
+            ]);
         });
 
         it('does not duplicate', () => {
             const { context, values } = hostedHarness();
-            context.dismissTip(
-        'x',
-    );
-            context.dismissTip(
-        'x',
-    );
-            expect(JSON.parse(values.get('fire_dismissed_div_tips'))).toEqual(['x']);
+            context.dismissTip('x');
+            context.dismissTip('x');
+            expect(JSON.parse(values.get('fire_dismissed_div_tips'))).toEqual([
+                'x',
+            ]);
         });
 
         it('calls renderDiversificationSuggestions once', () => {
             const { context } = hostedHarness();
-            context.dismissTip(
-        'x',
-    );
+            context.dismissTip('x');
             expect(
-            context.renderDiversificationSuggestions,
-        ).toHaveBeenCalledTimes(1);
+                context.renderDiversificationSuggestions,
+            ).toHaveBeenCalledTimes(1);
         });
     });
 
@@ -140,7 +135,9 @@ describe('diversification-state', () => {
             values.set('fire_dismissed_div_tips', JSON.stringify(['x', 'y']));
             context.clearAllDismissedTips();
             expect(values.has('fire_dismissed_div_tips')).toBe(false);
-            expect(context.renderDiversificationSuggestions).toHaveBeenCalledTimes(1);
+            expect(
+                context.renderDiversificationSuggestions,
+            ).toHaveBeenCalledTimes(1);
         });
     });
 });
