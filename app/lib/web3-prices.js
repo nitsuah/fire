@@ -82,9 +82,12 @@ async function fetchBitcoinBalance(address) {
         if (!res.ok)
             return { ok: false, warning: `Blockstream returned ${res.status}` };
         const data = await res.json();
-        const satoshis =
-            (data.chain_stats?.funded_txo_sum || 0) -
-            (data.chain_stats?.spent_txo_sum || 0);
+        const funded = data?.chain_stats?.funded_txo_sum;
+        const spent = data?.chain_stats?.spent_txo_sum;
+        if (!Number.isFinite(funded) || !Number.isFinite(spent)) {
+            return { ok: false, warning: 'Blockstream returned no balance' };
+        }
+        const satoshis = funded - spent;
         const native = satoshis / 1e8;
         const price = await fetchCoinGeckoPrice('bitcoin');
         const usdValue = price != null ? native * price : 0;
@@ -110,7 +113,10 @@ async function fetchSolanaBalance(address) {
         if (!res.ok)
             return { ok: false, warning: `Solana RPC returned ${res.status}` };
         const data = await res.json();
-        const lamports = data.result?.value || 0;
+        const lamports = data?.result?.value;
+        if (!Number.isFinite(lamports)) {
+            return { ok: false, warning: 'Solana RPC returned no balance' };
+        }
         const native = lamports / 1e9;
         const price = await fetchCoinGeckoPrice('solana');
         const usdValue = price != null ? native * price : 0;
@@ -142,6 +148,12 @@ async function refreshWalletBalance(wallet) {
         result = { ok: false, warning: 'Unsupported chain' };
     }
 
+    const preserved = result.ok
+        ? {}
+        : {
+              lastBalance: wallet.lastBalance,
+              lastUsdValue: wallet.lastUsdValue,
+          };
     return {
         ...wallet,
         ...(result.ok
@@ -151,6 +163,7 @@ async function refreshWalletBalance(wallet) {
                   lastPrice: result.price ?? null,
               }
             : {}),
+        ...preserved,
         lastFetched: new Date().toISOString(),
         ...(result.warning
             ? { warning: result.warning }
