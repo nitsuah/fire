@@ -3,6 +3,8 @@
    ========================================================================== */
 
 // Broad-market ETFs that shouldn't trigger single-stock concentration warnings
+// Exposed as global for test access
+
 const BROAD_MARKET_FUNDS = new Set([
     'VTI',
     'VOO',

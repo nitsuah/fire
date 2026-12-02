@@ -9,7 +9,10 @@ const makeStorage = (values = new Map()) => ({
 });
 
 const source = (name) =>
-    fs.readFileSync(new URL('../../app/lib/tables/' + name, import.meta.url), 'utf8');
+    fs.readFileSync(
+        new URL('../../app/lib/tables/' + name, import.meta.url),
+        'utf8',
+    );
 
 function hostedHarness() {
     const values = new Map();
@@ -31,13 +34,17 @@ function hostedHarness() {
         history: { replaceState: vi.fn() },
         alert: vi.fn(),
         console,
+        Set: globalThis.Set,
     });
     context.crypto = globalThis.crypto;
     vm.runInContext(source('diversification-state.js'), context);
     // The script defines renderDiversificationSuggestions as a global function
     // We need to get a reference to it after it's defined
     const originalRender = context.renderDiversificationSuggestions;
-    context.renderDiversificationSuggestions = vi.fn((...args) => originalRender(...args));
+    context.renderDiversificationSuggestions = vi.fn(
+        (...args) =>
+            originalRender(...args),
+    );
     return {
         context,
         values,
@@ -99,21 +106,31 @@ describe('diversification-state', () => {
     describe('dismissTip', () => {
         it('stores tip under fire_dismissed_div_tips', () => {
             const { context, values } = hostedHarness();
-            context.dismissTip('x');
+            context.dismissTip(
+        'x',
+    );
             expect(JSON.parse(values.get('fire_dismissed_div_tips'))).toEqual(['x']);
         });
 
         it('does not duplicate', () => {
             const { context, values } = hostedHarness();
-            context.dismissTip('x');
-            context.dismissTip('x');
+            context.dismissTip(
+        'x',
+    );
+            context.dismissTip(
+        'x',
+    );
             expect(JSON.parse(values.get('fire_dismissed_div_tips'))).toEqual(['x']);
         });
 
         it('calls renderDiversificationSuggestions once', () => {
             const { context } = hostedHarness();
-            context.dismissTip('x');
-            expect(context.renderDiversificationSuggestions).toHaveBeenCalledTimes(1);
+            context.dismissTip(
+        'x',
+    );
+            expect(
+            context.renderDiversificationSuggestions,
+        ).toHaveBeenCalledTimes(1);
         });
     });
 
