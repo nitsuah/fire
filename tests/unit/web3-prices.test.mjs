@@ -198,7 +198,8 @@ describe('refreshWalletBalance', () => {
         vi.stubGlobal(
             'fetch',
             mockFetchByUrl({
-                'mainnet-beta.solana.com': () => okJson({ result: { value: 0 } }),
+                'mainnet-beta.solana.com': () =>
+                    okJson({ result: { value: 0 } }),
                 'coingecko.com': () => okJson({ solana: { usd: 150 } }),
             }),
         );
