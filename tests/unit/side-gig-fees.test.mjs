@@ -76,7 +76,7 @@ describe('calculateFBFeesTotal', () => {
     it('else max(5%, $0.40)', () => {
         expect(calculateFBFeesTotal(100, true)).toBe(5); // 5% of 100 = 5, which is > 0.40
         expect(calculateFBFeesTotal(50, true)).toBeCloseTo(2.5, 10); // 5% of 50 = 2.5, which is > 0.40
-        expect(calculateFBFeesTotal(5, true)).toBeCloseTo(0.40, 10); // 5% of 5 = 0.25, which is < 0.40, so use 0.40
+        expect(calculateFBFeesTotal(5, true)).toBeCloseTo(0.4, 10); // 5% of 5 = 0.25, which is < 0.40, so use 0.40
     });
 
     it('handles falsy arguments', () => {

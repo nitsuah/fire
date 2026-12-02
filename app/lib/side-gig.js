@@ -1494,7 +1494,11 @@ function readMercariInputs() {
         document.getElementById('mercari-processing')?.checked,
     );
     const gross = price + buyerShipping;
-    const fees = window.calculateMercariFeesTotal(price, buyerShipping, processing);
+    const fees = window.calculateMercariFeesTotal(
+        price,
+        buyerShipping,
+        processing,
+    );
     return {
         price,
         gross,
