@@ -150,4 +150,62 @@ describe('refreshWalletBalance', () => {
         const result = await refreshWalletBalance(wallet);
         expect(result.warning).toBe('Balance fetch failed');
     });
+
+    it('handles empty Bitcoin response with warning', async () => {
+        vi.stubGlobal(
+            'fetch',
+            mockFetchByUrl({
+                'blockstream.info': () => okJson({}),
+                'coingecko.com': () => okJson({ bitcoin: { usd: 60000 } }),
+            }),
+        );
+        const wallet = {
+            id: 'w8',
+            address: 'bc1qxyz',
+            chain: 'bitcoin',
+            lastBalance: 1,
+            lastUsdValue: 60000,
+        };
+        const result = await refreshWalletBalance(wallet);
+        expect(result.lastBalance).toBe(1);
+        expect(result.lastUsdValue).toBe(60000);
+        expect(result.warning).toBe('Blockstream returned no balance');
+    });
+
+    it('handles Solana RPC error with warning', async () => {
+        vi.stubGlobal(
+            'fetch',
+            mockFetchByUrl({
+                'mainnet-beta.solana.com': () =>
+                    okJson({ error: { code: -32000, message: 'busy' } }),
+                'coingecko.com': () => okJson({ solana: { usd: 150 } }),
+            }),
+        );
+        const wallet = {
+            id: 'w9',
+            address: 'SoLanaAddr',
+            chain: 'solana',
+            lastBalance: 2,
+            lastUsdValue: 300,
+        };
+        const result = await refreshWalletBalance(wallet);
+        expect(result.lastBalance).toBe(2);
+        expect(result.lastUsdValue).toBe(300);
+        expect(result.warning).toBe('Solana RPC returned no balance');
+    });
+
+    it('handles Solana zero balance', async () => {
+        vi.stubGlobal(
+            'fetch',
+            mockFetchByUrl({
+                'mainnet-beta.solana.com': () =>
+                    okJson({ result: { value: 0 } }),
+                'coingecko.com': () => okJson({ solana: { usd: 150 } }),
+            }),
+        );
+        const wallet = { id: 'w10', address: 'SoLanaAddr', chain: 'solana' };
+        const result = await refreshWalletBalance(wallet);
+        expect(result.lastBalance).toBe(0);
+        expect(result.warning).toBeUndefined();
+    });
 });
