@@ -148,6 +148,11 @@ async function refreshWalletBalance(wallet) {
         result = { ok: false, warning: 'Unsupported chain' };
     }
 
+    const priceMissing = result.ok && result.price == null;
+    if (priceMissing) {
+        result.warning = 'USD price unavailable; showing the last known value';
+    }
+
     const preserved = result.ok
         ? {}
         : {
@@ -159,8 +164,12 @@ async function refreshWalletBalance(wallet) {
         ...(result.ok
             ? {
                   lastBalance: result.native,
-                  lastUsdValue: result.usdValue,
-                  lastPrice: result.price ?? null,
+                  lastUsdValue: priceMissing
+                      ? (wallet.lastUsdValue ?? null)
+                      : result.usdValue,
+                  lastPrice: priceMissing
+                      ? (wallet.lastPrice ?? null)
+                      : result.price,
               }
             : {}),
         ...preserved,
