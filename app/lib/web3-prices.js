@@ -148,9 +148,13 @@ async function refreshWalletBalance(wallet) {
         result = { ok: false, warning: 'Unsupported chain' };
     }
 
-    const priceMissing = result.ok && result.price == null;
+    // An empty wallet is worth 0 at any price, so only a held balance needs the last known value.
+    const priceMissing = result.ok && result.price == null && result.native > 0;
     if (priceMissing) {
-        result.warning = 'USD price unavailable; showing the last known value';
+        result.warning =
+            wallet.lastUsdValue == null
+                ? 'USD price unavailable'
+                : 'USD price unavailable; showing the last known value';
     }
 
     const preserved = result.ok
@@ -167,9 +171,7 @@ async function refreshWalletBalance(wallet) {
                   lastUsdValue: priceMissing
                       ? (wallet.lastUsdValue ?? null)
                       : result.usdValue,
-                  lastPrice: priceMissing
-                      ? (wallet.lastPrice ?? null)
-                      : result.price,
+                  lastPrice: result.price ?? wallet.lastPrice ?? null,
               }
             : {}),
         ...preserved,
