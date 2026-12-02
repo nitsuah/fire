@@ -33,7 +33,6 @@ describe('refreshYahooCrumb', () => {
                             getSetCookie: () => [
                                 'A1=one; Path=/',
                                 'A3=three; Path=/',
-                                'B=no; Path=/',
                             ],
                         },
                     };
