@@ -440,7 +440,8 @@ function normalizeWallets(payload) {
             ...wallets.map((w) => w.providerId),
         ]);
     const returned = Number(payload?.returned_count);
-    const total = Number(payload?.total_count);
+    // An absent total is unknown: Number(null) would read as 0.
+    const total = Number(payload?.total_count ?? NaN);
     const truncated =
         payload?.truncated === true ||
         (Number.isFinite(returned) &&

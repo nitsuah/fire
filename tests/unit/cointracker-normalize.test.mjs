@@ -40,3 +40,17 @@ describe('truncated asset portfolio', () => {
         }
     });
 });
+
+describe('truncation warning', () => {
+    it('does not turn a null total_count into zero', () => {
+        const r = ct.normalizeWallets({
+            truncated: true,
+            total_count: null,
+            wallets: [{ id: 'w', name: 'W', balance: 1 }],
+        });
+        expect(r.partial).toBe(true);
+        expect(r.warnings).toEqual([
+            'CoinTracker truncated the account list; accounts not returned are kept as they were.',
+        ]);
+    });
+});
