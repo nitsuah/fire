@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix (#788): `side-gig.js` and `layout-manager.js` load before the files split out of them, so a stale pre-split copy served from the offline cache during an upgrade still works.
 - Security (behaviour change, separate from the #788 moves): the structure outline for an unreadable CoinTracker response now masks any key that is not shaped like a field name (emails, ids, spaced or capitalised names), so identifiers used as keys are not shown.
 - Fix (behaviour change, separate from the #788 moves): a truncated CoinTracker account list with a null `total_count` no longer warns "1 of 0 accounts".
 - Fix (behaviour change, separate from the #788 moves): a truncated CoinTracker asset portfolio now syncs as partial, so rows it did not list are not removed.

@@ -1,6 +1,6 @@
 /* ==========================================================================
    layout-config.js — Storage keys, column layouts, default boards and loader
-   Split from layout-manager.js. Load before it.
+   Split from layout-manager.js. Load after it (see index.html).
    ========================================================================== */
 
 const LAYOUT_STORAGE_KEY = 'fire_layout_v2';
