@@ -4,7 +4,10 @@ import vm from 'node:vm';
 
 const context = { window: {}, document: { addEventListener() {} } };
 vm.runInNewContext(
-    readFileSync(new URL('../../app/lib/side-gig.js', import.meta.url), 'utf8'),
+    readFileSync(
+        new URL('../../app/lib/side-gig-plaid.js', import.meta.url),
+        'utf8',
+    ),
     context,
 );
 

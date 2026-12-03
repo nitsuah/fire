@@ -51,7 +51,7 @@ function initCSVImport() {
 // Manual Fidelity/Chase/CapOne CSV import and Plaid transaction sync both
 // feed the same expense pipeline, so leaving both on invites duplicate
 // entries. Called whenever Plaid connection/sync-enabled status is checked
-// (see checkPlaidConnection/loadPlaidSettingsPanel in side-gig.js) — Plaid
+// (see checkPlaidConnection/loadPlaidSettingsPanel in side-gig-plaid.js) — Plaid
 // "active" means linked AND not manually paused via the Settings toggle.
 function setFidelityImportDisabled(disabled) {
     const dragZone = document.getElementById('csv-drag-zone');
