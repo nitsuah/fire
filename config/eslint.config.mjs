@@ -25,6 +25,8 @@ export default [
             'app/lib/ebay-connector.js',
             'app/lib/ebay-handlers.js',
             'app/lib/cointracker-connector.js',
+            'app/lib/cointracker-error.js',
+            'app/lib/cointracker-normalize.js',
             'app/lib/cointracker-handlers.js',
             'app/lib/etsy-connector.js',
             'app/lib/etsy-handlers.js',
