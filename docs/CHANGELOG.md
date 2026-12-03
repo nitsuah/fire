@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Refactor (#788): `side-gig.js`, `chaos-events.js`, `layout-manager.js`, `cointracker-connector.js` and `mcp-tools.mjs` are each under 800 lines, split into smaller files by pure moves with no behaviour change. Public names, globals and exports are the same; new characterization tests pin the moved code.
 - Web3: a Bitcoin or Solana balance fetch that returns no usable balance now reports a warning and keeps the wallet's last known balance instead of overwriting it with zero; tests cover both chains and the preserved values.
 - Promo: the metric-tooltip capture now activates the Projections tab and waits for the settings panel before capturing; tests assert that order and cover the SWR-curves audio synth.
 - Security: pin ws to >=8.23.0 via overrides (ethers pulled in ws 8.21.0, GHSA-37g9-w4hg-h9qr), clearing the high-severity `npm audit` failure in CI.
