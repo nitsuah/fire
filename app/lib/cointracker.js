@@ -276,7 +276,7 @@ async function disconnectCoinTracker() {
 function renderCoinTrackerShape(data) {
     const out = document.getElementById('cointracker-inspect');
     if (!out || !data?.payloadShape) return;
-    out.innerHTML = `<details open><summary class="csp-text-12">What <code>${escHtml(data.tool || 'the balance tool')}</code> returned: structure only, no amounts, names or addresses</summary><pre class="csp-text-11">${escHtml(JSON.stringify(data.payloadShape, null, 2))}</pre></details>`;
+    out.innerHTML = `<details open><summary class="csp-text-12">What <code>${escHtml(data.tool || 'the balance tool')}</code> returned: structure only; values are replaced by their types, but field names are kept, so read it through before sharing</summary><pre class="csp-text-11">${escHtml(JSON.stringify(data.payloadShape, null, 2))}</pre></details>`;
 }
 
 async function inspectCoinTrackerTools() {
