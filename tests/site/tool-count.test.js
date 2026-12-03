@@ -6,7 +6,7 @@ import { resolve } from 'path';
 import { describe, it, expect } from 'vitest';
 
 const INDEX_HTML = resolve('site/index.html');
-const MCP_TOOLS = resolve('app/mcp-tools.mjs');
+const MCP_TOOLS = resolve('app/lib/mcp-tool-definitions.mjs');
 
 function parseToolListFromHtml(html) {
     const ulMatch = html.match(/<ul class="tools"[^>]*>([\s\S]*?)<\/ul>/);

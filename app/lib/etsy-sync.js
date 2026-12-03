@@ -1,7 +1,7 @@
 /* ==========================================================================
    etsy-sync.js — Etsy connection cards (Side Hustle Hub + Settings)
    Depends on globals: state, saveState, refreshAllUI, showSideGigToast,
-   isBrowserOnlyMode (side-gig.js).
+   isBrowserOnlyMode (side-gig-ebay.js).
 
    Self-hosted: /api/sync/etsy/* keeps the tokens in the server's encrypted
    token store and merges receipts into the server ledger. Browser-only

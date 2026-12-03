@@ -3,7 +3,7 @@
 
 // One eBay status vocabulary for the Financial Overview and Settings cards.
 // Pure (no DOM, no fetch) so it runs in the browser and in Vitest. Same shape
-// as plaidStatusBadge in side-gig.js (#293). Codes only, never tokens.
+// as plaidStatusBadge in side-gig-plaid.js (#293). Codes only, never tokens.
 function ebayStatusBadge(data) {
     if (data.configured === false && data.hosted === true) {
         return {

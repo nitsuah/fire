@@ -25,6 +25,8 @@ export default [
             'app/lib/ebay-connector.js',
             'app/lib/ebay-handlers.js',
             'app/lib/cointracker-connector.js',
+            'app/lib/cointracker-error.js',
+            'app/lib/cointracker-normalize.js',
             'app/lib/cointracker-handlers.js',
             'app/lib/etsy-connector.js',
             'app/lib/etsy-handlers.js',
@@ -69,6 +71,9 @@ export default [
             'app/lib/marketplace-reports.js',
             'app/lib/expenses.js',
             'app/lib/side-gig.js',
+            'app/lib/side-gig-ebay.js',
+            'app/lib/side-gig-plaid.js',
+            'app/lib/side-gig-calculators.js',
             'app/lib/cointracker.js',
             'app/lib/etsy-sync.js',
             'app/lib/projections.js',
@@ -82,6 +87,10 @@ export default [
             'app/lib/mcp-connect-core.mjs',
             'app/lib/notifications.js',
             'app/lib/layout-manager.js',
+            'app/lib/layout-config.js',
+            'app/lib/layout-render.js',
+            'app/lib/layout-drag.js',
+            'app/lib/layout-widgets.js',
             'app/lib/service-worker-registration.js',
             'app/lib/close-window.js',
             // Modular components (refactored structure)
@@ -125,6 +134,8 @@ export default [
             'app/lib/data-freshness.mjs',
             'app/lib/recurring-charges.mjs',
             'app/mcp-tools.mjs',
+            'app/lib/mcp-tool-definitions.mjs',
+            'app/lib/mcp-net-worth.mjs',
         ],
         languageOptions: {
             globals: {

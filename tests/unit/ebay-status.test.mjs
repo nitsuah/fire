@@ -219,6 +219,7 @@ function hostedHarness() {
     context.crypto = globalThis.crypto;
     vm.runInContext(source('html-utils.js'), context);
     vm.runInContext(source('ebay-status.js'), context);
+    vm.runInContext(source('side-gig-ebay.js'), context);
     vm.runInContext(source('side-gig.js'), context);
     context.showSideGigToast = vi.fn();
     return {

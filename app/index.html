@@ -1884,12 +1884,17 @@
     <script defer src="lib/expenses.js"></script>
     <script defer src="lib/ebay-status.js"></script>
     <script defer src="lib/finance-platforms.js"></script>
+    <!-- A file split into several loads under its old name first: if the service worker serves a stale pre-split copy, the new parts fail to redeclare its names and the old copy keeps working. -->
     <script defer src="lib/side-gig.js"></script>
+    <script defer src="lib/side-gig-ebay.js"></script>
+    <script defer src="lib/side-gig-plaid.js"></script>
+    <script defer src="lib/side-gig-calculators.js"></script>
     <script defer src="lib/etsy-sync.js"></script>
     <script defer src="lib/stripe-status.js"></script>
     <script defer src="lib/managers/stripe-card.js"></script>
     <script type="module" src="lib/cointracker-merge.mjs"></script>
     <script defer src="lib/cointracker.js"></script>
+    <script defer src="lib/chaos-catalog.js"></script>
     <script defer src="lib/chaos-events.js"></script>
     <script defer src="lib/projections.js"></script>
     <!-- Charts -->
@@ -1921,6 +1926,10 @@
     <script defer src="lib/managers/spending-upload.js"></script>
     <script defer src="lib/managers/hustle-accelerators.js"></script>
     <script defer src="lib/layout-manager.js"></script>
+    <script defer src="lib/layout-config.js"></script>
+    <script defer src="lib/layout-render.js"></script>
+    <script defer src="lib/layout-drag.js"></script>
+    <script defer src="lib/layout-widgets.js"></script>
     <!-- Quick Start Model (must load before manager) -->
     <script defer src="lib/quick-start.js"></script>
     <script defer src="lib/quick-start-facts.js"></script>
