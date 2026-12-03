@@ -328,12 +328,13 @@ function findAssetHoldings(payload, depth = 0) {
     return null;
 }
 
-// Keys that are themselves data (wallet addresses, long ids) are masked so
-// the outline below never carries an identifier.
+// Keys can themselves be data (wallet addresses, emails, ids, account names),
+// so only keys shaped like API field names (lower-case start, letters and
+// underscores) are kept in the outline below.
 function maskKey(key) {
     if (/^(0x[0-9a-f]{8,}|bc1|[13][1-9A-HJ-NP-Za-km-z]{25,})/i.test(key))
         return '<address>';
-    return key.length > 40 ? '<key>' : key;
+    return /^[a-z][A-Za-z_]{0,39}$/.test(key) ? key : '<key>';
 }
 
 // The structure of a payload with every value replaced by its type, so a

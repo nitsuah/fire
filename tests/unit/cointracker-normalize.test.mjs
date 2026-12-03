@@ -54,3 +54,36 @@ describe('truncation warning', () => {
         ]);
     });
 });
+
+describe('unreadable-payload outline', () => {
+    it('masks keys that could identify an account', () => {
+        const entry = { label: 'x' };
+        const shape = ct.payloadShape({
+            accounts: {
+                'owner@example.com': entry,
+                'My Ledger': entry,
+                Cold: entry,
+                ca_8f31: entry,
+                '550e8400-e29b-41d4-a716-446655440000': entry,
+                '+1 555 0100': entry,
+                1234567: entry,
+            },
+        });
+        expect(shape).toEqual({
+            accounts: { '<key>': { label: 'string' } },
+        });
+    });
+
+    it('keeps field names, so the parser can still be fixed', () => {
+        expect(
+            Object.keys(
+                ct.payloadShape({
+                    base_currency: 1,
+                    byAddress: 1,
+                    net_worth: 1,
+                    '0x1234567890abcdef': 1,
+                }),
+            ),
+        ).toEqual(['base_currency', 'byAddress', 'net_worth', '<address>']);
+    });
+});
