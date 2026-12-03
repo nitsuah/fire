@@ -24,3 +24,19 @@ describe('non-USD base currency', () => {
         expect(r.partial).toBe(false);
     });
 });
+
+describe('truncated asset portfolio', () => {
+    it('is partial, so rows it did not list are not removed', () => {
+        for (const flags of [
+            { truncated: true },
+            { returned_count: 1, total_count: 3 },
+        ]) {
+            const r = ct.normalizeWallets({
+                ...flags,
+                assets: [{ symbol: 'ETH', value: 100 }],
+            });
+            expect(r.wallets).toHaveLength(1);
+            expect(r.partial).toBe(true);
+        }
+    });
+});

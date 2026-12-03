@@ -481,7 +481,12 @@ function normalizeWallets(payload) {
                 warnings.push(
                     `${holdings.length - valued.length} asset(s) had no USD value and are not counted.`,
                 );
-            return { wallets, warnings, skippedProviderIds, partial: false };
+            return {
+                wallets,
+                warnings,
+                skippedProviderIds,
+                partial: truncated,
+            };
         }
         warnings.push(
             holdings

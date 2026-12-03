@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix (behaviour change, separate from the #788 moves): a truncated CoinTracker asset portfolio now syncs as partial, so rows it did not list are not removed.
 - Fix (behaviour change, separate from the #788 moves): a CoinTracker asset portfolio reported in a non-USD base currency is no longer stored as USD; the existing row is kept and the sync warns.
 - Refactor (#788): `side-gig.js`, `chaos-events.js`, `layout-manager.js`, `cointracker-connector.js` and `mcp-tools.mjs` are each under 800 lines, split into smaller files by pure moves with no behaviour change. Public names, globals and exports are the same; new characterization tests pin the moved code.
 - Web3: a Bitcoin or Solana balance fetch that returns no usable balance now reports a warning and keeps the wallet's last known balance instead of overwriting it with zero; tests cover both chains and the preserved values.
