@@ -134,6 +134,8 @@ export default [
             'app/lib/data-freshness.mjs',
             'app/lib/recurring-charges.mjs',
             'app/mcp-tools.mjs',
+            'app/lib/mcp-tool-definitions.mjs',
+            'app/lib/mcp-net-worth.mjs',
         ],
         languageOptions: {
             globals: {
