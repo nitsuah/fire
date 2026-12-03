@@ -19,6 +19,7 @@ const SHELL_ASSETS = [
     '/lib/prices.js',
     '/lib/expenses.js',
     '/lib/projections.js',
+    '/lib/chaos-catalog.js',
     '/lib/chaos-events.js',
     '/lib/layout-manager.js',
     '/lib/side-gig.js',
