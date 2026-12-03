@@ -10,12 +10,15 @@ afterEach(() => {
     else process.env.COINTRACKER_BALANCE_TOOL = pinned;
 });
 
-const outcome = (fn) => {
+// The error's fields; fails when nothing is thrown, so a returned object can't
+// pass for a failure.
+const thrown = (fn) => {
     try {
-        return fn();
+        fn();
     } catch (err) {
         return { message: err.message, code: err.code, status: err.status };
     }
+    throw new Error('expected a throw');
 };
 
 describe('CoinTracker normalization', () => {
@@ -86,10 +89,7 @@ describe('CoinTracker normalization', () => {
                         { type: 'text', text: '{"b":2}' },
                     ],
                 },
-                { isError: true, content: [{ text: 'boom' }] },
-                { isError: true },
-                { content: [] },
-            ].map((r) => outcome(() => ct.extractPayload(r))),
+            ].map((r) => ct.extractPayload(r)),
         ).toMatchInlineSnapshot(`
           [
             {
@@ -98,6 +98,16 @@ describe('CoinTracker normalization', () => {
             {
               "b": 2,
             },
+          ]
+        `);
+        expect(
+            [
+                { isError: true, content: [{ text: 'boom' }] },
+                { isError: true },
+                { content: [] },
+            ].map((r) => thrown(() => ct.extractPayload(r))),
+        ).toMatchInlineSnapshot(`
+          [
             {
               "code": "mcp_failed",
               "message": "CoinTracker tool error: boom",
