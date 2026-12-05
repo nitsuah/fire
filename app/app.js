@@ -15,11 +15,11 @@ var state = {
         food: 400,
         transport: 300,
         healthcare: 150,
-        discretionary: 500
+        discretionary: 500,
     },
     insurances: {
         car: { amt: 0, freq: '6month' },
-        home: { amt: 0, freq: 'monthly' }
+        home: { amt: 0, freq: 'monthly' },
     },
     taxRate: 20,
     taxGrossIncome: 100000,
@@ -30,7 +30,7 @@ var state = {
     chaosProfile: null,
     // quick-start-facts.js (loaded first) holds the one set of projection defaults.
     projectionSettings: { ...FireQuickStartFacts.DEFAULT_PROJECTION },
-    importedFiles: []
+    importedFiles: [],
 };
 
 // Editing track states
@@ -61,7 +61,13 @@ var projWindow = 'all';
 
 // Projection chart line toggle state (which datasets are visible)
 var projLineToggles = {
-    nw: true, fire: true, lean: true, fat: true, coast: false, benchmark: false, scenarios: false
+    nw: true,
+    fire: true,
+    lean: true,
+    fat: true,
+    coast: false,
+    benchmark: false,
+    scenarios: false,
 };
 
 // Base return rate before scenario offset is applied (null = use projectionSettings)
@@ -75,26 +81,78 @@ var metalsRefreshTimer = null;
 // CSP-safe event delegation for controls that were previously inline onclick/onchange handlers.
 // Keeping this as addEventListener-based wiring lets script-src omit 'unsafe-inline'.
 const CSP_ACTIONS = new Set([
-    'toggleSidebarCollapse', 'closeNavDrawer', 'toggleNotifDropdown',
-    'requestNotificationPermission', 'checkNotifications', 'setDashProjWindow', 'collapseAllGroups',
-    'setTableSort', 'allocDrillUp', 'setNwHistoryRange', 'renderRebalancingTool',
-    'renderTaxHarvestTable', 'toggleEbaySyncSetting', 'setProjWindow',
-    'toggleProjLine', 'applyScenario', 'saveProjectionDefaults',
-    'saveNotificationSettings', 'togglePlaidSyncSetting', 'runPlaidTransactionsSyncNow',
-    'openPrivacyModal', 'openTermsModal', 'exportFullState', 'exportCSV',
-    'importFullState', 'importCSV', 'connectGoogleDrive', 'runGDriveBackupNow',
-    'resetAllData', 'clearSideGigLedger', 'collapseAllGroups', 'toggleAccountGroup',
-    'allocDrillInto', 'clearAllDismissedTips', 'dismissTip', 'saveEditVehicle',
-    'cancelEditVehicle', 'saveEditRealEstate', 'cancelEditRealEstate',
-    'saveEditAccount', 'cancelEditAccount', 'saveEditCD', 'cancelEditCD',
-    'deleteSpendingTx', 'updateSpendingTxCategory', 'dismissNotifAlert',
-    'startEditRealEstate', 'deleteRealEstate', 'startEditVehicle', 'deleteVehicle',
-    'deleteImportedFile', 'refreshCryptoAccount', 'refreshMetalAccount', 'deleteCustomAccount',
-    'startEditAccount', 'deleteAccount', 'startEditCD', 'deleteCD', 'saveEditVehicle',
-    'cancelEditVehicle', 'saveEditRealEstate', 'cancelEditRealEstate', 'saveEditAccount',
-    'cancelEditAccount', 'saveEditCD', 'cancelEditCD',
-    'toggleChaos', 'rerollChaos', 'toggleChaosProfile',
-    'saveChaosProfile', 'clearChaosProfile', 'confirmExampleFigures',
+    'toggleSidebarCollapse',
+    'closeNavDrawer',
+    'toggleNotifDropdown',
+    'requestNotificationPermission',
+    'checkNotifications',
+    'setDashProjWindow',
+    'collapseAllGroups',
+    'setTableSort',
+    'allocDrillUp',
+    'setNwHistoryRange',
+    'renderRebalancingTool',
+    'renderTaxHarvestTable',
+    'toggleEbaySyncSetting',
+    'setProjWindow',
+    'toggleProjLine',
+    'applyScenario',
+    'saveProjectionDefaults',
+    'saveNotificationSettings',
+    'togglePlaidSyncSetting',
+    'runPlaidTransactionsSyncNow',
+    'openPrivacyModal',
+    'openTermsModal',
+    'exportFullState',
+    'exportCSV',
+    'importFullState',
+    'importCSV',
+    'connectGoogleDrive',
+    'runGDriveBackupNow',
+    'resetAllData',
+    'clearSideGigLedger',
+    'collapseAllGroups',
+    'toggleAccountGroup',
+    'allocDrillInto',
+    'clearAllDismissedTips',
+    'dismissTip',
+    'saveEditVehicle',
+    'cancelEditVehicle',
+    'saveEditRealEstate',
+    'cancelEditRealEstate',
+    'saveEditAccount',
+    'cancelEditAccount',
+    'saveEditCD',
+    'cancelEditCD',
+    'deleteSpendingTx',
+    'updateSpendingTxCategory',
+    'dismissNotifAlert',
+    'startEditRealEstate',
+    'deleteRealEstate',
+    'startEditVehicle',
+    'deleteVehicle',
+    'deleteImportedFile',
+    'refreshCryptoAccount',
+    'refreshMetalAccount',
+    'deleteCustomAccount',
+    'startEditAccount',
+    'deleteAccount',
+    'startEditCD',
+    'deleteCD',
+    'saveEditVehicle',
+    'cancelEditVehicle',
+    'saveEditRealEstate',
+    'cancelEditRealEstate',
+    'saveEditAccount',
+    'cancelEditAccount',
+    'saveEditCD',
+    'cancelEditCD',
+    'toggleChaos',
+    'rerollChaos',
+    'toggleChaosProfile',
+    'saveChaosProfile',
+    'clearChaosProfile',
+    'confirmExampleFigures',
     'editExpenseField',
 ]);
 
@@ -111,7 +169,8 @@ function initCspEventDelegation() {
         if (!CSP_ACTIONS.has(action)) return;
         const fn = window[action];
         if (typeof fn !== 'function') return;
-        if (el.dataset.cspClickValue !== undefined) fn(el.dataset.cspClickValue, el);
+        if (el.dataset.cspClickValue !== undefined)
+            fn(el.dataset.cspClickValue, el);
         else fn();
     });
 
@@ -124,14 +183,49 @@ function initCspEventDelegation() {
         if (typeof fn !== 'function') return;
         if (el.dataset.cspChangeValue !== undefined) {
             const configuredValue = el.dataset.cspChangeValue;
-            const firstArg = configuredValue === 'event' ? event : configuredValue;
+            const firstArg =
+                configuredValue === 'event' ? event : configuredValue;
             fn(firstArg, event.target.value, event);
-        }
-        else fn(event);
+        } else fn(event);
     });
 }
 
+// During an upgrade the offline cache can serve pre-split HTML beside the new
+// scripts. That page has no tag for a file split out since, so fetch it here.
+const SPLIT_SCRIPTS = [
+    {
+        src: 'lib/projections-controls.js',
+        loaded: () => typeof initProjectionsManager === 'function',
+    },
+    {
+        src: 'lib/tables/diversification-tips.js',
+        loaded: () => typeof DIVERSIFICATION_TIPS !== 'undefined',
+    },
+];
+
+function loadMissingSplitScripts(missing) {
+    return Promise.all(
+        missing.map(
+            ({ src }) =>
+                new Promise((resolve) => {
+                    const script = document.createElement('script');
+                    script.src = src;
+                    script.onload = resolve;
+                    script.onerror = () => {
+                        console.error(
+                            `Could not load ${src}; reload when online.`,
+                        );
+                        resolve();
+                    };
+                    document.body.appendChild(script);
+                }),
+        ),
+    );
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+    const missing = SPLIT_SCRIPTS.filter((entry) => !entry.loaded());
+    if (missing.length) await loadMissingSplitScripts(missing);
     await loadStateFromServer();
     // Reconcile persisted mitigation picks against the fully restored household profile.
     pruneInapplicableMitigations();
@@ -191,12 +285,16 @@ function refreshAllUI() {
     renderVehiclesTable();
 
     const monthlyBase = getMonthlyExpensesBase();
-    document.getElementById('summary-monthly-spend').textContent = formatCurrency(monthlyBase);
-    document.getElementById('summary-annual-spend').textContent = formatCurrency(monthlyBase * 12);
+    document.getElementById('summary-monthly-spend').textContent =
+        formatCurrency(monthlyBase);
+    document.getElementById('summary-annual-spend').textContent =
+        formatCurrency(monthlyBase * 12);
 
-    const annualTaxDrag = (monthlyBase * 12) * (state.taxRate / 100);
-    document.getElementById('summary-annual-tax').textContent = formatCurrency(annualTaxDrag);
-    document.getElementById('summary-total-annual-need').textContent = formatCurrency(getAnnualExpensesTotal());
+    const annualTaxDrag = monthlyBase * 12 * (state.taxRate / 100);
+    document.getElementById('summary-annual-tax').textContent =
+        formatCurrency(annualTaxDrag);
+    document.getElementById('summary-total-annual-need').textContent =
+        formatCurrency(getAnnualExpensesTotal());
 
     renderSideGigLedgerTable();
     if (typeof renderSpendingTransactionsTable === 'function')
@@ -250,7 +348,11 @@ function getMonthlyExpensesBase() {
 }
 
 function getAnnualExpensesTotal() {
-    return fireAgg.getAnnualExpensesTotal(state.expenses, state.insurances, state.taxRate);
+    return fireAgg.getAnnualExpensesTotal(
+        state.expenses,
+        state.insurances,
+        state.taxRate,
+    );
 }
 
 function isSettledCash(pos) {
@@ -258,7 +360,10 @@ function isSettledCash(pos) {
 }
 
 function getAggregateCash() {
-    return fireAgg.getAggregateCash(state.importedPositions, state.customAccounts);
+    return fireAgg.getAggregateCash(
+        state.importedPositions,
+        state.customAccounts,
+    );
 }
 
 function getAggregateCDs() {
@@ -266,7 +371,10 @@ function getAggregateCDs() {
 }
 
 function getAggregateEquities() {
-    return fireAgg.getAggregateEquities(state.importedPositions, state.customAccounts);
+    return fireAgg.getAggregateEquities(
+        state.importedPositions,
+        state.customAccounts,
+    );
 }
 
 function getAggregateOtherAssets() {
@@ -319,13 +427,33 @@ function sortPositions(positions) {
     return [...positions].sort((a, b) => {
         let av, bv;
         switch (col) {
-            case 'symbol':   av = (a.symbol || '').toLowerCase(); bv = (b.symbol || '').toLowerCase(); break;
-            case 'desc':     av = (a.description || '').toLowerCase(); bv = (b.description || '').toLowerCase(); break;
-            case 'qty':      av = a.quantity || 0; bv = b.quantity || 0; break;
-            case 'price':    av = a.lastPrice || 0; bv = b.lastPrice || 0; break;
-            case 'cost':     av = a.costBasis || 0; bv = b.costBasis || 0; break;
-            case 'value':    av = a.value || 0; bv = b.value || 0; break;
-            default:         av = a.pnlDollar || 0; bv = b.pnlDollar || 0;
+            case 'symbol':
+                av = (a.symbol || '').toLowerCase();
+                bv = (b.symbol || '').toLowerCase();
+                break;
+            case 'desc':
+                av = (a.description || '').toLowerCase();
+                bv = (b.description || '').toLowerCase();
+                break;
+            case 'qty':
+                av = a.quantity || 0;
+                bv = b.quantity || 0;
+                break;
+            case 'price':
+                av = a.lastPrice || 0;
+                bv = b.lastPrice || 0;
+                break;
+            case 'cost':
+                av = a.costBasis || 0;
+                bv = b.costBasis || 0;
+                break;
+            case 'value':
+                av = a.value || 0;
+                bv = b.value || 0;
+                break;
+            default:
+                av = a.pnlDollar || 0;
+                bv = b.pnlDollar || 0;
         }
         if (av < bv) return -dir;
         if (av > bv) return dir;
@@ -333,7 +461,7 @@ function sortPositions(positions) {
     });
 }
 
-window.setTableSort = function(col) {
+window.setTableSort = function (col) {
     if (tableSortColumn === col) {
         tableSortDir = tableSortDir === 'desc' ? 'asc' : 'desc';
     } else {
@@ -343,11 +471,17 @@ window.setTableSort = function(col) {
     renderDashboardTopPositionsTable();
 };
 
-window.collapseAllGroups = function() {
-    const allCollapsed = state.importedPositions.every(pos => !!collapsedAccounts[pos.account || 'Brokerage']);
+window.collapseAllGroups = function () {
+    const allCollapsed = state.importedPositions.every(
+        (pos) => !!collapsedAccounts[pos.account || 'Brokerage'],
+    );
     const grouped = {};
-    state.importedPositions.forEach(pos => { grouped[pos.account || 'Brokerage'] = true; });
-    Object.keys(grouped).forEach(acc => { collapsedAccounts[acc] = !allCollapsed; });
+    state.importedPositions.forEach((pos) => {
+        grouped[pos.account || 'Brokerage'] = true;
+    });
+    Object.keys(grouped).forEach((acc) => {
+        collapsedAccounts[acc] = !allCollapsed;
+    });
     renderDashboardTopPositionsTable();
 };
 
@@ -367,7 +501,7 @@ function updateCollapseAllButtonLabel() {
     btn.textContent = allCollapsed ? 'Expand All' : 'Collapse All';
 }
 
-window.toggleAccountGroup = function(accName) {
+window.toggleAccountGroup = function (accName) {
     collapsedAccounts[accName] = !collapsedAccounts[accName];
     renderDashboardTopPositionsTable();
 };
@@ -382,7 +516,7 @@ function formatCurrency(val) {
     return new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
-        minimumFractionDigits: 2
+        minimumFractionDigits: 2,
     }).format(num);
 }
 
@@ -393,13 +527,29 @@ function formatCurrency(val) {
 // Notification Settings
 function saveNotificationSettings() {
     const settings = {
-        enabled: document.getElementById('setting-notifications-enabled')?.checked || false,
-        cdAlerts: document.getElementById('setting-cd-alerts')?.checked || false,
-        fireMilestones: document.getElementById('setting-fire-milestones')?.checked || false,
-        rebalanceAlerts: document.getElementById('setting-rebalance-alerts')?.checked || false,
-        taxHarvestAlerts: document.getElementById('setting-tax-harvest-alerts')?.checked || false,
-        priceMoveAlerts: document.getElementById('setting-price-move-alerts')?.checked || false,
-        priceMoveThreshold: Math.max(0.5, parseFloat(document.getElementById('setting-price-move-threshold')?.value) || 5),
+        enabled:
+            document.getElementById('setting-notifications-enabled')?.checked ||
+            false,
+        cdAlerts:
+            document.getElementById('setting-cd-alerts')?.checked || false,
+        fireMilestones:
+            document.getElementById('setting-fire-milestones')?.checked ||
+            false,
+        rebalanceAlerts:
+            document.getElementById('setting-rebalance-alerts')?.checked ||
+            false,
+        taxHarvestAlerts:
+            document.getElementById('setting-tax-harvest-alerts')?.checked ||
+            false,
+        priceMoveAlerts:
+            document.getElementById('setting-price-move-alerts')?.checked ||
+            false,
+        priceMoveThreshold: Math.max(
+            0.5,
+            parseFloat(
+                document.getElementById('setting-price-move-threshold')?.value,
+            ) || 5,
+        ),
     };
     state.notificationSettings = settings;
     saveState();
@@ -415,14 +565,20 @@ function loadNotificationSettings() {
         rebalanceAlerts: false,
         taxHarvestAlerts: false,
     };
-    document.getElementById('setting-notifications-enabled').checked = settings.enabled;
+    document.getElementById('setting-notifications-enabled').checked =
+        settings.enabled;
     document.getElementById('setting-cd-alerts').checked = settings.cdAlerts;
-    document.getElementById('setting-fire-milestones').checked = settings.fireMilestones;
-    document.getElementById('setting-rebalance-alerts').checked = settings.rebalanceAlerts;
-    document.getElementById('setting-tax-harvest-alerts').checked = settings.taxHarvestAlerts;
+    document.getElementById('setting-fire-milestones').checked =
+        settings.fireMilestones;
+    document.getElementById('setting-rebalance-alerts').checked =
+        settings.rebalanceAlerts;
+    document.getElementById('setting-tax-harvest-alerts').checked =
+        settings.taxHarvestAlerts;
     const moveToggle = document.getElementById('setting-price-move-alerts');
     if (moveToggle) moveToggle.checked = settings.priceMoveAlerts !== false;
-    const moveThreshold = document.getElementById('setting-price-move-threshold');
+    const moveThreshold = document.getElementById(
+        'setting-price-move-threshold',
+    );
     if (moveThreshold) moveThreshold.value = settings.priceMoveThreshold || 5;
     updateNotificationStatusDisplay();
 }
@@ -440,7 +596,8 @@ function updateNotificationStatusDisplay() {
         statusEl.textContent = '✅ Notifications enabled';
         statusEl.style.color = 'var(--color-success)';
     } else if (perm === 'denied') {
-        statusEl.textContent = '❌ Notifications blocked — enable in browser settings';
+        statusEl.textContent =
+            '❌ Notifications blocked — enable in browser settings';
         statusEl.style.color = 'var(--color-danger)';
     } else {
         statusEl.textContent = '⏳ Notifications not requested yet';
@@ -457,21 +614,22 @@ async function requestNotificationPermission() {
     updateNotificationStatusDisplay();
     if (perm === 'granted') {
         new Notification('fire', {
-            body: 'Notifications enabled! You\'ll receive alerts for FIRE milestones and CD maturities.',
-            icon: '/icon.svg'
+            body: "Notifications enabled! You'll receive alerts for FIRE milestones and CD maturities.",
+            icon: '/icon.svg',
         });
     }
 }
 
 // Data Export/Import
 function exportFullState() {
-    const dataStr = 'data:text/json;charset=utf-8,' +
+    const dataStr =
+        'data:text/json;charset=utf-8,' +
         encodeURIComponent(JSON.stringify(state, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
     downloadAnchor.setAttribute(
         'download',
-        `fire_tracker_backup_${new Date().toISOString().slice(0, 10)}.json`
+        `fire_tracker_backup_${new Date().toISOString().slice(0, 10)}.json`,
     );
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
@@ -487,21 +645,27 @@ function exportFullState() {
 function exportCSV() {
     // Export holdings as CSV
     let csv = 'Type,Name,Value,Cost Basis,P&L,Account\n';
-    state.customAccounts.forEach(acc => {
+    state.customAccounts.forEach((acc) => {
         csv += `${acc.type},${acc.name || ''},${acc.value},${acc.costBasis || 0},${acc.value - (acc.costBasis || 0)},${acc.account || ''}\n`;
     });
-    state.importedPositions.forEach(pos => {
+    state.importedPositions.forEach((pos) => {
         csv += `Position,${pos.symbol},${pos.value},${pos.costBasis || 0},${pos.pnlDollar || 0},${pos.account || ''}\n`;
     });
-    state.cds.forEach(cd => {
+    state.cds.forEach((cd) => {
         csv += `CD,${cd.bank},${cd.principal},${cd.principal},0,${cd.bank}\n`;
     });
-    state.realEstate.forEach(re => {
-        const equity = Math.max(0, (re.marketValue || 0) - (re.mortgageBalance || 0));
+    state.realEstate.forEach((re) => {
+        const equity = Math.max(
+            0,
+            (re.marketValue || 0) - (re.mortgageBalance || 0),
+        );
         csv += `Real Estate,${re.address || re.type},${re.marketValue},${re.purchasePrice || 0},${equity - (re.purchasePrice || 0)},${re.type}\n`;
     });
-    state.vehicles.forEach(v => {
-        const equity = Math.max(0, (v.currentValue || 0) - (v.loanBalance || 0));
+    state.vehicles.forEach((v) => {
+        const equity = Math.max(
+            0,
+            (v.currentValue || 0) - (v.loanBalance || 0),
+        );
         csv += `Vehicle,${v.year} ${v.make} ${v.model},${v.currentValue},${v.purchasePrice || 0},${equity - (v.purchasePrice || 0)},${v.type || ''}\n`;
     });
 
@@ -510,7 +674,7 @@ function exportCSV() {
     downloadAnchor.setAttribute('href', dataStr);
     downloadAnchor.setAttribute(
         'download',
-        `fire_tracker_holdings_${new Date().toISOString().slice(0, 10)}.csv`
+        `fire_tracker_holdings_${new Date().toISOString().slice(0, 10)}.csv`,
     );
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
@@ -557,18 +721,41 @@ function importCSV(event) {
             // Simple CSV import - assumes headers: Type,Name,Value,Cost Basis,P&L,Account
             let imported = 0;
             for (let i = 1; i < lines.length; i++) {
-                const [type, name, value, costBasis, pnl, account] = lines[i].split(',');
+                const [type, name, value, costBasis, pnl, account] =
+                    lines[i].split(',');
                 if (!type || !name) continue;
                 const val = parseFloat(value) || 0;
                 const cost = parseFloat(costBasis) || 0;
                 if (type === 'Cash' || type === 'Savings') {
-                    state.customAccounts.push({ type, name, value: val, costBasis: cost, apy: 0 });
+                    state.customAccounts.push({
+                        type,
+                        name,
+                        value: val,
+                        costBasis: cost,
+                        apy: 0,
+                    });
                     imported++;
-                } else if (type === 'Brokerage' || type === 'HSA' || type === 'Crypto') {
-                    state.customAccounts.push({ type, name, value: val, costBasis: cost, apy: 0 });
+                } else if (
+                    type === 'Brokerage' ||
+                    type === 'HSA' ||
+                    type === 'Crypto'
+                ) {
+                    state.customAccounts.push({
+                        type,
+                        name,
+                        value: val,
+                        costBasis: cost,
+                        apy: 0,
+                    });
                     imported++;
                 } else if (type === 'CD') {
-                    state.cds.push({ bank: name, principal: val, rate: 0, maturity: '', startDate: '' });
+                    state.cds.push({
+                        bank: name,
+                        principal: val,
+                        rate: 0,
+                        maturity: '',
+                        startDate: '',
+                    });
                     imported++;
                 }
             }
@@ -614,8 +801,10 @@ function loadProjectionDefaults() {
     const defaults = state.projectionDefaults || defaultProjectionDefaults();
     document.getElementById('default-current-age').value = defaults.currentAge;
     document.getElementById('default-retire-age').value = defaults.retireAge;
-    document.getElementById('default-annual-savings').value = defaults.annualSavings;
-    document.getElementById('default-expected-return').value = defaults.expectedReturn;
+    document.getElementById('default-annual-savings').value =
+        defaults.annualSavings;
+    document.getElementById('default-expected-return').value =
+        defaults.expectedReturn;
     document.getElementById('default-inflation').value = defaults.inflation;
     document.getElementById('default-swr').value = defaults.swr;
     document.getElementById('default-span-years').value = defaults.spanYears;
@@ -623,7 +812,11 @@ function loadProjectionDefaults() {
 
 // Danger Zone
 function resetAllData() {
-    if (!confirm('⚠️ This will DELETE ALL your financial data permanently. This cannot be undone.\n\nAre you absolutely sure?')) {
+    if (
+        !confirm(
+            '⚠️ This will DELETE ALL your financial data permanently. This cannot be undone.\n\nAre you absolutely sure?',
+        )
+    ) {
         return;
     }
     const confirmText = prompt(
@@ -645,11 +838,11 @@ function resetAllData() {
             food: 400,
             transport: 300,
             healthcare: 150,
-            discretionary: 500
+            discretionary: 500,
         },
         insurances: {
             car: { amt: 0, freq: '6month' },
-            home: { amt: 0, freq: 'monthly' }
+            home: { amt: 0, freq: 'monthly' },
         },
         taxRate: 20,
         taxGrossIncome: 100000,
@@ -665,7 +858,7 @@ function resetAllData() {
             rebalanceAlerts: false,
             taxHarvestAlerts: false,
         },
-        projectionDefaults: defaultProjectionDefaults()
+        projectionDefaults: defaultProjectionDefaults(),
     };
     saveState();
     refreshAllUI();
@@ -688,7 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Also load settings when the settings tab is shown
-window.loadSettingsTab = function() {
+window.loadSettingsTab = function () {
     loadNotificationSettings();
     loadProjectionDefaults();
     if (typeof loadEbaySettingsPanel === 'function') loadEbaySettingsPanel();
