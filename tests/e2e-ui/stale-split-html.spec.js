@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-/* global state, refreshAllUI, getAggregateNetWorth, chaosMitigations:writable, pruneInapplicableMitigations */
+/* global state, refreshAllUI, getAggregateNetWorth, chaosMitigations:writable, pruneInapplicableMitigations, calculateAndRenderProjections */
 
 const SPLIT = [
     'lib/projections-controls.js',
@@ -41,6 +41,15 @@ test('pre-split HTML with the new scripts still starts', async ({ page }) => {
         )
         .toBe(true);
     await page.waitForLoadState('networkidle');
+    // With the controls loaded the checkboxes stay usable.
+    const usable = await page.evaluate(() => {
+        calculateAndRenderProjections();
+        return [...document.querySelectorAll('[data-mitigation]')].map(
+            (box) => !box.disabled,
+        );
+    });
+    expect(usable.length).toBeGreaterThan(0);
+    expect(usable).not.toContain(false);
     expect(errors).toEqual([]);
 });
 
@@ -111,6 +120,15 @@ for (const [name, oldApp] of [
             return chaosMitigations;
         });
         expect(picks).toEqual([]);
+        // Without their handler the mitigation checkboxes must not be usable.
+        const boxes = await page.evaluate(() => {
+            calculateAndRenderProjections();
+            return [...document.querySelectorAll('[data-mitigation]')].map(
+                (box) => box.disabled,
+            );
+        });
+        expect(boxes.length).toBeGreaterThan(0);
+        expect(boxes).not.toContain(false);
         expect(errors).toEqual([]);
     });
 }

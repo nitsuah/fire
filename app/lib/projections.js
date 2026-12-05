@@ -208,11 +208,13 @@ function renderMitigations(raw) {
                 </li>`;
             })
             .join('')}</ul>`;
-    el.querySelectorAll('[data-mitigation]').forEach((box) =>
+    el.querySelectorAll('[data-mitigation]').forEach((box) => {
+        // The handler lives in projections-controls.js.
+        box.disabled = typeof window.toggleMitigation !== 'function';
         box.addEventListener('change', () =>
             window.toggleMitigation(box.dataset.mitigation, box.checked),
-        ),
-    );
+        );
+    });
 }
 
 function readProjectionSettingsFromForm() {
