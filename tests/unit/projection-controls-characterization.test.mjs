@@ -67,13 +67,12 @@ function makeEnv(stored = {}) {
     const profileBtn = element();
     const chaosBtn = element();
     const rerollBtn = element();
-    const periodBtns = ['1M', '5 Y', 'All'].map((textContent) =>
-        element({ textContent }),
-    );
-    const dashPeriods = byId$('dash-period-btns');
-    dashPeriods.querySelectorAll = () => periodBtns;
-    const projPeriods = byId$('proj-period-btns');
-    projPeriods.querySelectorAll = () => periodBtns;
+    const makePeriodBtns = () =>
+        ['1M', '5 Y', 'All'].map((textContent) => element({ textContent }));
+    const dashBtns = makePeriodBtns();
+    const projBtns = makePeriodBtns();
+    byId$('dash-period-btns').querySelectorAll = () => dashBtns;
+    byId$('proj-period-btns').querySelectorAll = () => projBtns;
     const scenarioBtns = ['-2', '0', '2'].map((offset) =>
         element({ dataset: { offset } }),
     );
@@ -178,7 +177,8 @@ function makeEnv(stored = {}) {
         profileBtn,
         chaosBtn,
         rerollBtn,
-        periodBtns,
+        dashBtns,
+        projBtns,
         scenarioBtns,
         presetBtns,
         lineBtn,
@@ -271,9 +271,11 @@ describe('chart window and scenario controls', () => {
         const active = (list) => list.map((b) => b.classes.has('active'));
         env.run('setDashProjWindow("5y")');
         expect(env.context.dashProjWindow).toBe('5y');
-        expect(active(env.periodBtns)).toEqual([false, true, false]);
+        expect(active(env.dashBtns)).toEqual([false, true, false]);
+        expect(active(env.projBtns)).toEqual([false, false, false]);
         env.run('setProjWindow("all")');
-        expect(active(env.periodBtns)).toEqual([false, false, true]);
+        expect(active(env.projBtns)).toEqual([false, false, true]);
+        expect(active(env.dashBtns)).toEqual([false, true, false]);
         env.run('toggleProjLine("bull")');
         expect(env.context.projLineToggles.bull).toBe(true);
         expect(env.lineBtn.classes.has('active')).toBe(true);

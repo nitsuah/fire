@@ -31,6 +31,10 @@ class FixedDate extends Date {
     static now() {
         return NOW;
     }
+    // The CD rule formats dates in the default locale; pin it.
+    toLocaleDateString(locale, options) {
+        return super.toLocaleDateString(locale ?? 'en-US', options);
+    }
 }
 
 const cd = (maturity, principal) => ({ maturity, principal });
@@ -182,11 +186,11 @@ describe('diversification tips', () => {
         expect(
             digest(
                 env.run(
-                    'DIVERSIFICATION_TIPS.map((t) => [String(t.check), String(t.message), String(t.severity)].join("|").replace(/\\s+/g, ""))',
+                    'DIVERSIFICATION_TIPS.map((t) => [String(t.check), String(t.message), String(t.severity)].join("|").replace(/\\s+/g, " "))',
                 ),
             ),
         ).toMatchInlineSnapshot(
-            `"071a5041b45f30f2a27dfbb4d0fb649863a6a213fac40c9a84e5cce6c28a5b49"`,
+            `"db1ef6e1bf71954e41e15929f2942d4adc0f33268b494d1332ba5d77a9231e56"`,
         );
     });
 
