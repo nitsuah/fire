@@ -104,6 +104,21 @@ function loadMitigations() {
 }
 var chaosMitigations = loadMitigations();
 
+function pruneInapplicableMitigations() {
+    const unavailable = window.FireChaos.inapplicableMitigationIds(
+        state.chaosProfile || null,
+    );
+    chaosMitigations = chaosMitigations.filter((id) => !unavailable.has(id));
+    try {
+        localStorage.setItem(
+            MITIGATION_STORAGE_KEY,
+            JSON.stringify(chaosMitigations),
+        );
+    } catch {
+        /* storage unavailable — choice just won't persist */
+    }
+}
+
 // What one mitigation is worth in the current Chaos timeline: net worth
 // at the end of the span with vs. without it (premiums included).
 function mitigationValue(chaos, id) {
@@ -554,7 +569,6 @@ function calculateAndRenderProjections() {
     renderMitigations(raw);
 }
 
-// projections-controls.js redeclares both. They keep startup alive when a stale
+// projections-controls.js redeclares this. It keeps startup alive when a stale
 // cached page never requests that file, or the request for it fails.
-function pruneInapplicableMitigations() {}
 function initProjectionsManager() {}

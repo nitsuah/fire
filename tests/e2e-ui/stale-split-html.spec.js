@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-/* global state, refreshAllUI, getAggregateNetWorth */
+/* global state, refreshAllUI, getAggregateNetWorth, chaosMitigations:writable, pruneInapplicableMitigations */
 
 const SPLIT = [
     'lib/projections-controls.js',
@@ -103,6 +103,14 @@ for (const [name, oldApp] of [
             return getAggregateNetWorth();
         });
         expect(netWorth).toBeGreaterThan(0);
+        // Picks the household profile rules out must still be dropped.
+        const picks = await page.evaluate(() => {
+            state.chaosProfile = { pets: 'none' };
+            chaosMitigations = ['pet-insurance'];
+            pruneInapplicableMitigations();
+            return chaosMitigations;
+        });
+        expect(picks).toEqual([]);
         expect(errors).toEqual([]);
     });
 }

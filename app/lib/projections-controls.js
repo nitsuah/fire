@@ -25,21 +25,6 @@ window.toggleMitigation = function (id, on) {
     calculateAndRenderProjections();
 };
 
-function pruneInapplicableMitigations() {
-    const unavailable = window.FireChaos.inapplicableMitigationIds(
-        state.chaosProfile || null,
-    );
-    chaosMitigations = chaosMitigations.filter((id) => !unavailable.has(id));
-    try {
-        localStorage.setItem(
-            MITIGATION_STORAGE_KEY,
-            JSON.stringify(chaosMitigations),
-        );
-    } catch {
-        /* storage unavailable — choice just won't persist */
-    }
-}
-
 function saveChaosMode() {
     try {
         localStorage.setItem(CHAOS_STORAGE_KEY, JSON.stringify(chaosMode));
