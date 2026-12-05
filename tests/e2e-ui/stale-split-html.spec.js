@@ -42,3 +42,57 @@ test('pre-split HTML with the new scripts still starts', async ({ page }) => {
     await page.waitForLoadState('networkidle');
     expect(errors).toEqual([]);
 });
+
+// Neither of these can run the split-out files: the app must still start.
+for (const [name, oldApp] of [
+    ['pre-split HTML and a cached app.js without the fallback', true],
+    ['the split-out files failing to load', false],
+]) {
+    test(`startup survives ${name}`, async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        await page.route(
+            (url) => SPLIT.includes(url.pathname.slice(1)),
+            (route) => route.abort(),
+        );
+        if (oldApp) {
+            await page.route(
+                (url) => url.pathname === '/',
+                async (route) => {
+                    const response = await route.fetch();
+                    let body = await response.text();
+                    for (const src of SPLIT) {
+                        body = body.replace(
+                            `<script defer src="${src}"></script>`,
+                            '',
+                        );
+                    }
+                    await route.fulfill({ response, body });
+                },
+            );
+            await page.route(
+                (url) => url.pathname === '/app.js',
+                async (route) => {
+                    const response = await route.fetch();
+                    const body = await response.text();
+                    const call =
+                        'if (missing.length) await loadMissingSplitScripts(missing);';
+                    expect(body).toContain(call);
+                    await route.fulfill({
+                        response,
+                        body: body.replace(call, ''),
+                    });
+                },
+            );
+        }
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        // Navigation is wired only once startup is past the projections calls.
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/);
+        expect(await page.evaluate(() => typeof window.toggleMitigation)).toBe(
+            'undefined',
+        );
+        expect(errors).toEqual([]);
+    });
+}

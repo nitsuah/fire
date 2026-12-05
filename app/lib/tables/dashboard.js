@@ -336,6 +336,8 @@ function renderDiversificationSuggestions(
         metalsPct: (metalsValue / nw) * 100,
     };
     const dismissed = getDismissedTips();
+    // Absent only when diversification-tips.js could not be loaded.
+    if (typeof DIVERSIFICATION_TIPS === 'undefined') return;
     const activeTips = DIVERSIFICATION_TIPS.filter((tip) => {
         if (dismissed.includes(tip.id)) return false;
         return tip.check(ctx);

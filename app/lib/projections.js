@@ -553,3 +553,8 @@ function calculateAndRenderProjections() {
     renderScenarioComparison();
     renderMitigations(raw);
 }
+
+// projections-controls.js redeclares both. They keep startup alive when a stale
+// cached page never requests that file, or the request for it fails.
+function pruneInapplicableMitigations() {}
+function initProjectionsManager() {}

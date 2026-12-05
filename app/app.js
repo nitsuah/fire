@@ -195,7 +195,7 @@ function initCspEventDelegation() {
 const SPLIT_SCRIPTS = [
     {
         src: 'lib/projections-controls.js',
-        loaded: () => typeof initProjectionsManager === 'function',
+        loaded: () => typeof window.toggleMitigation === 'function',
     },
     {
         src: 'lib/tables/diversification-tips.js',
