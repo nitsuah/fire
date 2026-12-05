@@ -131,7 +131,42 @@ function initCspEventDelegation() {
     });
 }
 
+// During an upgrade the offline cache can serve pre-split HTML beside the new
+// scripts. That page has no tag for a file split out since, so fetch it here.
+const SPLIT_SCRIPTS = [
+    {
+        src: 'lib/projections-controls.js',
+        loaded: () => typeof window.toggleMitigation === 'function',
+    },
+    {
+        src: 'lib/tables/diversification-tips.js',
+        loaded: () => typeof DIVERSIFICATION_TIPS !== 'undefined',
+    },
+];
+
+function loadMissingSplitScripts(missing) {
+    return Promise.all(
+        missing.map(
+            ({ src }) =>
+                new Promise((resolve) => {
+                    const script = document.createElement('script');
+                    script.src = src;
+                    script.onload = resolve;
+                    script.onerror = () => {
+                        console.error(
+                            `Could not load ${src}; reload when online.`,
+                        );
+                        resolve();
+                    };
+                    document.body.appendChild(script);
+                }),
+        ),
+    );
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+    const missing = SPLIT_SCRIPTS.filter((entry) => !entry.loaded());
+    if (missing.length) await loadMissingSplitScripts(missing);
     await loadStateFromServer();
     // Reconcile persisted mitigation picks against the fully restored household profile.
     pruneInapplicableMitigations();

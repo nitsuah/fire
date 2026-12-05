@@ -1,0 +1,428 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`diversification tips > evaluates the calm context 1`] = `
+[
+  {
+    "fired": false,
+    "id": "high-cash",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "high-equity",
+    "message": null,
+    "severity": "warning",
+  },
+  {
+    "fired": false,
+    "id": "low-equity",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "high-cds",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "no-real-estate",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "single-stock",
+    "message": null,
+    "severity": "warning",
+  },
+  {
+    "fired": false,
+    "id": "no-international",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "emergency-fund",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "savings-rate",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "cd-maturing-soon",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "cd-maturity-concentration",
+    "message": null,
+    "severity": "warning",
+  },
+  {
+    "fired": false,
+    "id": "early-retirement-cash-buffer",
+    "message": null,
+    "severity": "warning",
+  },
+  {
+    "fired": false,
+    "id": "aggressive-swr",
+    "message": null,
+    "severity": "warning",
+  },
+  {
+    "fired": false,
+    "id": "crypto-share",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "metals-share",
+    "message": null,
+    "severity": "info",
+  },
+]
+`;
+
+exports[`diversification tips > evaluates the everythingHigh context 1`] = `
+[
+  {
+    "fired": true,
+    "id": "high-cash",
+    "message": "Cash is 45% of NW — consider deploying into higher-yield CDs or index funds.",
+    "severity": "info",
+  },
+  {
+    "fired": true,
+    "id": "high-equity",
+    "message": "Equities are 85% of NW — bonds or CD exposure could reduce volatility.",
+    "severity": "warning",
+  },
+  {
+    "fired": false,
+    "id": "low-equity",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": true,
+    "id": "high-cds",
+    "message": "CDs are 55% of NW — solid fixed income, but ensure enough equity for long-term growth.",
+    "severity": "info",
+  },
+  {
+    "fired": true,
+    "id": "no-real-estate",
+    "message": "No real estate in portfolio — property can diversify away from market correlation.",
+    "severity": "info",
+  },
+  {
+    "fired": true,
+    "id": "single-stock",
+    "message": "ACME (60.0%), ZZZ (30.0%) exceed 20% each — concentration risk detected.",
+    "severity": "warning",
+  },
+  {
+    "fired": true,
+    "id": "no-international",
+    "message": "No international equities detected — global diversification reduces country-specific risk.",
+    "severity": "info",
+  },
+  {
+    "fired": true,
+    "id": "emergency-fund",
+    "message": "Liquid cash covers about 2.0 months of expenses — 3–6 months is the usual safety net before investing the rest.",
+    "severity": "warning",
+  },
+  {
+    "fired": true,
+    "id": "savings-rate",
+    "message": "Your rough savings rate is -33% (all income — salary, interest and side hustle — vs. expenses incl. tax drag). Rates above ~20% shorten the road to FIRE dramatically.",
+    "severity": "warning",
+  },
+  {
+    "fired": true,
+    "id": "cd-maturing-soon",
+    "message": "1 CD matures within 60 days — decide now whether to roll over, ladder, or redeploy so the cash isn't left idle.",
+    "severity": "info",
+  },
+  {
+    "fired": {
+      "pct": "90",
+      "windowEnd": "May 2, 2027",
+      "windowStart": "Feb 1, 2027",
+    },
+    "id": "cd-maturity-concentration",
+    "message": "More than 90% of CD value matures between Feb 1, 2027 and May 2, 2027 — reinvestment timing risk. Consider staggering maturities.",
+    "severity": "warning",
+  },
+  {
+    "fired": false,
+    "id": "early-retirement-cash-buffer",
+    "message": null,
+    "severity": "warning",
+  },
+  {
+    "fired": true,
+    "id": "aggressive-swr",
+    "message": "Your safe withdrawal rate is set to 5.5% — above the classic 4% rule, which raises the risk of running out in a long retirement.",
+    "severity": "warning",
+  },
+  {
+    "fired": true,
+    "id": "crypto-share",
+    "message": "Crypto is 22% of net worth — high volatility; many planners cap speculative assets around 5–10%.",
+    "severity": "info",
+  },
+  {
+    "fired": true,
+    "id": "metals-share",
+    "message": "Precious metals are 13% of net worth — they pay no income and can stay flat for years; many planners keep them around 5–10%.",
+    "severity": "info",
+  },
+]
+`;
+
+exports[`diversification tips > evaluates the retired context 1`] = `
+[
+  {
+    "fired": false,
+    "id": "high-cash",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "high-equity",
+    "message": null,
+    "severity": "warning",
+  },
+  {
+    "fired": true,
+    "id": "low-equity",
+    "message": "Equities are only 12% of NW — long-term FIRE typically needs more equity growth.",
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "high-cds",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "no-real-estate",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": true,
+    "id": "single-stock",
+    "message": "ACME (60.0%), ZZZ (30.0%) exceed 20% each — concentration risk detected.",
+    "severity": "warning",
+  },
+  {
+    "fired": true,
+    "id": "no-international",
+    "message": "No international equities detected — global diversification reduces country-specific risk.",
+    "severity": "info",
+  },
+  {
+    "fired": true,
+    "id": "emergency-fund",
+    "message": "Liquid cash covers about 4.0 months of expenses — 3–6 months is the usual safety net before investing the rest.",
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "savings-rate",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": true,
+    "id": "cd-maturing-soon",
+    "message": "2 CDs mature within 60 days — decide now whether to roll over, ladder, or redeploy so the cash isn't left idle.",
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "cd-maturity-concentration",
+    "message": null,
+    "severity": "warning",
+  },
+  {
+    "fired": true,
+    "id": "early-retirement-cash-buffer",
+    "message": "Cash + CDs cover only 0.3 years of expenses (shortfall: 1.8 years to reach 2-year buffer). Sequence-of-returns risk is highest in early retirement. This is general guidance, not personalized financial advice.",
+    "severity": "warning",
+  },
+  {
+    "fired": false,
+    "id": "aggressive-swr",
+    "message": null,
+    "severity": "warning",
+  },
+  {
+    "fired": false,
+    "id": "crypto-share",
+    "message": null,
+    "severity": "info",
+  },
+  {
+    "fired": false,
+    "id": "metals-share",
+    "message": null,
+    "severity": "info",
+  },
+]
+`;
+
+exports[`renderDiversificationSuggestions with the page scripts > renders the all-balanced state and clears it without net worth 1`] = `
+"<div class="divs-empty">
+            <svg viewBox="0 0 24 24" class="csp-icon-32-muted"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <div class="csp-font-500">All balanced! 🎉</div>
+            <div class="csp-text-12 csp-muted csp-mt-4">Your portfolio diversification looks good.</div>
+        </div>"
+`;
+
+exports[`renderDiversificationSuggestions with the page scripts > renders the recorded tiles 1`] = `
+"<div class="divs-bar"><div class="divs-bar-title">💡 Portfolio Insights</div><button class="divs-clear-dismissed" data-csp-click-action="clearAllDismissedTips">Restore dismissed (1)</button></div><div class="divs-tiles">
+            <div class="divs-tile " data-tip-id="no-real-estate">
+                <div class="divs-tile-header">
+                    <span class="divs-tile-icon">🏠</span>
+                    <span class="divs-tile-title">Missing Real Estate</span>
+                    <button class="divs-tile-dismiss" data-csp-click-action="dismissTip" data-csp-click-value="no-real-estate" aria-label="Dismiss">
+                        <svg class="csp-icon-16" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+                <div class="divs-tile-message">No real estate in portfolio — property can diversify away from market correlation.</div>
+                <div class="divs-tile-links">
+                    <a href="https://www.investopedia.com/articles/investing/092915/reits-vs-rental-property.asp" target="_blank" rel="noopener" class="divs-tile-link">REITs vs Direct Property ↗</a><a href="https://www.forbes.com/advisor/investing/real-estate-crowdfunding/" target="_blank" rel="noopener" class="divs-tile-link">Real Estate Crowdfunding ↗</a>
+                </div>
+            </div>
+        
+            <div class="divs-tile divs-tile-warning" data-tip-id="single-stock">
+                <div class="divs-tile-header">
+                    <span class="divs-tile-icon">⚠️</span>
+                    <span class="divs-tile-title">Single-Stock Concentration</span>
+                    <button class="divs-tile-dismiss" data-csp-click-action="dismissTip" data-csp-click-value="single-stock" aria-label="Dismiss">
+                        <svg class="csp-icon-16" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+                <div class="divs-tile-message">ACME (60.0%) makes up more than 20% of your equity — a single stock that large increases concentration risk.</div>
+                <div class="divs-tile-links">
+                    <a href="https://www.investopedia.com/terms/d/diversification.asp" target="_blank" rel="noopener" class="divs-tile-link">Diversification Benefits ↗</a><a href="https://www.bogleheads.org/wiki/Tax-efficient_fund_placement" target="_blank" rel="noopener" class="divs-tile-link">Tax-Efficient Rebalancing ↗</a>
+                </div>
+            </div>
+        
+            <div class="divs-tile " data-tip-id="no-international">
+                <div class="divs-tile-header">
+                    <span class="divs-tile-icon">🌍</span>
+                    <span class="divs-tile-title">No International Exposure</span>
+                    <button class="divs-tile-dismiss" data-csp-click-action="dismissTip" data-csp-click-value="no-international" aria-label="Dismiss">
+                        <svg class="csp-icon-16" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+                <div class="divs-tile-message">No international equities detected — global diversification reduces country-specific risk.</div>
+                <div class="divs-tile-links">
+                    <a href="https://etfdb.com/etfs/total-international/" target="_blank" rel="noopener" class="divs-tile-link">Total International ETFs ↗</a><a href="https://www.bogleheads.org/wiki/International_diversification" target="_blank" rel="noopener" class="divs-tile-link">Why Global Diversification ↗</a>
+                </div>
+            </div>
+        
+            <div class="divs-tile divs-tile-warning" data-tip-id="savings-rate">
+                <div class="divs-tile-header">
+                    <span class="divs-tile-icon">🏦</span>
+                    <span class="divs-tile-title">Savings Rate Check</span>
+                    <button class="divs-tile-dismiss" data-csp-click-action="dismissTip" data-csp-click-value="savings-rate" aria-label="Dismiss">
+                        <svg class="csp-icon-16" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+                <div class="divs-tile-message">Your rough savings rate is -4% (all income — salary, interest and side hustle — vs. expenses incl. tax drag). Rates above ~20% shorten the road to FIRE dramatically.</div>
+                <div class="divs-tile-links">
+                    <a href="https://www.investopedia.com/terms/s/savings-rate.asp" target="_blank" rel="noopener" class="divs-tile-link">Savings Rate & FIRE ↗</a>
+                </div>
+            </div>
+        
+            <div class="divs-tile " data-tip-id="cd-maturing-soon">
+                <div class="divs-tile-header">
+                    <span class="divs-tile-icon">⏰</span>
+                    <span class="divs-tile-title">CD Maturing Soon</span>
+                    <button class="divs-tile-dismiss" data-csp-click-action="dismissTip" data-csp-click-value="cd-maturing-soon" aria-label="Dismiss">
+                        <svg class="csp-icon-16" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+                <div class="divs-tile-message">2 CDs mature within 60 days — decide now whether to roll over, ladder, or redeploy so the cash isn't left idle.</div>
+                <div class="divs-tile-links">
+                    <a href="https://www.investopedia.com/terms/c/cdladder.asp" target="_blank" rel="noopener" class="divs-tile-link">CD Ladder Strategy ↗</a>
+                </div>
+            </div>
+        
+            <div class="divs-tile divs-tile-warning" data-tip-id="cd-maturity-concentration">
+                <div class="divs-tile-header">
+                    <span class="divs-tile-icon">📊</span>
+                    <span class="divs-tile-title">CD Maturity Concentration</span>
+                    <button class="divs-tile-dismiss" data-csp-click-action="dismissTip" data-csp-click-value="cd-maturity-concentration" aria-label="Dismiss">
+                        <svg class="csp-icon-16" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+                <div class="divs-tile-message">More than 90% of CD value matures between Feb 1, 2027 and May 2, 2027 — reinvestment timing risk. Consider staggering maturities.</div>
+                <div class="divs-tile-links">
+                    <a href="https://www.investopedia.com/terms/c/cdladder.asp" target="_blank" rel="noopener" class="divs-tile-link">CD Ladder Strategy ↗</a><a href="https://www.investopedia.com/terms/r/reinvestment-risk.asp" target="_blank" rel="noopener" class="divs-tile-link">Reinvestment Risk ↗</a>
+                </div>
+            </div>
+        
+            <div class="divs-tile divs-tile-warning" data-tip-id="aggressive-swr">
+                <div class="divs-tile-header">
+                    <span class="divs-tile-icon">🎯</span>
+                    <span class="divs-tile-title">Aggressive Withdrawal Rate</span>
+                    <button class="divs-tile-dismiss" data-csp-click-action="dismissTip" data-csp-click-value="aggressive-swr" aria-label="Dismiss">
+                        <svg class="csp-icon-16" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+                <div class="divs-tile-message">Your safe withdrawal rate is set to 5% — above the classic 4% rule, which raises the risk of running out in a long retirement.</div>
+                <div class="divs-tile-links">
+                    <a href="https://www.investopedia.com/terms/f/four-percent-rule.asp" target="_blank" rel="noopener" class="divs-tile-link">The 4% Rule ↗</a>
+                </div>
+            </div>
+        
+            <div class="divs-tile " data-tip-id="crypto-share">
+                <div class="divs-tile-header">
+                    <span class="divs-tile-icon">🪙</span>
+                    <span class="divs-tile-title">Crypto Share of Net Worth</span>
+                    <button class="divs-tile-dismiss" data-csp-click-action="dismissTip" data-csp-click-value="crypto-share" aria-label="Dismiss">
+                        <svg class="csp-icon-16" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+                <div class="divs-tile-message">Crypto is 15% of net worth — high volatility; many planners cap speculative assets around 5–10%.</div>
+                <div class="divs-tile-links">
+                    <a href="https://www.investopedia.com/terms/r/rebalancing.asp" target="_blank" rel="noopener" class="divs-tile-link">Rebalancing Basics ↗</a>
+                </div>
+            </div>
+        
+            <div class="divs-tile " data-tip-id="metals-share">
+                <div class="divs-tile-header">
+                    <span class="divs-tile-icon">🥇</span>
+                    <span class="divs-tile-title">Precious Metals Share</span>
+                    <button class="divs-tile-dismiss" data-csp-click-action="dismissTip" data-csp-click-value="metals-share" aria-label="Dismiss">
+                        <svg class="csp-icon-16" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                    </button>
+                </div>
+                <div class="divs-tile-message">Precious metals are 13% of net worth — they pay no income and can stay flat for years; many planners keep them around 5–10%.</div>
+                <div class="divs-tile-links">
+                    <a href="https://www.investopedia.com/terms/r/rebalancing.asp" target="_blank" rel="noopener" class="divs-tile-link">Rebalancing Basics ↗</a>
+                </div>
+            </div>
+        </div>"
+`;

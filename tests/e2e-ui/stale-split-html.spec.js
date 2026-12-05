@@ -1,0 +1,134 @@
+// @ts-check
+const { test, expect } = require('@playwright/test');
+/* global state, refreshAllUI, getAggregateNetWorth, chaosMitigations:writable, pruneInapplicableMitigations, calculateAndRenderProjections */
+
+const SPLIT = [
+    'lib/projections-controls.js',
+    'lib/tables/diversification-tips.js',
+];
+
+// The offline cache can answer a navigation with pre-split HTML while the new
+// scripts arrive from the network. That HTML has no tag for the split-out files.
+test('pre-split HTML with the new scripts still starts', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    let stripped = 0;
+    await page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            let body = await response.text();
+            for (const src of SPLIT) {
+                const tag = new RegExp(`<script defer src="${src}"></script>`);
+                if (tag.test(body)) stripped += 1;
+                body = body.replace(tag, '');
+            }
+            await route.fulfill({ response, body });
+        },
+    );
+    await page.goto('/');
+    expect(stripped).toBe(SPLIT.length);
+    for (const src of SPLIT) {
+        await expect(page.locator(`script[src="${src}"]`)).toHaveCount(1);
+    }
+    await expect
+        .poll(() =>
+            page.evaluate(
+                () =>
+                    typeof initProjectionsManager === 'function' &&
+                    typeof DIVERSIFICATION_TIPS !== 'undefined',
+            ),
+        )
+        .toBe(true);
+    await page.waitForLoadState('networkidle');
+    // With the controls loaded the checkboxes stay usable.
+    const usable = await page.evaluate(() => {
+        calculateAndRenderProjections();
+        return [...document.querySelectorAll('[data-mitigation]')].map(
+            (box) => !box.disabled,
+        );
+    });
+    expect(usable.length).toBeGreaterThan(0);
+    expect(usable).not.toContain(false);
+    expect(errors).toEqual([]);
+});
+
+// Neither of these can run the split-out files: the app must still start.
+for (const [name, oldApp] of [
+    ['pre-split HTML and a cached app.js without the fallback', true],
+    ['the split-out files failing to load', false],
+]) {
+    test(`startup survives ${name}`, async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        await page.route(
+            (url) => SPLIT.includes(url.pathname.slice(1)),
+            (route) => route.abort(),
+        );
+        if (oldApp) {
+            await page.route(
+                (url) => url.pathname === '/',
+                async (route) => {
+                    const response = await route.fetch();
+                    let body = await response.text();
+                    for (const src of SPLIT) {
+                        body = body.replace(
+                            `<script defer src="${src}"></script>`,
+                            '',
+                        );
+                    }
+                    await route.fulfill({ response, body });
+                },
+            );
+            await page.route(
+                (url) => url.pathname === '/app.js',
+                async (route) => {
+                    const response = await route.fetch();
+                    const body = await response.text();
+                    const call =
+                        'if (missing.length) await loadMissingSplitScripts(missing);';
+                    expect(body).toContain(call);
+                    await route.fulfill({
+                        response,
+                        body: body.replace(call, ''),
+                    });
+                },
+            );
+        }
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        // Navigation is wired only once startup is past the projections calls.
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/);
+        expect(await page.evaluate(() => typeof window.toggleMitigation)).toBe(
+            'undefined',
+        );
+        // With money on the books the tips renderer runs past its empty-state exit.
+        const netWorth = await page.evaluate(() => {
+            state.customAccounts = [
+                { name: 'Savings', type: 'Cash', value: 50000 },
+            ];
+            refreshAllUI();
+            return getAggregateNetWorth();
+        });
+        expect(netWorth).toBeGreaterThan(0);
+        // Picks the household profile rules out must still be dropped.
+        const picks = await page.evaluate(() => {
+            state.chaosProfile = { pets: 'none' };
+            chaosMitigations = ['pet-insurance'];
+            pruneInapplicableMitigations();
+            return chaosMitigations;
+        });
+        expect(picks).toEqual([]);
+        // Without their handler the mitigation checkboxes must not be usable.
+        const boxes = await page.evaluate(() => {
+            calculateAndRenderProjections();
+            return [...document.querySelectorAll('[data-mitigation]')].map(
+                (box) => box.disabled,
+            );
+        });
+        expect(boxes.length).toBeGreaterThan(0);
+        expect(boxes).not.toContain(false);
+        expect(errors).toEqual([]);
+    });
+}
