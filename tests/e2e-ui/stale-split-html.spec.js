@@ -1,5 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
+/* global state, refreshAllUI, getAggregateNetWorth */
 
 const SPLIT = [
     'lib/projections-controls.js',
@@ -93,6 +94,15 @@ for (const [name, oldApp] of [
         expect(await page.evaluate(() => typeof window.toggleMitigation)).toBe(
             'undefined',
         );
+        // With money on the books the tips renderer runs past its empty-state exit.
+        const netWorth = await page.evaluate(() => {
+            state.customAccounts = [
+                { name: 'Savings', type: 'Cash', value: 50000 },
+            ];
+            refreshAllUI();
+            return getAggregateNetWorth();
+        });
+        expect(netWorth).toBeGreaterThan(0);
         expect(errors).toEqual([]);
     });
 }
