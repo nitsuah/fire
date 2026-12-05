@@ -1,0 +1,845 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`chaos controls > saves and clears the household profile and mitigations 6`] = `
+[
+  "dashChart",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+  "dashChart",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+]
+`;
+
+exports[`chaos controls > toggles, rerolls and keeps the profile panel in step > off 1`] = `
+{
+  "calls": [
+    "refreshQuickStart:[object Object]",
+    "dashChart",
+    "projChart:11",
+    "milestones:100000",
+    "scenarios",
+  ],
+  "chaosBtn": [
+    false,
+    {
+      "aria-pressed": "false",
+    },
+  ],
+  "mode": {
+    "enabled": false,
+    "seed": 222,
+  },
+  "panelHidden": true,
+  "profileBtn": [
+    true,
+    {
+      "aria-expanded": "false",
+    },
+  ],
+  "rerollHidden": true,
+  "stored": {
+    "fire_chaos_mode": "{"enabled":false,"seed":222}",
+  },
+}
+`;
+
+exports[`chaos controls > toggles, rerolls and keeps the profile panel in step > on 1`] = `
+{
+  "calls": [
+    "refreshQuickStart:[object Object]",
+    "dashChart",
+    "projChart:11",
+    "milestones:100000",
+    "scenarios",
+  ],
+  "chaosBtn": [
+    true,
+    {
+      "aria-pressed": "true",
+    },
+  ],
+  "mode": {
+    "enabled": true,
+    "seed": 111,
+  },
+  "panelHidden": true,
+  "profileBtn": [
+    false,
+    {
+      "aria-expanded": "false",
+    },
+  ],
+  "rerollHidden": false,
+  "stored": {
+    "fire_chaos_mode": "{"enabled":true,"seed":111}",
+  },
+}
+`;
+
+exports[`chaos controls > toggles, rerolls and keeps the profile panel in step > profile open 1`] = `
+{
+  "calls": [],
+  "chaosBtn": [
+    true,
+    {
+      "aria-pressed": "true",
+    },
+  ],
+  "mode": {
+    "enabled": true,
+    "seed": 111,
+  },
+  "panelHidden": false,
+  "profileBtn": [
+    false,
+    {
+      "aria-expanded": "true",
+    },
+  ],
+  "rerollHidden": false,
+  "stored": {
+    "fire_chaos_mode": "{"enabled":true,"seed":111}",
+  },
+}
+`;
+
+exports[`chaos controls > toggles, rerolls and keeps the profile panel in step > rerolled 1`] = `
+{
+  "calls": [
+    "refreshQuickStart:[object Object]",
+    "dashChart",
+    "projChart:11",
+    "milestones:100000",
+    "scenarios",
+  ],
+  "chaosBtn": [
+    true,
+    {
+      "aria-pressed": "true",
+    },
+  ],
+  "mode": {
+    "enabled": true,
+    "seed": 222,
+  },
+  "panelHidden": false,
+  "profileBtn": [
+    false,
+    {
+      "aria-expanded": "true",
+    },
+  ],
+  "rerollHidden": false,
+  "stored": {
+    "fire_chaos_mode": "{"enabled":true,"seed":222}",
+  },
+}
+`;
+
+exports[`chart window and scenario controls > updates the shared window, line and scenario globals 1`] = `
+[
+  "dashChart",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+  "projChart:11",
+  "milestones:100000",
+  "scenarios",
+  "projChart:6",
+  "milestones:100000",
+  "scenarios",
+]
+`;
+
+exports[`settings form and presets > fills the form, wires inputs and applies a preset > early retiree 1`] = `
+{
+  "current-age": 35,
+  "inflation": 2.5,
+  "retire-age": 50,
+  "return": 8,
+  "savings": "1234",
+  "swr": "3.25",
+  "years": 10,
+}
+`;
+
+exports[`settings form and presets > fills the form, wires inputs and applies a preset > filled 1`] = `
+{
+  "current-age": 35,
+  "inflation": 2,
+  "retire-age": 40,
+  "return": 7,
+  "savings": 20000,
+  "swr": "4.0",
+  "years": 10,
+}
+`;
+
+exports[`settings form and presets > fills the form, wires inputs and applies a preset 1`] = `"<button type="button" class="proj-preset-btn" data-preset="conservative">Conservative</button><button type="button" class="proj-preset-btn" data-preset="standard">Standard</button><button type="button" class="proj-preset-btn" data-preset="aggressive">Aggressive</button><button type="button" class="proj-preset-btn" data-preset="earlyRetiree">Early Retiree</button>"`;
+
+exports[`settings form and presets > fills the form, wires inputs and applies a preset 2`] = `
+"
+        <span>Age <strong>35</strong> → retire <strong>40</strong></span>
+        <span>Save <strong>$20000.00</strong>/yr at <strong>7.0%</strong> return</span>
+        <span>Inflation <strong>2.0%</strong> · SWR <strong>4.0%</strong> · 10yr span</span>
+    "
+`;
+
+exports[`settings form and presets > fills the form, wires inputs and applies a preset 5`] = `
+{
+  "annualSavings": 1234,
+  "currentAge": 35,
+  "expectedReturn": 8,
+  "inflationRate": 2.5,
+  "retireAge": 50,
+  "spanYears": 10,
+  "swr": 3.25,
+}
+`;
+
+exports[`settings form and presets > fills the form, wires inputs and applies a preset 6`] = `
+[
+  "refreshAllUI",
+  "setActivePreset:coast",
+  "refreshAllUI",
+]
+`;
+
+exports[`settings form and presets > renders the whole projection pass with chaos on 1`] = `
+[
+  [
+    "projChart",
+    11,
+  ],
+  [
+    "milestones",
+    100000,
+    1000000,
+    0.0490196078431373,
+    20000,
+    {
+      "base": null,
+      "bear": null,
+      "bull": null,
+    },
+  ],
+  [
+    "scenarios",
+  ],
+]
+`;
+
+exports[`settings form and presets > renders the whole projection pass with chaos on 2`] = `
+"
+        <div class="mit-head">
+            <h3 class="section-sub-title">🛡️ Mitigate life events</h3>
+            <p class="card-subtitle">Coverage that shrinks or absorbs the hits in 🌪️ Chaos mode. Tick what you already have: Chaos mode then applies it, and its yearly cost, to your projection. Insurance usually costs more than it pays out on average; its job is capping the big hits.</p>
+            
+        </div>
+        <ul class="mit-list"><li class="mit-item">
+                    <label class="mit-toggle">
+                        <input type="checkbox" data-mitigation="emergency-fund">
+                        <span>I have this</span>
+                    </label>
+                    <div class="mit-body">
+                        <div class="mit-title">⛑️ 6-month emergency fund <span class="mit-meta">paid from cash, not debt · free</span></div>
+                        <div class="mit-covers">📉 Job loss · ✂️ Pay cut / reduced hours · 🔧 Major car repair · 🚙 Car needs replacing · 🏠 Roof / HVAC replacement</div>
+                        <div class="mit-tip">Doesn’t make the bill smaller, but you pay it from cash instead of credit cards or selling investments in a downturn.</div>
+                        <span class="mit-value is-up">This life: 1 hit paid from cash instead of debt</span>
+                    </div>
+                </li><li class="mit-item">
+                    <label class="mit-toggle">
+                        <input type="checkbox" data-mitigation="gap-insurance">
+                        <span>I have this</span>
+                    </label>
+                    <div class="mit-body">
+                        <div class="mit-title">🚗 Gap insurance + good liability limits <span class="mit-meta">cuts the bill ~50% · ~$10/mo</span></div>
+                        <div class="mit-covers">🚗 Car accident</div>
+                        <div class="mit-tip">Gap pays the loan balance when a financed car is totaled for less than you owe.</div>
+                        <span class="mit-value is-down">This life: 1 hit, saves $500, costs $1.2K → −$921 by Age 45</span>
+                    </div>
+                </li><li class="mit-item">
+                    <label class="mit-toggle">
+                        <input type="checkbox" data-mitigation="dental">
+                        <span>I have this</span>
+                    </label>
+                    <div class="mit-body">
+                        <div class="mit-title">🦷 Dental insurance or a discount plan <span class="mit-meta">cuts the bill ~50% · ~$35/mo</span></div>
+                        <div class="mit-covers">🦷 Dental emergency</div>
+                        <div class="mit-tip">Most plans pay ~50% of major work like crowns and implants, after a waiting period and up to an annual maximum.</div>
+                        <span class="mit-value is-down">This life: 1 hit, saves $900, costs $4.2K → −$3.9K by Age 45</span>
+                    </div>
+                </li><li class="mit-item">
+                    <label class="mit-toggle">
+                        <input type="checkbox" data-mitigation="health-oop">
+                        <span>I have this</span>
+                    </label>
+                    <div class="mit-body">
+                        <div class="mit-title">🩺 Low out-of-pocket health plan or a funded HSA <span class="mit-meta">cuts the bill ~50% · ~$100/mo</span></div>
+                        <div class="mit-covers">🏥 Gallbladder surgery · 🚑 ER visit / broken bone · 🎗️ Serious illness · 🦿 Knee / hip replacement</div>
+                        <div class="mit-tip">A lower out-of-pocket maximum caps the big bills; an HSA pays them with pre-tax money. Check the in-network OOP max, not just the premium.</div>
+                        <span class="mit-value is-down">This life: 1 hit, saves $2.0K, costs $12K → −$13K by Age 45</span>
+                    </div>
+                </li><li class="mit-item">
+                    <label class="mit-toggle">
+                        <input type="checkbox" data-mitigation="credit-freeze">
+                        <span>I have this</span>
+                    </label>
+                    <div class="mit-body">
+                        <div class="mit-title">🔒 Credit freeze + account alerts <span class="mit-meta">cuts the bill ~80% · free</span></div>
+                        <div class="mit-covers">🕵️ Identity theft / scam</div>
+                        <div class="mit-tip">Free at all three bureaus. Add transaction alerts and never wire money on a phone or email request.</div>
+                        <span class="mit-value">No covered events in this life</span>
+                    </div>
+                </li><li class="mit-item">
+                    <label class="mit-toggle">
+                        <input type="checkbox" data-mitigation="safe-harbor">
+                        <span>I have this</span>
+                    </label>
+                    <div class="mit-body">
+                        <div class="mit-title">🧾 Safe-harbor tax withholding <span class="mit-meta">cuts the bill ~80% · free</span></div>
+                        <div class="mit-covers">🧾 Surprise tax bill</div>
+                        <div class="mit-tip">Withholding or paying estimates of at least 100% of last year’s tax (110% at higher incomes) avoids underpayment penalties.</div>
+                        <span class="mit-value">No covered events in this life</span>
+                    </div>
+                </li><li class="mit-item">
+                    <label class="mit-toggle">
+                        <input type="checkbox" data-mitigation="water-rider">
+                        <span>I have this</span>
+                    </label>
+                    <div class="mit-body">
+                        <div class="mit-title">💧 Water-backup / flood coverage <span class="mit-meta">cuts the bill ~70% · ~$15/mo</span></div>
+                        <div class="mit-covers">💧 Water damage</div>
+                        <div class="mit-tip">Standard home and renters policies exclude sewer backup and floods. A rider or NFIP policy closes the gap.</div>
+                        <span class="mit-value">No covered events in this life · costs $1.8K</span>
+                    </div>
+                </li><li class="mit-item">
+                    <label class="mit-toggle">
+                        <input type="checkbox" data-mitigation="umbrella">
+                        <span>I have this</span>
+                    </label>
+                    <div class="mit-body">
+                        <div class="mit-title">☂️ Umbrella liability policy <span class="mit-meta">cuts the bill ~90% · ~$25/mo</span></div>
+                        <div class="mit-covers">⚖️ Lawsuit</div>
+                        <div class="mit-tip">$1M of extra liability coverage typically costs a few hundred dollars a year, and matters more as net worth grows.</div>
+                        <span class="mit-value">No covered events in this life · costs $3.0K</span>
+                    </div>
+                </li><li class="mit-item">
+                    <label class="mit-toggle">
+                        <input type="checkbox" data-mitigation="pet-insurance">
+                        <span>I have this</span>
+                    </label>
+                    <div class="mit-body">
+                        <div class="mit-title">🐾 Pet insurance <span class="mit-meta">cuts the bill ~80% · ~$50/mo</span></div>
+                        <div class="mit-covers">🐈 Cat cancer diagnosis · 🐕 Dog emergency surgery</div>
+                        <div class="mit-tip">Accident-and-illness plans usually reimburse 70–90% of vet bills after the deductible. Enroll while pets are young: pre-existing conditions are excluded.</div>
+                        <span class="mit-value">No covered events in this life · costs $6.0K</span>
+                    </div>
+                </li><li class="mit-item">
+                    <label class="mit-toggle">
+                        <input type="checkbox" data-mitigation="disability">
+                        <span>I have this</span>
+                    </label>
+                    <div class="mit-body">
+                        <div class="mit-title">🛟 Long-term disability insurance <span class="mit-meta">cuts the lost income ~60% · ~$75/mo</span></div>
+                        <div class="mit-covers">🎗️ Serious illness</div>
+                        <div class="mit-tip">Replaces ~60% of pay if illness keeps you out of work for months. Often cheap or free through an employer.</div>
+                        <span class="mit-value">No covered events in this life · costs $9.0K</span>
+                    </div>
+                </li></ul>"
+`;
+
+exports[`settings form and presets > renders the whole projection pass with chaos on 3`] = `
+{
+  "annualExpenses": 40000,
+  "bearData": [
+    100000,
+    122902,
+    146469,
+    170719,
+    195673,
+    221352,
+    187133,
+    152563,
+    116991,
+    80386,
+    42718,
+  ],
+  "benchData": [
+    97000,
+    103600,
+    110200,
+    116800,
+    123400,
+    130000,
+    136000,
+    142000,
+    148000,
+    154000,
+    160000,
+  ],
+  "bullData": [
+    100000,
+    126902,
+    155661,
+    186404,
+    219270,
+    254404,
+    230207,
+    206096,
+    180320,
+    152766,
+    123310,
+  ],
+  "cdEvents": [],
+  "chaos": {
+    "events": [
+      {
+        "age": 35,
+        "category": "health",
+        "costGrowth": "medical",
+        "defId": "dental",
+        "flowGrowth": null,
+        "icon": "🦷",
+        "id": "dental@0",
+        "label": "Dental emergency",
+        "month": 10,
+        "outcome": {
+          "cost": 1800,
+          "label": "Root canal + crown",
+          "w": 4,
+        },
+        "positive": false,
+        "term": "short",
+        "yearIndex": 0,
+      },
+      {
+        "age": 38,
+        "category": "career",
+        "costGrowth": null,
+        "defId": "side-hustle",
+        "flowGrowth": null,
+        "icon": "💡",
+        "id": "side-hustle@3",
+        "label": "Side hustle takes off",
+        "month": 7,
+        "outcome": {
+          "annual": 6000,
+          "label": "Steady weekend income",
+          "w": 3,
+          "years": 4,
+        },
+        "positive": true,
+        "term": "long",
+        "yearIndex": 3,
+      },
+      {
+        "age": 38,
+        "category": "auto",
+        "costGrowth": null,
+        "defId": "car-repair",
+        "flowGrowth": null,
+        "icon": "🔧",
+        "id": "car-repair@3",
+        "label": "Major car repair",
+        "month": 8,
+        "outcome": {
+          "cost": 4500,
+          "label": "Transmission rebuild",
+          "w": 2,
+        },
+        "positive": false,
+        "term": "short",
+        "yearIndex": 3,
+      },
+      {
+        "age": 41,
+        "category": "family",
+        "costGrowth": null,
+        "defId": "child",
+        "flowGrowth": "kids",
+        "icon": "👶",
+        "id": "child@6",
+        "label": "Child birth",
+        "month": 6,
+        "outcome": {
+          "annual": -12000,
+          "cost": 3000,
+          "label": "Typical costs (USDA average)",
+          "w": 3,
+          "years": 18,
+        },
+        "positive": false,
+        "term": "long",
+        "yearIndex": 6,
+      },
+      {
+        "age": 41,
+        "category": "auto",
+        "costGrowth": null,
+        "defId": "car-accident",
+        "flowGrowth": "insurance",
+        "icon": "🚗",
+        "id": "car-accident@6",
+        "label": "Car accident",
+        "month": 11,
+        "outcome": {
+          "cost": 1000,
+          "label": "Collision deductible",
+          "w": 4,
+        },
+        "positive": false,
+        "term": "short",
+        "yearIndex": 6,
+      },
+      {
+        "age": 43,
+        "category": "health",
+        "costGrowth": "medical",
+        "defId": "er-visit",
+        "flowGrowth": null,
+        "icon": "🚑",
+        "id": "er-visit@8",
+        "label": "ER visit / broken bone",
+        "month": 9,
+        "outcome": {
+          "cost": 3500,
+          "label": "ER visit with a cast",
+          "w": 3,
+        },
+        "positive": false,
+        "term": "short",
+        "yearIndex": 8,
+      },
+    ],
+    "excluded": [],
+    "impacts": {
+      "car-accident@6": {
+        "annual": 0,
+        "growth": 0,
+        "inflation": 0.02,
+        "lump": -1000,
+        "mitigatedBy": [],
+        "ongoing": false,
+        "saved": 0,
+        "total": -1000,
+        "years": 0,
+      },
+      "car-repair@3": {
+        "annual": 0,
+        "growth": 0,
+        "inflation": 0.02,
+        "lump": -4500,
+        "mitigatedBy": [],
+        "ongoing": false,
+        "saved": 0,
+        "total": -4500,
+        "years": 0,
+      },
+      "child@6": {
+        "annual": -12000,
+        "growth": 0.01,
+        "inflation": 0.02,
+        "lump": -3000,
+        "mitigatedBy": [],
+        "ongoing": false,
+        "saved": 0,
+        "total": -51725,
+        "years": 4,
+      },
+      "dental@0": {
+        "annual": 0,
+        "growth": 0,
+        "inflation": 0.02,
+        "lump": -1800,
+        "mitigatedBy": [],
+        "ongoing": false,
+        "saved": 0,
+        "total": -1800,
+        "years": 0,
+      },
+      "er-visit@8": {
+        "annual": 0,
+        "growth": 0,
+        "inflation": 0.02,
+        "lump": -4101,
+        "mitigatedBy": [],
+        "ongoing": false,
+        "saved": 0,
+        "total": -4101,
+        "years": 0,
+      },
+      "side-hustle@3": {
+        "annual": 6000,
+        "growth": 0,
+        "inflation": 0.02,
+        "lump": 0,
+        "mitigatedBy": [],
+        "ongoing": false,
+        "saved": 0,
+        "total": 24000,
+        "years": 4,
+      },
+    },
+    "premiumTotal": 0,
+    "savedTotal": 0,
+    "seed": 42,
+    "simArgs": {
+      "annualExpenses": 40000,
+      "cashFraction": 0.1,
+      "currentAge": 35,
+      "events": [
+        {
+          "age": 35,
+          "category": "health",
+          "costGrowth": "medical",
+          "defId": "dental",
+          "flowGrowth": null,
+          "icon": "🦷",
+          "id": "dental@0",
+          "label": "Dental emergency",
+          "month": 10,
+          "outcome": {
+            "cost": 1800,
+            "label": "Root canal + crown",
+            "w": 4,
+          },
+          "positive": false,
+          "term": "short",
+          "yearIndex": 0,
+        },
+        {
+          "age": 38,
+          "category": "career",
+          "costGrowth": null,
+          "defId": "side-hustle",
+          "flowGrowth": null,
+          "icon": "💡",
+          "id": "side-hustle@3",
+          "label": "Side hustle takes off",
+          "month": 7,
+          "outcome": {
+            "annual": 6000,
+            "label": "Steady weekend income",
+            "w": 3,
+            "years": 4,
+          },
+          "positive": true,
+          "term": "long",
+          "yearIndex": 3,
+        },
+        {
+          "age": 38,
+          "category": "auto",
+          "costGrowth": null,
+          "defId": "car-repair",
+          "flowGrowth": null,
+          "icon": "🔧",
+          "id": "car-repair@3",
+          "label": "Major car repair",
+          "month": 8,
+          "outcome": {
+            "cost": 4500,
+            "label": "Transmission rebuild",
+            "w": 2,
+          },
+          "positive": false,
+          "term": "short",
+          "yearIndex": 3,
+        },
+        {
+          "age": 41,
+          "category": "family",
+          "costGrowth": null,
+          "defId": "child",
+          "flowGrowth": "kids",
+          "icon": "👶",
+          "id": "child@6",
+          "label": "Child birth",
+          "month": 6,
+          "outcome": {
+            "annual": -12000,
+            "cost": 3000,
+            "label": "Typical costs (USDA average)",
+            "w": 3,
+            "years": 18,
+          },
+          "positive": false,
+          "term": "long",
+          "yearIndex": 6,
+        },
+        {
+          "age": 41,
+          "category": "auto",
+          "costGrowth": null,
+          "defId": "car-accident",
+          "flowGrowth": "insurance",
+          "icon": "🚗",
+          "id": "car-accident@6",
+          "label": "Car accident",
+          "month": 11,
+          "outcome": {
+            "cost": 1000,
+            "label": "Collision deductible",
+            "w": 4,
+          },
+          "positive": false,
+          "term": "short",
+          "yearIndex": 6,
+        },
+        {
+          "age": 43,
+          "category": "health",
+          "costGrowth": "medical",
+          "defId": "er-visit",
+          "flowGrowth": null,
+          "icon": "🚑",
+          "id": "er-visit@8",
+          "label": "ER visit / broken bone",
+          "month": 9,
+          "outcome": {
+            "cost": 3500,
+            "label": "ER visit with a cast",
+            "w": 3,
+          },
+          "positive": false,
+          "term": "short",
+          "yearIndex": 8,
+        },
+      ],
+      "inflation": 0.02,
+      "realReturn": 0.0490196078431373,
+      "retireAge": 40,
+      "savings": 20000,
+      "span": 10,
+      "spending": 36000,
+      "startNW": 100000,
+    },
+  },
+  "coastFireLine": [
+    787194,
+    787194,
+    787194,
+    787194,
+    787194,
+    787194,
+    787194,
+    787194,
+    787194,
+    787194,
+    787194,
+  ],
+  "depletionAge": {
+    "base": null,
+    "bear": null,
+    "bull": null,
+  },
+  "fatFireLine": [
+    1250000,
+    1250000,
+    1250000,
+    1250000,
+    1250000,
+    1250000,
+    1250000,
+    1250000,
+    1250000,
+    1250000,
+    1250000,
+  ],
+  "fireLine": [
+    1000000,
+    1000000,
+    1000000,
+    1000000,
+    1000000,
+    1000000,
+    1000000,
+    1000000,
+    1000000,
+    1000000,
+    1000000,
+  ],
+  "fireNumber": 1000000,
+  "labels": [
+    "Age 35",
+    "Age 36",
+    "Age 37",
+    "Age 38",
+    "Age 39",
+    "Age 40",
+    "Age 41",
+    "Age 42",
+    "Age 43",
+    "Age 44",
+    "Age 45",
+  ],
+  "leanFireLine": [
+    750000,
+    750000,
+    750000,
+    750000,
+    750000,
+    750000,
+    750000,
+    750000,
+    750000,
+    750000,
+    750000,
+  ],
+  "networth": 100000,
+  "noChaosData": [
+    100000,
+    124902,
+    151025,
+    178428,
+    207174,
+    237330,
+    207800,
+    177987,
+    146711,
+    113903,
+    79487,
+  ],
+  "nwData": [
+    100000,
+    123102,
+    149136,
+    176447,
+    206596,
+    242724,
+    219432,
+    180188,
+    136901,
+    87270,
+    39184,
+  ],
+  "realReturn": 0.0490196078431373,
+  "retirementLineIndex": 5,
+  "savings": 20000,
+}
+`;
