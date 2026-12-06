@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
+
 - Fix (#788): startup waits at most 5 seconds for a missing split script, and finishes its setup if the script arrives later.
 - Fix (#788): if cached pre-split HTML is served beside the new scripts during an upgrade, startup now loads `projections-controls.js` and `tables/diversification-tips.js` itself.
 - Security: update `cross-spawn` to 7.1.2 in the lockfile (GHSA-w3gc-668g-rf8f), clearing the high-severity `npm audit` failure in CI.
