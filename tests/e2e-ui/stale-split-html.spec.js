@@ -133,53 +133,74 @@ for (const [name, oldApp] of [
     });
 }
 
-test('a stalled split-out script does not hold up startup', async ({
-    page,
-}) => {
-    const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    let release;
-    const released = new Promise((resolve) => {
-        release = resolve;
-    });
-    await page.route(
-        (url) => url.pathname === '/',
-        async (route) => {
-            const response = await route.fetch();
-            let body = await response.text();
-            for (const src of SPLIT) {
-                body = body.replace(`<script defer src="${src}"></script>`, '');
-            }
-            await route.fulfill({ response, body });
-        },
-    );
-    await page.route(
-        (url) => SPLIT.includes(url.pathname.slice(1)),
-        async (route) => {
-            await released;
-            await route.continue();
-        },
-    );
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    // Startup carries on while both requests are still outstanding.
-    await expect(async () => {
-        await page.locator('#btn-tab-projections').dispatchEvent('click');
-        await expect(page.locator('#tab-projections')).toHaveClass(/active/, {
-            timeout: 500,
+// Both requests stall past the deadline; then one arrives and the other never
+// does. Each must be finished off on its own.
+for (const arrives of SPLIT) {
+    test(`stalled scripts: startup continues, then ${arrives} lands alone`, async ({
+        page,
+    }) => {
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        let release;
+        const released = new Promise((resolve) => {
+            release = resolve;
         });
-    }).toPass({ timeout: 15000 });
-    expect(await page.evaluate(() => typeof window.toggleMitigation)).toBe(
-        'undefined',
-    );
-    await expect(page.locator('#proj-settings-presets button')).toHaveCount(0);
+        await page.route(
+            (url) => url.pathname === '/',
+            async (route) => {
+                const response = await route.fetch();
+                let body = await response.text();
+                for (const src of SPLIT) {
+                    body = body.replace(
+                        `<script defer src="${src}"></script>`,
+                        '',
+                    );
+                }
+                await route.fulfill({ response, body });
+            },
+        );
+        await page.route(
+            (url) => SPLIT.includes(url.pathname.slice(1)),
+            async (route) => {
+                if (!route.request().url().endsWith(arrives)) return;
+                await released;
+                await route.continue();
+            },
+        );
+        await page.goto('/', { waitUntil: 'domcontentloaded' });
+        await expect(async () => {
+            await page.locator('#btn-tab-projections').dispatchEvent('click');
+            await expect(page.locator('#tab-projections')).toHaveClass(
+                /active/,
+                { timeout: 500 },
+            );
+        }).toPass({ timeout: 15000 });
+        const presets = page.locator('#proj-settings-presets button');
+        await expect(presets).toHaveCount(0);
+        await page.evaluate(() => {
+            const original = window.refreshAllUI;
+            window.__refreshes = 0;
+            window.refreshAllUI = (...args) => {
+                window.__refreshes += 1;
+                return original(...args);
+            };
+        });
 
-    // Once they arrive, the skipped setup runs.
-    release();
-    await expect(
-        page.locator('#proj-settings-presets button').first(),
-    ).toBeAttached();
-    await expect(
-        page.locator('[data-mitigation]:not([disabled])').first(),
-    ).toBeAttached();
-    expect(errors).toEqual([]);
-});
+        release();
+        await expect
+            .poll(() => page.evaluate(() => window.__refreshes))
+            .toBeGreaterThan(0);
+        if (arrives.endsWith('projections-controls.js')) {
+            await expect(presets.first()).toBeAttached();
+            await expect(
+                page.locator('[data-mitigation]:not([disabled])').first(),
+            ).toBeAttached();
+        } else {
+            expect(await page.evaluate(() => typeof DIVERSIFICATION_TIPS)).toBe(
+                'object',
+            );
+            await expect(presets).toHaveCount(0);
+        }
+        expect(errors).toEqual([]);
+    });
+}

@@ -148,34 +148,31 @@ const SPLIT_SCRIPTS = [
 const SPLIT_SCRIPT_TIMEOUT_MS = 5000;
 
 // Resolves null once every script has loaded or failed. Past the deadline it
-// resolves { done } instead, which settles when the stragglers finish.
+// resolves one promise per script instead, each settling when that one does.
 async function loadMissingSplitScripts(missing) {
-    const done = Promise.all(
-        missing.map(
-            ({ src }) =>
-                new Promise((resolve) => {
-                    const script = document.createElement('script');
-                    script.src = src;
-                    script.onload = resolve;
-                    script.onerror = () => {
-                        console.error(
-                            `Could not load ${src}; reload when online.`,
-                        );
-                        resolve();
-                    };
-                    document.body.appendChild(script);
-                }),
-        ),
+    const loads = missing.map(
+        ({ src }) =>
+            new Promise((resolve) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = () => {
+                    console.error(`Could not load ${src}; reload when online.`);
+                    resolve();
+                };
+                document.body.appendChild(script);
+            }),
     );
     let timer;
     const inTime = await Promise.race([
-        done.then(() => true),
+        Promise.all(loads).then(() => true),
         new Promise((resolve) => {
             timer = setTimeout(resolve, SPLIT_SCRIPT_TIMEOUT_MS, false);
         }),
     ]);
     clearTimeout(timer);
-    return inTime ? null : { done };
+    // Wrapped, so that awaiting this function does not wait for the loads.
+    return inTime ? null : { loads };
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -199,7 +196,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (typeof initEtsySync === 'function') initEtsySync();
     if (typeof initGDriveBackup === 'function') initGDriveBackup();
     // False when this call reached the stand-in in projections.js.
-    const controlsReady = typeof window.toggleMitigation === 'function';
+    let controlsReady = typeof window.toggleMitigation === 'function';
     initProjectionsManager();
     initCashFlowToggles();
     initCompactFireBar();
@@ -216,13 +213,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     schedulePriceRefresh();
     scheduleMetalsRefresh();
 
-    // Finish what a late split script missed.
-    late?.done.then(() => {
-        if (!controlsReady && typeof window.toggleMitigation === 'function') {
-            initProjectionsManager();
-        }
-        refreshAllUI();
-    });
+    // Finish what each late split script missed, without waiting for the other.
+    late?.loads.forEach((load) =>
+        load.then(() => {
+            if (!controlsReady && typeof window.toggleMitigation === 'function') {
+                controlsReady = true;
+                initProjectionsManager();
+            }
+            refreshAllUI();
+        }),
+    );
 });
 
 /* ==========================================================================
