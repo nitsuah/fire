@@ -26,6 +26,7 @@ function divsConcentratedPositions(positions, totalPortfolioValue) {
 
 // Years of expenses covered by cash and CDs.
 function divsCashBufferYears({ cdsPct, cashPct, nw, annualExpenses }) {
+    if (!(annualExpenses > 0)) return Infinity;
     return ((cashPct / 100) * nw + (cdsPct / 100) * nw) / annualExpenses;
 }
 

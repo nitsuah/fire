@@ -129,6 +129,8 @@ for (const [name, oldApp] of [
         });
         expect(boxes.length).toBeGreaterThan(0);
         expect(boxes).not.toContain(false);
+        // A change event on an inert box must not reach the missing handler.
+        await page.locator('[data-mitigation]').first().dispatchEvent('change');
         expect(errors).toEqual([]);
     });
 }

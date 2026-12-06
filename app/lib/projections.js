@@ -209,8 +209,12 @@ function renderMitigations(raw) {
             })
             .join('')}</ul>`;
     el.querySelectorAll('[data-mitigation]').forEach((box) => {
-        // The handler lives in projections-controls.js.
-        box.disabled = typeof window.toggleMitigation !== 'function';
+        // The handler lives in projections-controls.js. Without it the box is
+        // inert; the next render, once it loads, wires it up.
+        if (typeof window.toggleMitigation !== 'function') {
+            box.disabled = true;
+            return;
+        }
         box.addEventListener('change', () =>
             window.toggleMitigation(box.dataset.mitigation, box.checked),
         );
