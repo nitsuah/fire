@@ -1,6 +1,7 @@
 // Pins the diversification tips and the suggestion block they render, loaded as
 // the page loads them. Expected values were recorded from the single-file
-// tables/dashboard.js (#788).
+// tables/dashboard.js (#788); the source digest was re-recorded after shared
+// calculations were pulled into helpers, with every other value unchanged.
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -141,13 +142,14 @@ function evaluate(env, ctx) {
     env.context.__ctx = ctx;
     return plain(
         env.run(`DIVERSIFICATION_TIPS.map((tip) => {
-            const fired = tip.check(__ctx);
+            const ctx = { positions: state.importedPositions, ...__ctx };
+            const fired = tip.check(ctx);
             return {
                 id: tip.id,
                 fired,
                 severity: typeof tip.severity === 'function'
-                    ? tip.severity(__ctx) : tip.severity,
-                message: fired ? tip.message(__ctx) : null,
+                    ? tip.severity(ctx) : tip.severity,
+                message: fired ? tip.message(ctx) : null,
             };
         })`),
     );
@@ -190,7 +192,7 @@ describe('diversification tips', () => {
                 ),
             ),
         ).toMatchInlineSnapshot(
-            `"db1ef6e1bf71954e41e15929f2942d4adc0f33268b494d1332ba5d77a9231e56"`,
+            `"86187dbeb3752b44ff2920eb9e65e921f4097041b3366584809263b5924008a4"`,
         );
     });
 

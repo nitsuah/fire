@@ -316,6 +316,7 @@ function renderDiversificationSuggestions(
     });
     const ctx = {
         nw,
+        positions: state.importedPositions,
         totalPortfolioValue,
         cashPct,
         eqPct,

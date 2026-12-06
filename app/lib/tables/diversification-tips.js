@@ -4,7 +4,31 @@
    ========================================================================== */
 
 // Diversification Tip Tiles - Data-driven suggestions with curated resources
-// Each tip's check and message receive a context object: { nw, totalPortfolioValue, cashPct, eqPct, cdsPct, rePct }
+// Each tip's check and message receive the context object built by
+// renderDiversificationSuggestions, including the imported positions.
+// Shared page helpers used here, defined by earlier or startup scripts and
+// only called at render time: isSettledCash, BROAD_MARKET_FUNDS, escHtml.
+
+// Holdings that are 20% or more of the portfolio, ignoring cash and broad funds.
+function divsConcentratedPositions(positions, totalPortfolioValue) {
+    return positions
+        .map((pos) => ({
+            pos,
+            weight: ((pos.value || 0) / totalPortfolioValue) * 100,
+        }))
+        .filter(
+            ({ pos, weight }) =>
+                weight >= 20 &&
+                !isSettledCash(pos) &&
+                !BROAD_MARKET_FUNDS.has(String(pos.symbol || '').toUpperCase()),
+        );
+}
+
+// Years of expenses covered by cash and CDs.
+function divsCashBufferYears({ cdsPct, cashPct, nw, annualExpenses }) {
+    return ((cashPct / 100) * nw + (cdsPct / 100) * nw) / annualExpenses;
+}
+
 const DIVERSIFICATION_TIPS = [
     {
         id: 'high-cash',
@@ -110,36 +134,22 @@ const DIVERSIFICATION_TIPS = [
         id: 'single-stock',
         title: 'Single-Stock Concentration',
         icon: '⚠️',
-        check: ({ totalPortfolioValue }) => {
+        check: ({ positions, totalPortfolioValue }) => {
             if (!totalPortfolioValue || totalPortfolioValue <= 0) return false;
-            for (const pos of state.importedPositions) {
-                const w = ((pos.value || 0) / totalPortfolioValue) * 100;
-                const sym = String(pos.symbol || '').toUpperCase();
-                if (
-                    w >= 20 &&
-                    !isSettledCash(pos) &&
-                    !BROAD_MARKET_FUNDS.has(sym)
-                )
-                    return true;
-            }
-            return false;
+            return (
+                divsConcentratedPositions(positions, totalPortfolioValue)
+                    .length > 0
+            );
         },
         severity: 'warning',
-        message: ({ totalPortfolioValue }) => {
-            const concentrated = [];
-            for (const pos of state.importedPositions) {
-                const w = ((pos.value || 0) / totalPortfolioValue) * 100;
-                const sym = String(pos.symbol || '').toUpperCase();
-                if (
-                    w >= 20 &&
-                    !isSettledCash(pos) &&
-                    !BROAD_MARKET_FUNDS.has(sym)
-                ) {
-                    concentrated.push(
-                        `${escHtml(pos.symbol)} (${w.toFixed(1)}%)`,
-                    );
-                }
-            }
+        message: ({ positions, totalPortfolioValue }) => {
+            const concentrated = divsConcentratedPositions(
+                positions,
+                totalPortfolioValue,
+            ).map(
+                ({ pos, weight }) =>
+                    `${escHtml(pos.symbol)} (${weight.toFixed(1)}%)`,
+            );
             return concentrated.length === 1
                 ? `${concentrated[0]} makes up more than 20% of your equity — a single stock that large increases concentration risk.`
                 : `${concentrated.join(', ')} exceed 20% each — concentration risk detected.`;
@@ -161,10 +171,10 @@ const DIVERSIFICATION_TIPS = [
         id: 'no-international',
         title: 'No International Exposure',
         icon: '🌍',
-        check: ({ totalPortfolioValue }) => {
+        check: ({ positions, totalPortfolioValue }) => {
             if (!totalPortfolioValue || totalPortfolioValue <= 0) return false;
             let hasIntl = false;
-            for (const pos of state.importedPositions) {
+            for (const pos of positions) {
                 const sym = pos.symbol || '';
                 const desc = pos.description || '';
                 // Common international ETF tickers
@@ -380,19 +390,14 @@ const DIVERSIFICATION_TIPS = [
         id: 'early-retirement-cash-buffer',
         title: 'Early-Retirement Cash Buffer',
         icon: '🛡️',
-        check: ({ fireReached, cdsPct, cashPct, nw, annualExpenses }) => {
-            if (!fireReached || annualExpenses <= 0) return false;
-            const cdsValue = (cdsPct / 100) * nw;
-            const cashValue = (cashPct / 100) * nw;
-            const bufferYears = (cashValue + cdsValue) / annualExpenses;
-            return bufferYears < 2;
-        },
+        check: (ctx) =>
+            ctx.fireReached &&
+            ctx.annualExpenses > 0 &&
+            divsCashBufferYears(ctx) < 2,
         severity: 'warning',
-        message: ({ fireReached, cdsPct, cashPct, nw, annualExpenses }) => {
-            if (!fireReached || annualExpenses <= 0) return '';
-            const cdsValue = (cdsPct / 100) * nw;
-            const cashValue = (cashPct / 100) * nw;
-            const bufferYears = (cashValue + cdsValue) / annualExpenses;
+        message: (ctx) => {
+            if (!ctx.fireReached || ctx.annualExpenses <= 0) return '';
+            const bufferYears = divsCashBufferYears(ctx);
             const shortfallYears = (2 - bufferYears).toFixed(1);
             return `Cash + CDs cover only ${bufferYears.toFixed(1)} years of expenses (shortfall: ${shortfallYears} years to reach 2-year buffer). Sequence-of-returns risk is highest in early retirement. This is general guidance, not personalized financial advice.`;
         },
