@@ -77,6 +77,7 @@ export default [
             'app/lib/cointracker.js',
             'app/lib/etsy-sync.js',
             'app/lib/projections.js',
+            'app/lib/projections-controls.js',
             'app/lib/tables-assets.js',
             'app/lib/tables-positions.js',
             // Shared browser utilities (loaded as <script> globals)

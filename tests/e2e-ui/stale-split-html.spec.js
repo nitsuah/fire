@@ -1,0 +1,271 @@
+// @ts-check
+const { test, expect } = require('@playwright/test');
+/* global state, refreshAllUI, getAggregateNetWorth, chaosMitigations:writable, pruneInapplicableMitigations, calculateAndRenderProjections */
+
+const SPLIT = [
+    'lib/projections-controls.js',
+    'lib/tables/diversification-tips.js',
+];
+
+// The offline cache can answer a navigation with pre-split HTML while the new
+// scripts arrive from the network. That HTML has no tag for the split-out files.
+test('pre-split HTML with the new scripts still starts', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    let stripped = 0;
+    await page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            let body = await response.text();
+            for (const src of SPLIT) {
+                const tag = new RegExp(`<script defer src="${src}"></script>`);
+                if (tag.test(body)) stripped += 1;
+                body = body.replace(tag, '');
+            }
+            await route.fulfill({ response, body });
+        },
+    );
+    await page.goto('/');
+    expect(stripped).toBe(SPLIT.length);
+    for (const src of SPLIT) {
+        await expect(page.locator(`script[src="${src}"]`)).toHaveCount(1);
+    }
+    await expect
+        .poll(() =>
+            page.evaluate(
+                () =>
+                    typeof initProjectionsManager === 'function' &&
+                    typeof DIVERSIFICATION_TIPS !== 'undefined',
+            ),
+        )
+        .toBe(true);
+    await page.waitForLoadState('networkidle');
+    // With the controls loaded the checkboxes stay usable.
+    const usable = await page.evaluate(() => {
+        calculateAndRenderProjections();
+        return [...document.querySelectorAll('[data-mitigation]')].map(
+            (box) => !box.disabled,
+        );
+    });
+    expect(usable.length).toBeGreaterThan(0);
+    expect(usable).not.toContain(false);
+    expect(errors).toEqual([]);
+});
+
+// Neither of these can run the split-out files: the app must still start.
+for (const [name, oldApp] of [
+    ['pre-split HTML and a cached app.js without the fallback', true],
+    ['the split-out files failing to load', false],
+]) {
+    test(`startup survives ${name}`, async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        await page.route(
+            (url) => SPLIT.includes(url.pathname.slice(1)),
+            (route) => route.abort(),
+        );
+        if (oldApp) {
+            await page.route(
+                (url) => url.pathname === '/',
+                async (route) => {
+                    const response = await route.fetch();
+                    let body = await response.text();
+                    for (const src of SPLIT) {
+                        body = body.replace(
+                            `<script defer src="${src}"></script>`,
+                            '',
+                        );
+                    }
+                    await route.fulfill({ response, body });
+                },
+            );
+            await page.route(
+                (url) => url.pathname === '/app.js',
+                async (route) => {
+                    const response = await route.fetch();
+                    const body = await response.text();
+                    const call =
+                        /const late = missing\.length\s*\?\s*await loadMissingSplitScripts\(missing\)\s*:\s*null;/;
+                    expect(body).toMatch(call);
+                    await route.fulfill({
+                        response,
+                        body: body.replace(call, 'const late = null;'),
+                    });
+                },
+            );
+        }
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        // Navigation is wired only once startup is past the projections calls.
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/);
+        expect(await page.evaluate(() => typeof window.toggleMitigation)).toBe(
+            'undefined',
+        );
+        // With money on the books the tips renderer runs past its empty-state exit.
+        const netWorth = await page.evaluate(() => {
+            state.customAccounts = [
+                { name: 'Savings', type: 'Cash', value: 50000 },
+            ];
+            refreshAllUI();
+            return getAggregateNetWorth();
+        });
+        expect(netWorth).toBeGreaterThan(0);
+        // Picks the household profile rules out must still be dropped.
+        const picks = await page.evaluate(() => {
+            state.chaosProfile = { pets: 'none' };
+            chaosMitigations = ['pet-insurance'];
+            pruneInapplicableMitigations();
+            return chaosMitigations;
+        });
+        expect(picks).toEqual([]);
+        // Without their handler the mitigation checkboxes must not be usable.
+        const boxes = await page.evaluate(() => {
+            calculateAndRenderProjections();
+            return [...document.querySelectorAll('[data-mitigation]')].map(
+                (box) => box.disabled,
+            );
+        });
+        expect(boxes.length).toBeGreaterThan(0);
+        expect(boxes).not.toContain(false);
+        // A change event on an inert box must not reach the missing handler.
+        await page.locator('[data-mitigation]').first().dispatchEvent('change');
+        expect(errors).toEqual([]);
+    });
+}
+
+// Both requests stall past the deadline; then one arrives and the other never
+// does. Each must be finished off on its own.
+for (const arrives of SPLIT) {
+    test(`stalled scripts: startup continues, then ${arrives} lands alone`, async ({
+        page,
+    }) => {
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        let release;
+        const released = new Promise((resolve) => {
+            release = resolve;
+        });
+        await page.route(
+            (url) => url.pathname === '/',
+            async (route) => {
+                const response = await route.fetch();
+                let body = await response.text();
+                for (const src of SPLIT) {
+                    body = body.replace(
+                        `<script defer src="${src}"></script>`,
+                        '',
+                    );
+                }
+                await route.fulfill({ response, body });
+            },
+        );
+        await page.route(
+            (url) => SPLIT.includes(url.pathname.slice(1)),
+            async (route) => {
+                if (!route.request().url().endsWith(arrives)) return;
+                await released;
+                await route.continue();
+            },
+        );
+        await page.goto('/', { waitUntil: 'domcontentloaded' });
+        await expect(async () => {
+            await page.locator('#btn-tab-projections').dispatchEvent('click');
+            await expect(page.locator('#tab-projections')).toHaveClass(
+                /active/,
+                { timeout: 500 },
+            );
+        }).toPass({ timeout: 15000 });
+        const presets = page.locator('#proj-settings-presets button');
+        await expect(presets).toHaveCount(0);
+        await page.evaluate(() => {
+            const original = window.refreshAllUI;
+            window.__refreshes = 0;
+            window.refreshAllUI = (...args) => {
+                window.__refreshes += 1;
+                return original(...args);
+            };
+        });
+
+        release();
+        await expect
+            .poll(() => page.evaluate(() => window.__refreshes))
+            .toBeGreaterThan(0);
+        if (arrives.endsWith('projections-controls.js')) {
+            await expect(presets.first()).toBeAttached();
+            await expect(
+                page.locator('[data-mitigation]:not([disabled])').first(),
+            ).toBeAttached();
+        } else {
+            expect(await page.evaluate(() => typeof DIVERSIFICATION_TIPS)).toBe(
+                'object',
+            );
+            await expect(presets).toHaveCount(0);
+        }
+        expect(errors).toEqual([]);
+    });
+}
+
+test('late recovery waits for an edit in progress to end', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    let release;
+    const released = new Promise((resolve) => {
+        release = resolve;
+    });
+    await page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            let body = await response.text();
+            for (const src of SPLIT) {
+                body = body.replace(`<script defer src="${src}"></script>`, '');
+            }
+            await route.fulfill({ response, body });
+        },
+    );
+    await page.route(
+        (url) => SPLIT.includes(url.pathname.slice(1)),
+        async (route) => {
+            await released;
+            await route.continue();
+        },
+    );
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(async () => {
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/, {
+            timeout: 500,
+        });
+    }).toPass({ timeout: 15000 });
+    await page.evaluate(() => {
+        const input = document.createElement('input');
+        input.id = 'edit-in-progress';
+        document.body.appendChild(input);
+        input.focus();
+        const original = window.refreshAllUI;
+        window.__refreshes = 0;
+        window.refreshAllUI = (...args) => {
+            window.__refreshes += 1;
+            return original(...args);
+        };
+    });
+
+    release();
+    await page.waitForFunction(() => typeof DIVERSIFICATION_TIPS === 'object');
+    await page.waitForTimeout(2500);
+    expect(await page.evaluate(() => window.__refreshes)).toBe(0);
+    await expect(page.locator('#proj-settings-presets button')).toHaveCount(0);
+
+    await page.evaluate(() =>
+        document.getElementById('edit-in-progress').blur(),
+    );
+    await expect
+        .poll(() => page.evaluate(() => window.__refreshes))
+        .toBeGreaterThan(0);
+    await expect(
+        page.locator('#proj-settings-presets button').first(),
+    ).toBeAttached();
+    expect(errors).toEqual([]);
+});

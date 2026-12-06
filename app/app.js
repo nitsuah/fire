@@ -131,7 +131,53 @@ function initCspEventDelegation() {
     });
 }
 
+// During an upgrade the offline cache can serve pre-split HTML beside the new
+// scripts. That page has no tag for a file split out since, so fetch it here.
+const SPLIT_SCRIPTS = [
+    {
+        src: 'lib/projections-controls.js',
+        loaded: () => typeof window.toggleMitigation === 'function',
+    },
+    {
+        src: 'lib/tables/diversification-tips.js',
+        loaded: () => typeof DIVERSIFICATION_TIPS !== 'undefined',
+    },
+];
+
+// A stalled request must not hold up startup.
+const SPLIT_SCRIPT_TIMEOUT_MS = 5000;
+
+// Resolves null once every script has loaded or failed. Past the deadline it
+// resolves one promise per script instead, each settling when that one does.
+async function loadMissingSplitScripts(missing) {
+    const loads = missing.map(
+        ({ src }) =>
+            new Promise((resolve) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = () => {
+                    console.error(`Could not load ${src}; reload when online.`);
+                    resolve();
+                };
+                document.body.appendChild(script);
+            }),
+    );
+    let timer;
+    const inTime = await Promise.race([
+        Promise.all(loads).then(() => true),
+        new Promise((resolve) => {
+            timer = setTimeout(resolve, SPLIT_SCRIPT_TIMEOUT_MS, false);
+        }),
+    ]);
+    clearTimeout(timer);
+    // Wrapped, so that awaiting this function does not wait for the loads.
+    return inTime ? null : { loads };
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+    const missing = SPLIT_SCRIPTS.filter((entry) => !entry.loaded());
+    const late = missing.length ? await loadMissingSplitScripts(missing) : null;
     await loadStateFromServer();
     // Reconcile persisted mitigation picks against the fully restored household profile.
     pruneInapplicableMitigations();
@@ -149,6 +195,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     initPlatformCalculators();
     if (typeof initEtsySync === 'function') initEtsySync();
     if (typeof initGDriveBackup === 'function') initGDriveBackup();
+    // False when this call reached the stand-in in projections.js.
+    let controlsReady = typeof window.toggleMitigation === 'function';
     initProjectionsManager();
     initCashFlowToggles();
     initCompactFireBar();
@@ -164,7 +212,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Kick off background price refresh (every 5 minutes)
     schedulePriceRefresh();
     scheduleMetalsRefresh();
+
+    // Finish what each late split script missed, without waiting for the other.
+    late?.loads.forEach((load) =>
+        load.then(() =>
+            whenNotEditing(() => {
+                if (
+                    !controlsReady &&
+                    typeof window.toggleMitigation === 'function'
+                ) {
+                    controlsReady = true;
+                    initProjectionsManager();
+                }
+                refreshAllUI();
+            }),
+        ),
+    );
 });
+
+// Late recovery rebuilds inputs, so it waits until nothing is being edited.
+function whenNotEditing(run) {
+    if (isEditInProgress()) setTimeout(whenNotEditing, 1000, run);
+    else run();
+}
 
 /* ==========================================================================
    UI Refresh & Computations
