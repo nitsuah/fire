@@ -144,8 +144,13 @@ const SPLIT_SCRIPTS = [
     },
 ];
 
-function loadMissingSplitScripts(missing) {
-    return Promise.all(
+// A stalled request must not hold up startup.
+const SPLIT_SCRIPT_TIMEOUT_MS = 5000;
+
+// Resolves null once every script has loaded or failed. Past the deadline it
+// resolves { done } instead, which settles when the stragglers finish.
+async function loadMissingSplitScripts(missing) {
+    const done = Promise.all(
         missing.map(
             ({ src }) =>
                 new Promise((resolve) => {
@@ -162,11 +167,20 @@ function loadMissingSplitScripts(missing) {
                 }),
         ),
     );
+    let timer;
+    const inTime = await Promise.race([
+        done.then(() => true),
+        new Promise((resolve) => {
+            timer = setTimeout(resolve, SPLIT_SCRIPT_TIMEOUT_MS, false);
+        }),
+    ]);
+    clearTimeout(timer);
+    return inTime ? null : { done };
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
     const missing = SPLIT_SCRIPTS.filter((entry) => !entry.loaded());
-    if (missing.length) await loadMissingSplitScripts(missing);
+    const late = missing.length ? await loadMissingSplitScripts(missing) : null;
     await loadStateFromServer();
     // Reconcile persisted mitigation picks against the fully restored household profile.
     pruneInapplicableMitigations();
@@ -184,6 +198,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     initPlatformCalculators();
     if (typeof initEtsySync === 'function') initEtsySync();
     if (typeof initGDriveBackup === 'function') initGDriveBackup();
+    // False when this call reached the stand-in in projections.js.
+    const controlsReady = typeof window.toggleMitigation === 'function';
     initProjectionsManager();
     initCashFlowToggles();
     initCompactFireBar();
@@ -199,6 +215,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Kick off background price refresh (every 5 minutes)
     schedulePriceRefresh();
     scheduleMetalsRefresh();
+
+    // Finish what a late split script missed.
+    late?.done.then(() => {
+        if (!controlsReady && typeof window.toggleMitigation === 'function') {
+            initProjectionsManager();
+        }
+        refreshAllUI();
+    });
 });
 
 /* ==========================================================================
