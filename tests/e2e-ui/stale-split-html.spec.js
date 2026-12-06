@@ -206,3 +206,66 @@ for (const arrives of SPLIT) {
         expect(errors).toEqual([]);
     });
 }
+
+test('late recovery waits for an edit in progress to end', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    let release;
+    const released = new Promise((resolve) => {
+        release = resolve;
+    });
+    await page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            let body = await response.text();
+            for (const src of SPLIT) {
+                body = body.replace(`<script defer src="${src}"></script>`, '');
+            }
+            await route.fulfill({ response, body });
+        },
+    );
+    await page.route(
+        (url) => SPLIT.includes(url.pathname.slice(1)),
+        async (route) => {
+            await released;
+            await route.continue();
+        },
+    );
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(async () => {
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/, {
+            timeout: 500,
+        });
+    }).toPass({ timeout: 15000 });
+    await page.evaluate(() => {
+        const input = document.createElement('input');
+        input.id = 'edit-in-progress';
+        document.body.appendChild(input);
+        input.focus();
+        const original = window.refreshAllUI;
+        window.__refreshes = 0;
+        window.refreshAllUI = (...args) => {
+            window.__refreshes += 1;
+            return original(...args);
+        };
+    });
+
+    release();
+    await page.waitForFunction(() => typeof DIVERSIFICATION_TIPS === 'object');
+    await page.waitForTimeout(2500);
+    expect(await page.evaluate(() => window.__refreshes)).toBe(0);
+    await expect(page.locator('#proj-settings-presets button')).toHaveCount(0);
+
+    await page.evaluate(() =>
+        document.getElementById('edit-in-progress').blur(),
+    );
+    await expect
+        .poll(() => page.evaluate(() => window.__refreshes))
+        .toBeGreaterThan(0);
+    await expect(
+        page.locator('#proj-settings-presets button').first(),
+    ).toBeAttached();
+    expect(errors).toEqual([]);
+});

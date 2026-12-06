@@ -215,15 +215,26 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Finish what each late split script missed, without waiting for the other.
     late?.loads.forEach((load) =>
-        load.then(() => {
-            if (!controlsReady && typeof window.toggleMitigation === 'function') {
-                controlsReady = true;
-                initProjectionsManager();
-            }
-            refreshAllUI();
-        }),
+        load.then(() =>
+            whenNotEditing(() => {
+                if (
+                    !controlsReady &&
+                    typeof window.toggleMitigation === 'function'
+                ) {
+                    controlsReady = true;
+                    initProjectionsManager();
+                }
+                refreshAllUI();
+            }),
+        ),
     );
 });
+
+// Late recovery rebuilds inputs, so it waits until nothing is being edited.
+function whenNotEditing(run) {
+    if (isEditInProgress()) setTimeout(whenNotEditing, 1000, run);
+    else run();
+}
 
 /* ==========================================================================
    UI Refresh & Computations
