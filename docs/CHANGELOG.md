@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-- CI: add PR and weekly full-history Semgrep/Gitleaks scans through the pinned shared security workflow.
+- CI: run Semgrep on PRs and weekly; run Gitleaks on PRs and weekly, with the weekly scan covering full Git history via the pinned shared workflow.
 
 - Fix (#788): startup waits at most 5 seconds for a missing split script, and finishes its setup if the script arrives later.
 - Fix (#788): if cached pre-split HTML is served beside the new scripts during an upgrade, startup now loads `projections-controls.js` and `tables/diversification-tips.js` itself.
