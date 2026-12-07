@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: attach visual-diff review artifacts with before/after renders, pixel heatmaps, annotated regions and provenance to generated visual-docs runs.
+
 - CI: run Semgrep against PRs and the current tree on a weekly schedule; run Gitleaks on PRs and scan full Git history weekly via the pinned shared workflow.
 
 - Fix (#788): startup waits at most 5 seconds for a missing split script, and finishes its setup if the script arrives later.
