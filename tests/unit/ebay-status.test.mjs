@@ -429,17 +429,17 @@ describe('hosted eBay call-site transitions', () => {
         ).toMatchObject({ label: 'Disconnected', connectable: true });
     });
 
-    it('clears stale outcome on OAuth reconnect', async () => {
+    it('clears stale outcome on OAuth reconnect with cookie marker', async () => {
         const { context, values } = hostedHarness();
         context.sessionStorage.setItem(
             'fire_tracker_ebay_connect_pending',
             'ab'.repeat(16),
         );
-        context.window.location.hash = `#ebay-connected=new-sealed-token&n=${'ab'.repeat(16)}`;
+        context.window.location.hash = `#ebay-connected=cookie&n=${'ab'.repeat(16)}`;
         context.checkEbayConnection = vi.fn().mockResolvedValue(undefined);
         context.runEbaySyncNow = vi.fn().mockResolvedValue({ added: 0 });
         await context.consumeEbayOauthFragment();
-        expect(values.get(TOKEN_KEY)).toBe('new-sealed-token');
+        expect(values.get(TOKEN_KEY)).toBe('cookie');
         expect(values.has(OUTCOME_KEY)).toBe(false);
         expect(context.history.replaceState).toHaveBeenCalledWith(
             null,
