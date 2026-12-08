@@ -168,4 +168,76 @@ describe('sw stale-shell matched rule', () => {
         expect(apiEvent.p).toBeUndefined();
         expect(fetchFn).not.toHaveBeenCalled();
     });
+    async function makeStale(clientId) {
+        cacheMap.set('https://x.test/', new Response('<html>cached</html>'));
+        fetchFn.mockRejectedValueOnce(new Error('network down'));
+        const nav = makeEvent(
+            makeNavigateRequest('https://x.test/'),
+            undefined,
+            clientId,
+        );
+        await nav.p;
+        fetchFn.mockReset();
+    }
+
+    it('stale client .js cache miss falls back to network', async () => {
+        await makeStale('client-miss');
+        fetchFn.mockResolvedValueOnce(new Response('const net = 1;'));
+        const ev = makeEvent(
+            new Request('https://x.test/missing.js', { method: 'GET' }),
+            'client-miss',
+            undefined,
+        );
+        const res = await ev.p;
+        expect(await res.text()).toBe('const net = 1;');
+        expect(fetchFn).toHaveBeenCalledTimes(1);
+    });
+
+    it('stale client .css is served cache-first', async () => {
+        await makeStale('client-css');
+        cacheMap.set('https://x.test/app.css', new Response('a{}'));
+        const ev = makeEvent(
+            new Request('https://x.test/app.css', { method: 'GET' }),
+            'client-css',
+            undefined,
+        );
+        const res = await ev.p;
+        expect(await res.text()).toBe('a{}');
+        expect(fetchFn).not.toHaveBeenCalled();
+    });
+
+    it('cross-origin requests never call respondWith', () => {
+        const ev = makeEvent(
+            new Request('https://cdn.other.test/lib.js', { method: 'GET' }),
+            'client-123',
+            undefined,
+        );
+        expect(ev.p).toBeUndefined();
+        expect(fetchFn).not.toHaveBeenCalled();
+    });
+
+    it('stale client that later navigates successfully is no longer stale', async () => {
+        await makeStale('client-back');
+        fetchFn.mockResolvedValueOnce(new Response('<html>fresh</html>'));
+        const nav = makeEvent(
+            makeNavigateRequest('https://x.test/'),
+            undefined,
+            'client-back',
+        );
+        await nav.p;
+        fetchFn.mockReset();
+        cacheMap.set(
+            'https://x.test/app.js',
+            new Response('const cached = 1;'),
+        );
+        fetchFn.mockResolvedValueOnce(new Response('const fresh = 2;'));
+        const ev = makeEvent(
+            new Request('https://x.test/app.js', { method: 'GET' }),
+            'client-back',
+            undefined,
+        );
+        const res = await ev.p;
+        expect(await res.text()).toBe('const fresh = 2;');
+        expect(fetchFn).toHaveBeenCalledTimes(1);
+    });
 });
