@@ -171,6 +171,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Skip API and cross-origin requests
+    if (url.pathname.startsWith('/api/') || url.origin !== location.origin) {
+        return;
+    }
+
     // Non-navigation GET (images, fonts, etc.)
     event.respondWith(
         fetch(event.request)
