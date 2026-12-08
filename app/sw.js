@@ -125,7 +125,9 @@ self.addEventListener('fetch', (event) => {
     const isStaleClient = staleClients.has(event.clientId);
     const isScriptOrStyle =
         event.request.method === 'GET' &&
-        (url.pathname.endsWith('.js') || url.pathname.endsWith('.css'));
+        (url.pathname.endsWith('.js') ||
+            url.pathname.endsWith('.mjs') ||
+            url.pathname.endsWith('.css'));
 
     if (isStaleClient && isScriptOrStyle) {
         event.respondWith(
