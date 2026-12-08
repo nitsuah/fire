@@ -389,7 +389,7 @@ async function syncEbayViaFunction() {
         ) {
             writeEbayLocal(EBAY_TOKEN_KEY, previousBlob);
         }
-        if (readEbayLocal(EBAY_TOKEN_KEY) === successBlob) {
+        if (readEbayLocal(EBAY_TOKEN_KEY) === previousBlob) {
             ebayWriteOutcome(
                 null,
                 ebayBuildOutcome({
