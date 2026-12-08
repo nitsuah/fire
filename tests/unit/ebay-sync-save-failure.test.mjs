@@ -96,5 +96,10 @@ describe('eBay sync saveState failure rollback', () => {
         );
         await expect(context.syncEbayViaFunction()).rejects.toBe(error);
         expect(values.get(TOKEN_KEY)).toBe('sealed-credential');
+        const outcomeKey = 'fire_tracker_ebay_last_sync_outcome';
+        const outcome = JSON.parse(values.get(outcomeKey));
+        expect(outcome.ok).toBe(false);
+        expect(outcome.errorCode).toBe('storage_error');
+        expect(outcome.at).toBe(FIXED_NOW);
     });
 });
