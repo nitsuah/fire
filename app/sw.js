@@ -3,8 +3,12 @@
    Shell assets are network-first: the cache is only an offline fallback.
    (Cache-first under a fixed CACHE_NAME kept serving old JS after every
    deploy, so fixes never reached browsers that had the worker installed.)
+   Matched-shell rule: when navigation falls back to cached HTML, subsequent
+   same-origin .js/.css requests from that client are served cache-first so the
+   old HTML runs the JS it was cached with.
 */
 const CACHE_NAME = 'fire-tracker-v4';
+const staleClients = new Set();
 
 // Assets that make up the app shell
 const SHELL_ASSETS = [
@@ -116,9 +120,63 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Matched-shell rule: if this client got cached HTML on navigation,
+    // serve its .js/.css requests cache-first so old HTML runs its JS.
+    const isStaleClient = staleClients.has(event.clientId);
+    const isScriptOrStyle =
+        event.request.method === 'GET' &&
+        (url.pathname.endsWith('.js') ||
+            url.pathname.endsWith('.mjs') ||
+            url.pathname.endsWith('.css'));
+
+    if (isStaleClient && isScriptOrStyle) {
+        event.respondWith(
+            caches
+                .match(event.request)
+                .then((cached) => cached || fetch(event.request)),
+        );
+        return;
+    }
+
     // Network-first for shell assets, refreshing the offline copy; fall
     // back to the cache only when the network is unavailable.
     if (event.request.method !== 'GET') return;
+
+    // Navigation handling: track clients that fall back to cached HTML
+    if (event.request.mode === 'navigate') {
+        event.respondWith(
+            fetch(event.request)
+                .then((res) => {
+                    if (res.ok) {
+                        const copy = res.clone();
+                        caches
+                            .open(CACHE_NAME)
+                            .then((cache) => cache.put(event.request, copy))
+                            .catch(() => {});
+                        if (event.resultingClientId) {
+                            staleClients.delete(event.resultingClientId);
+                        }
+                    }
+                    return res;
+                })
+                .catch(() =>
+                    caches.match(event.request).then((cached) => {
+                        if (cached && event.resultingClientId) {
+                            staleClients.add(event.resultingClientId);
+                        }
+                        return cached || Response.error();
+                    }),
+                ),
+        );
+        return;
+    }
+
+    // Skip API and cross-origin requests
+    if (url.pathname.startsWith('/api/') || url.origin !== location.origin) {
+        return;
+    }
+
+    // Non-navigation GET (images, fonts, etc.)
     event.respondWith(
         fetch(event.request)
             .then((res) => {
