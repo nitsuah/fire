@@ -102,4 +102,26 @@ describe('eBay sync saveState failure rollback', () => {
         expect(outcome.errorCode).toBe('storage_error');
         expect(outcome.at).toBe(FIXED_NOW);
     });
+    it('retries after a token refresh and failed save, adding the same entry once', async () => {
+        const { context, values } = hostedHarness();
+        const error = new Error('private storage failure');
+        context.saveState.mockRejectedValueOnce(error);
+        context.fetch.mockResolvedValue(
+            syncResponse({
+                tokens: 'cookie',
+                entries: [{ id: 'ebay-1', amount: 5 }],
+                syncedAt: FIXED_NOW,
+            }),
+        );
+        await expect(context.syncEbayViaFunction()).rejects.toBe(error);
+        expect(context.state.sideGigLedger).toHaveLength(0);
+        expect(values.get(TOKEN_KEY)).toBe('sealed-credential');
+
+        context.saveState.mockResolvedValue(undefined);
+        const result = await context.syncEbayViaFunction();
+        expect(result).toMatchObject({ added: 1 });
+        expect(context.state.sideGigLedger).toHaveLength(1);
+        expect(context.state.sideGigLedger[0].id).toBe('ebay-1');
+        expect(values.get(TOKEN_KEY)).not.toBe('sealed-credential');
+    });
 });
