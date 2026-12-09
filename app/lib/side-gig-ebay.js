@@ -362,6 +362,9 @@ async function syncEbayViaFunction() {
     const successBlob =
         data.tokens === EBAY_GRANT_MARKER ? EBAY_GRANT_MARKER : blob;
 
+    const previousBlob = readEbayLocal(EBAY_TOKEN_KEY);
+    const pushed = [];
+
     if (data.tokens === EBAY_GRANT_MARKER) {
         writeEbayLocal(EBAY_TOKEN_KEY, EBAY_GRANT_MARKER);
     }
@@ -370,13 +373,23 @@ async function syncEbayViaFunction() {
     for (const entry of data.entries) {
         if (!state.sideGigLedger.some((e) => e.id === entry.id)) {
             state.sideGigLedger.push(entry);
+            pushed.push(entry);
             added++;
         }
     }
     try {
         await saveState();
     } catch (err) {
-        if (readEbayLocal(EBAY_TOKEN_KEY) === successBlob) {
+        state.sideGigLedger = state.sideGigLedger.filter(
+            (e) => !pushed.includes(e),
+        );
+        if (
+            data.tokens === EBAY_GRANT_MARKER &&
+            readEbayLocal(EBAY_TOKEN_KEY) === EBAY_GRANT_MARKER
+        ) {
+            writeEbayLocal(EBAY_TOKEN_KEY, previousBlob);
+        }
+        if (readEbayLocal(EBAY_TOKEN_KEY) === previousBlob) {
             ebayWriteOutcome(
                 null,
                 ebayBuildOutcome({
