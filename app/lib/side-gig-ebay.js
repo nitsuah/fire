@@ -15,6 +15,7 @@
 const EBAY_TOKEN_KEY = 'fire_tracker_ebay_token';
 const EBAY_LAST_SYNC_KEY = 'fire_tracker_ebay_last_sync';
 const EBAY_CONNECT_PENDING_KEY = 'fire_tracker_ebay_connect_pending';
+const EBAY_GRANT_MARKER = 'cookie';
 
 // Mirrors isApiSyncedEbayEntry in app/lib/ebay-connector.js: only rows the
 // Order API sync created (id exactly `ebay-<orderId>`).
@@ -93,7 +94,15 @@ async function consumeEbayOauthFragment() {
         return;
     }
     if (result.kind === 'connected') {
-        writeEbayLocal(EBAY_TOKEN_KEY, result.value);
+        if (result.value !== EBAY_GRANT_MARKER) {
+            console.warn('[eBay] Unexpected connect marker; ignoring.');
+            showSideGigToast(
+                'eBay connection failed (unexpected marker). Please try again.',
+                'error',
+            );
+            return;
+        }
+        writeEbayLocal(EBAY_TOKEN_KEY, EBAY_GRANT_MARKER);
         ebayWriteOutcome(null, null);
         showSideGigToast('eBay connected — syncing your sales…');
         await checkEbayConnection();
@@ -344,14 +353,19 @@ async function syncEbayViaFunction() {
         recordFailure('invalid_response');
         throw new Error('Invalid sync response');
     }
+
     const canCommitSuccess = isCurrentAttempt();
     if (!canCommitSuccess) {
         throw new Error('eBay connection changed during sync; retry');
     }
-    const successBlob = data.tokens || blob;
-    if (data.tokens) {
-        writeEbayLocal(EBAY_TOKEN_KEY, data.tokens);
+
+    const successBlob =
+        data.tokens === EBAY_GRANT_MARKER ? EBAY_GRANT_MARKER : blob;
+
+    if (data.tokens === EBAY_GRANT_MARKER) {
+        writeEbayLocal(EBAY_TOKEN_KEY, EBAY_GRANT_MARKER);
     }
+
     let added = 0;
     for (const entry of data.entries) {
         if (!state.sideGigLedger.some((e) => e.id === entry.id)) {

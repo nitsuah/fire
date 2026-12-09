@@ -20,7 +20,7 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "express-session": "^1.19.0",
-    "jsonata": "^2.3.0"
+    "jsonata": "^2.3.1"
   },
   "overrides": {
     "postcss": ">=8.5.25",
@@ -34,13 +34,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
-    "globals": "^17.13.0",
-    "prettier": "^3.10.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "supertest": "^7.3.1",
     "vitest": "^5.1.2"
   }
