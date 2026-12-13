@@ -306,6 +306,26 @@ describe('tax-harvest renderer', () => {
         expect(env.html('tax-harvest-summary')).not.toContain('<img');
     });
 
+    it('renderTaxHarvestTable escapes an imported string taxRate in the summary', () => {
+        const env = load(['html-utils.js', 'tables/tax-harvest.js'], {
+            state: {
+                importedPositions: [
+                    {
+                        symbol: 'VTI',
+                        description: 'x',
+                        value: 50,
+                        costBasis: 100,
+                    },
+                ],
+                taxRate: MARKUP,
+            },
+        });
+        env.run('window.renderTaxHarvestTable()');
+        const summary = env.html('tax-harvest-summary');
+        expect(summary).not.toContain('<img');
+        expect(summary).toContain('&lt;img');
+    });
+
     it('renderTaxHarvestTable still renders an ordinary loss', () => {
         const env = load(['html-utils.js', 'tables/tax-harvest.js'], {
             state: {
