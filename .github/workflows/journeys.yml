@@ -37,7 +37,7 @@ jobs:
     with:
       kit-ref: 726c4d62ed58d3c98737cebf569395a0fbb19176 # same commit as the workflow ref above; bump both together
       # Keep in step with @playwright/test in package.json.
-      image: mcr.microsoft.com/playwright:v1.65.1-jammy
+      image: mcr.microsoft.com/playwright:v1.66.0-jammy
       command: npm run test:journeys
       features: promo/spots.json
       repro: |
@@ -55,7 +55,7 @@ jobs:
     with:
       kit-ref: 726c4d62ed58d3c98737cebf569395a0fbb19176 # same commit as the workflow ref above; bump both together
       # Keep in step with @playwright/test in package.json.
-      image: mcr.microsoft.com/playwright:v1.65.1-jammy
+      image: mcr.microsoft.com/playwright:v1.66.0-jammy
       command: npm run test:journeys
       features: promo/spots.json
       repro: |
