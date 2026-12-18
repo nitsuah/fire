@@ -9,9 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- Refactor (#841): split `app/app.js` (768 lines) into five focused modules: `app-state.js` (global state, chart instances, color constants), `app-charts.js` (chart init/update/destroy), `app-events.js` (CSP-safe event delegation, action handlers), `app-render.js` (dashboard rendering, table formatting, compact FIRE bar), `app-ui.js` (show/hide/toggle, toast notifications, DOM helpers). Original `app.js` becomes a thin re-export layer for backward compatibility. Added `tests/unit/app-split.test.mjs` verifying all modules load and export expected APIs. Updated `tests/unit/example-figures.test.mjs` to source initial state from `app-state.js`. Removed duplicate `escHtml` from `app-ui.js` (lives in `html-utils.js`).
-
 - CI: bump the Playwright image pin to v1.66.0 in ci.yml, journeys.yml and the e2e Dockerfile to match @playwright/test 1.66.0.
 - Security: bugbash 2026-12-13 re-validated 11 open advisories against main; all were already fixed (API-key gate order and constant-time compare, key rotation re-encrypting tokens and local backups, table-renderer escaping, OAuth nonce binding, Drive backup account binding and plaintext rejection, JSONata worker timeout, vehicle year bounds, isolated Playwright data dir). Added a regression test for an imported string `taxRate` in the tax-harvest summary.
 - Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
