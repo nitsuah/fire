@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Test: split `tests/unit/cointracker-connector.test.mjs` (991 lines) into `cointracker-connector.test.mjs` and `cointracker-connector-handlers.test.mjs`; the tests are moved unchanged (#840).
 - Refactor (#851): move the mitigation table out of `app/lib/chaos-events.js` (705 lines) into `app/lib/chaos-mitigations.js`. No behavior change.
 - Refactor (#849): move the category lookup tables out of `app/lib/finance-parsing.js` (669 lines) into `app/lib/finance-category-maps.js`. No behavior change.
 - Refactor (#847): split `app/lib/chaos-catalog.js` (752 lines) into two data files; housing, auto, windfall, legal and follow-up events now live in `chaos-catalog-life.js`. No behavior change.
