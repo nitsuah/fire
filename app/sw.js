@@ -25,6 +25,7 @@ const SHELL_ASSETS = [
     '/lib/projections.js',
     '/lib/projections-controls.js',
     '/lib/chaos-catalog-life.js',
+    '/lib/chaos-mitigations.js',
     '/lib/chaos-catalog.js',
     '/lib/chaos-events.js',
     '/lib/layout-config.js',
