@@ -20,6 +20,7 @@ export default [
             'app/lib/yahoo-prices.js',
             'app/lib/finance-core.js',
             'app/lib/finance-parsing.js',
+            'app/lib/finance-category-maps.js',
             'app/lib/finance-platforms.js',
             'app/lib/web3-prices.js',
             'app/lib/ebay-connector.js',
