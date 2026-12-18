@@ -196,6 +196,27 @@ export default [
         },
     },
 
+    // App split modules
+    {
+        files: [
+            'app/lib/app-state.js',
+            'app/lib/app-charts.js',
+            'app/lib/app-events.js',
+            'app/lib/app-render.js',
+            'app/lib/app-ui.js',
+        ],
+        languageOptions: {
+            globals: {
+                ...globals.browser,
+                Chart: 'readonly',
+            },
+        },
+        rules: {
+            'no-undef': 'off',
+            'no-unused-vars': 'off',
+        },
+    },
+
     // Browser-side module: unified asset form
     {
         files: ['app/lib/managers/asset-form.js'],
