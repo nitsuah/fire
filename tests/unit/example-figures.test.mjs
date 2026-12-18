@@ -49,7 +49,7 @@ describe('exampleFigures', () => {
 
     it('matches the state the app starts with', () => {
         // app.js is a browser script, so evaluate just its initial state.
-        const appJs = read('../../app/app.js').replaceAll(
+        const appJs = read('../../app/lib/app-state.js').replaceAll(
             String.fromCharCode(13),
             '',
         );
