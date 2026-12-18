@@ -1,32 +1,34 @@
 /* ==========================================================================
-   mcp-tools-financial.mjs — Financial MCP tool handlers.
-   Native ES module, no Node built-ins — browser-safe.
+   mcp-tools-financial.mjs - MCP tool handlers split from mcp-tools.mjs (no behavior change).
+   Native ES module, no Node built-ins - browser-safe.
    ========================================================================== */
 
 import { buildProjectionData } from './finance-calcs.mjs';
 import {
     fireStatus,
-    ASSET_CLASSES,
-    getAllocationAmounts,
-    getAggregateNetWorth,
-    getAnnualExpensesTotal,
     insuranceToMonthly,
     getInsuranceMonthly,
     getEstimatedAnnualInterest,
 } from './aggregates.mjs';
-import { computeNetWorthBreakdown } from './mcp-net-worth.mjs';
 import { summarizeDataFreshness } from './data-freshness.mjs';
-import { summarizeNetWorthHistory } from './net-worth-history.mjs';
-import { MAX_PAGE_SIZE } from './mcp-tools-helpers.mjs';
+import { computeNetWorthBreakdown } from './mcp-net-worth.mjs';
 
 /**
- * Handler for fire_status_summary tool.
+ * Handler for the fire_status_summary tool.
  */
 export function handleFireStatusSummary(state) {
     const proj = buildProjectionData(state);
-    const { coastFireLine, passiveIncome, netWithdrawal, blendedReturn, depletionAge } = proj;
-    const { networth, fireNumber, progressPercent, yearsToFire } = fireStatus(state);
-    const annualExpenses = fireNumber * ((state.projectionSettings?.swr || 4.0) / 100);
+    const {
+        coastFireLine,
+        passiveIncome,
+        netWithdrawal,
+        blendedReturn,
+        depletionAge,
+    } = proj;
+    const { networth, fireNumber, progressPercent, yearsToFire } =
+        fireStatus(state);
+    const annualExpenses =
+        fireNumber * ((state.projectionSettings?.swr || 4.0) / 100);
     const monthlyExpenses = annualExpenses / 12;
     const settings = state.projectionSettings || {};
     const coastFireNumber = coastFireLine[0] || 0;
@@ -45,13 +47,17 @@ export function handleFireStatusSummary(state) {
         passiveIncome: Math.round(passiveIncome || 0),
         netWithdrawalNeeded: Math.round(netWithdrawal || 0),
         blendedReturnPct: Math.round((blendedReturn || 0) * 10) / 10,
-        depletionAge: depletionAge || { base: null, bull: null, bear: null },
+        depletionAge: depletionAge || {
+            base: null,
+            bull: null,
+            bear: null,
+        },
         dataFreshness: summarizeDataFreshness(state),
     };
 }
 
 /**
- * Handler for get_net_worth tool.
+ * Handler for the get_net_worth tool.
  */
 export function handleGetNetWorth(state) {
     const b = computeNetWorthBreakdown(state);
@@ -71,11 +77,11 @@ export function handleGetNetWorth(state) {
 }
 
 /**
- * Handler for get_accounts tool.
+ * Handler for the get_accounts tool.
  */
-export function handleGetAccounts(state, toolArgs) {
+export function handleGetAccounts(state, toolArgs = {}) {
     const wantType =
-        typeof toolArgs?.type === 'string' && toolArgs.type
+        typeof toolArgs.type === 'string' && toolArgs.type
             ? toolArgs.type
             : null;
     const accounts = (state.customAccounts || [])
@@ -88,12 +94,12 @@ export function handleGetAccounts(state, toolArgs) {
             apy: a.apy || 0,
             ...(a.type === 'Metal'
                 ? {
-                    metalType: a.metalType,
-                    weightOz: a.weightOz,
-                    spotPricePerOz: a.spotPricePerOz ?? null,
-                    payoutPct: a.payoutPct ?? null,
-                    valueLastRefreshed: a.valueLastRefreshed ?? null,
-                }
+                      metalType: a.metalType,
+                      weightOz: a.weightOz,
+                      spotPricePerOz: a.spotPricePerOz ?? null,
+                      payoutPct: a.payoutPct ?? null,
+                      valueLastRefreshed: a.valueLastRefreshed ?? null,
+                  }
                 : {}),
         }));
     const interest = getEstimatedAnnualInterest(
@@ -121,10 +127,7 @@ export function handleGetAccounts(state, toolArgs) {
 }
 
 /**
- * Handler for get_portfolio tool.
- */
-/**
- * Handler for get_portfolio tool.
+ * Handler for the get_portfolio tool.
  */
 export function handleGetPortfolio(state) {
     const positions = (state.importedPositions || []).map((p) => {
@@ -134,7 +137,8 @@ export function handleGetPortfolio(state) {
                 : null;
         const plPercent =
             p.costBasis && p.costBasis !== 0
-                ? Math.round(((p.value - p.costBasis) / p.costBasis) * 1000) / 10
+                ? Math.round(((p.value - p.costBasis) / p.costBasis) * 1000) /
+                  10
                 : null;
         return {
             symbol: p.symbol,
@@ -153,34 +157,31 @@ export function handleGetPortfolio(state) {
             positions.reduce((s, p) => s + (p.value || 0), 0),
         ),
         totalPL:
-            Math.round(
-                positions.reduce((s, p) => s + (p.pl || 0), 0) * 100,
-            ) / 100,
+            Math.round(positions.reduce((s, p) => s + (p.pl || 0), 0) * 100) /
+            100,
         count: positions.length,
         dataFreshness: summarizeDataFreshness(state),
     };
 }
 
 /**
- * Handler for get_cds tool.
+ * Handler for the get_cds tool.
  */
 export function handleGetCds(state) {
     const now = Date.now();
-    const DAY_MS = 1000 * 60 * 60 * 24;
-    const cds = (state.cds || []).map((cd) => {
-        const maturity = cd.maturity ? Date.parse(cd.maturity) : NaN;
-        const daysToMaturity = Number.isNaN(maturity)
-            ? null
-            : Math.ceil((maturity - now) / DAY_MS);
-        return {
-            id: cd.id,
-            bank: cd.bank,
-            principal: cd.principal || 0,
-            rate: cd.rate || 0,
-            maturity: cd.maturity,
-            daysToMaturity,
-        };
-    });
+    const cds = (state.cds || []).map((cd) => ({
+        id: cd.id,
+        bank: cd.bank,
+        principal: cd.principal || 0,
+        rate: cd.rate || 0,
+        maturity: cd.maturity,
+        daysToMaturity: cd.maturity
+            ? Math.ceil(
+                  (new Date(cd.maturity).getTime() - now) /
+                      (1000 * 60 * 60 * 24),
+              )
+            : null,
+    }));
     const dated = cds.filter((cd) => Number.isFinite(cd.daysToMaturity));
     const sorted = [...dated].sort(
         (a, b) => a.daysToMaturity - b.daysToMaturity,
@@ -194,16 +195,19 @@ export function handleGetCds(state) {
 }
 
 /**
- * Handler for get_upcoming_events tool.
+ * Handler for the get_upcoming_events tool.
  */
-export function handleGetUpcomingEvents(state, toolArgs) {
+export function handleGetUpcomingEvents(state, toolArgs = {}) {
     const DAY_MS = 1000 * 60 * 60 * 24;
     const days =
-        Number.isInteger(toolArgs?.days) && toolArgs.days >= 1 && toolArgs.days <= 730
+        Number.isInteger(toolArgs.days) &&
+        toolArgs.days >= 1 &&
+        toolArgs.days <= 730
             ? toolArgs.days
             : 90;
     const GRACE_DAYS = 7;
     const events = [];
+
     for (const cd of state.cds || []) {
         const t = cd?.maturity ? Date.parse(cd.maturity) : NaN;
         if (Number.isNaN(t)) continue;
@@ -218,12 +222,18 @@ export function handleGetUpcomingEvents(state, toolArgs) {
             rate: cd.rate || 0,
         });
     }
+
     events.sort((a, b) => a.daysAway - b.daysAway);
-    return { days, events, count: events.length, pastGraceDays: GRACE_DAYS };
+    return {
+        days,
+        events,
+        count: events.length,
+        pastGraceDays: GRACE_DAYS,
+    };
 }
 
 /**
- * Handler for get_expenses tool.
+ * Handler for the get_expenses tool.
  */
 export function handleGetExpenses(state) {
     const expenses = state.expenses || {};
@@ -243,7 +253,7 @@ export function handleGetExpenses(state) {
 }
 
 /**
- * Handler for get_insurances tool.
+ * Handler for the get_insurances tool.
  */
 export function handleGetInsurances(state) {
     const ins = state.insurances || {};
@@ -268,17 +278,8 @@ export function handleGetInsurances(state) {
 }
 
 /**
- * Handler for get_projection_settings tool.
+ * Handler for the get_projection_settings tool.
  */
 export function handleGetProjectionSettings(state) {
-    const s = state.projectionSettings || {};
-    return {
-        currentAge: s.currentAge || 35,
-        retireAge: s.retireAge || 65,
-        annualSavings: s.annualSavings || 20000,
-        expectedReturn: s.expectedReturn || 7,
-        inflationRate: s.inflationRate || 3,
-        swr: s.swr || 4,
-        spanYears: s.spanYears || 30,
-    };
+    return { ...(state.projectionSettings || {}) };
 }

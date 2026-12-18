@@ -55,12 +55,6 @@ export { pagingFingerprint };
  * @returns {object} Tool result
  */
 export function handleTool(name, state, toolArgs = {}, options = {}) {
-    // handleTool is synchronous by contract; an injected hasher must be too.
-    const hashFn =
-        typeof options.hasher === 'function'
-            ? options.hasher
-            : pagingFingerprint;
-
     switch (name) {
         case 'fire_status_summary':
             return handleFireStatusSummary(state);

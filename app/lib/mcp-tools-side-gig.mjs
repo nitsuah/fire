@@ -1,25 +1,24 @@
 /* ==========================================================================
-   mcp-tools-side-gig.mjs — Side gig MCP tool handlers.
-   Native ES module, no Node built-ins — browser-safe.
+   mcp-tools-side-gig.mjs - MCP tool handlers split from mcp-tools.mjs (no behavior change).
+   Native ES module, no Node built-ins - browser-safe.
    ========================================================================== */
 
 import { saleAmounts, summarizeSideGigTax } from './side-gig-tax.mjs';
-import { MAX_PAGE_SIZE } from './mcp-tools-helpers.mjs';
 
 /**
- * Handler for get_side_gig_income tool.
+ * Handler for the get_side_gig_income tool.
  */
-export function handleGetSideGigIncome(state, toolArgs) {
+export function handleGetSideGigIncome(state, toolArgs = {}) {
     const ledger = state.sideGigLedger || [];
     // Apply limit (default 200, max 1000)
     const limit = Math.min(
-        Math.max(1, Math.floor(toolArgs?.limit || 200)),
+        Math.max(1, Math.floor(toolArgs.limit || 200)),
         1000,
     );
     const limitedLedger = ledger.slice(0, limit);
     const truncated = ledger.length > limit;
     const byPlatform = {};
-    // Totals always cover whole ledger; only entries list capped.
+    // Totals always cover the whole ledger; only the entries list is capped.
     for (const entry of ledger) {
         const platform = entry.category || entry.platform || 'Other';
         if (!byPlatform[platform]) {
@@ -41,9 +40,9 @@ export function handleGetSideGigIncome(state, toolArgs) {
 }
 
 /**
- * Handler for get_side_gig_tax_summary tool.
+ * Handler for the get_side_gig_tax_summary tool.
  */
-export function handleGetSideGigTaxSummary(state, toolArgs) {
-    const year = Number.isInteger(toolArgs?.year) ? toolArgs.year : undefined;
+export function handleGetSideGigTaxSummary(state, toolArgs = {}) {
+    const year = Number.isInteger(toolArgs.year) ? toolArgs.year : undefined;
     return summarizeSideGigTax(state.sideGigLedger || [], { year });
 }

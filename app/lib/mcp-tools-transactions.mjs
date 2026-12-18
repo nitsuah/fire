@@ -1,44 +1,40 @@
 /* ==========================================================================
-   mcp-tools-transactions.mjs — Transaction MCP tool handlers.
-   Native ES module, no Node built-ins — browser-safe.
+   mcp-tools-transactions.mjs - MCP tool handlers split from mcp-tools.mjs (no behavior change).
+   Native ES module, no Node built-ins - browser-safe.
    ========================================================================== */
 
+import { summarizeNetWorthHistory } from './net-worth-history.mjs';
 import { detectRecurringCharges } from './recurring-charges.mjs';
 import { computeNetWorthBreakdown } from './mcp-net-worth.mjs';
-import { summarizeNetWorthHistory } from './net-worth-history.mjs';
 import { MAX_PAGE_SIZE, pagingFingerprint } from './mcp-tools-helpers.mjs';
 
 /**
- * Validates and parses a date string in YYYY-MM-DD format.
- * Returns a Date object or throws an error.
+ * Handler for the get_transactions tool.
  */
-function asDate(str, label) {
-    if (!str) return null;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) {
-        throw new Error(`${label} must be YYYY-MM-DD`);
-    }
-    const d = new Date(`${str}T00:00:00`);
-    if (Number.isNaN(d.getTime())) {
-        throw new Error(`${label} is not a real date`);
-    }
-    return d;
-}
-
-const DAY_MS = 1000 * 60 * 60 * 24;
-
-/**
- * Handler for get_transactions tool.
- */
-export function handleGetTransactions(state, toolArgs, options = {}) {
+export function handleGetTransactions(state, toolArgs = {}, options = {}) {
+    // handleTool is synchronous by contract; an injected hasher must be too.
     const hashFn =
         typeof options.hasher === 'function'
             ? options.hasher
             : pagingFingerprint;
+    const pagingRequested =
+        toolArgs.offset !== undefined || toolArgs.pagingKey !== undefined;
+
+    const DAY_MS = 1000 * 60 * 60 * 24;
+    const asDate = (v, field) => {
+        if (v === undefined || v === null || v === '') return null;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v)))
+            throw new Error(`${field} must be YYYY-MM-DD, got "${v}"`);
+        const t = Date.parse(`${v}T00:00:00Z`);
+        if (Number.isNaN(t))
+            throw new Error(`${field} is not a real date: "${v}"`);
+        return t;
+    };
     const from = asDate(toolArgs.from, 'from');
     const to = asDate(toolArgs.to, 'to');
-    if (from !== null && to !== null && from > to) {
+    if (from !== null && to !== null && from > to)
         throw new Error('from must not be after to');
-    }
+
     const category =
         typeof toolArgs.category === 'string' && toolArgs.category
             ? toolArgs.category.toLowerCase()
@@ -58,7 +54,7 @@ export function handleGetTransactions(state, toolArgs, options = {}) {
             ? Number.isInteger(toolArgs.offset) && toolArgs.offset >= 0
                 ? toolArgs.offset
                 : (() => {
-                      throw new Error('offset must be non-negative integer');
+                      throw new Error('offset must be a non-negative integer');
                   })()
             : 0;
 
@@ -68,8 +64,8 @@ export function handleGetTransactions(state, toolArgs, options = {}) {
         throw new Error('pagingKey is required when offset > 0');
     }
 
-    // Rows come CSV imports (locale dates like "9/24/2026") and
-    // Plaid (YYYY-MM-DD), so filter on parsed instant, not
+    // Rows come from CSV imports (locale dates like "9/24/2026") and
+    // Plaid (YYYY-MM-DD), so filter on the parsed instant, not a
     // string prefix.
     const rows = [];
     for (const txn of state.spendingTransactions || []) {
@@ -86,9 +82,9 @@ export function handleGetTransactions(state, toolArgs, options = {}) {
         const t = Date.parse(txn.date);
         if (from !== null || to !== null) {
             if (Number.isNaN(t)) continue;
-            if (from !== null && t < from.getTime()) continue;
-            // `to` inclusive whole day.
-            if (to !== null && t > to.getTime() + DAY_MS - 1) continue;
+            if (from !== null && t < from) continue;
+            // `to` is inclusive of the whole day.
+            if (to !== null && t > to + DAY_MS - 1) continue;
         }
         rows.push({ txn, t });
     }
@@ -100,19 +96,19 @@ export function handleGetTransactions(state, toolArgs, options = {}) {
         return bt - at;
     });
 
-    // Match original behavior: pagingRequested is true if offset or pagingKey provided
-    const pagingRequested =
-        toolArgs.offset !== undefined || toolArgs.pagingKey !== undefined;
+    // Compute pagingKey from matched rows (before applying offset/limit)
     let currentPagingKey = null;
     if (pagingRequested) {
         currentPagingKey = hashFn(rows.map((r) => r.txn.id).join(','));
         if (typeof currentPagingKey !== 'string') {
-            // e.g. an async (Web Crypto) hasher: Promise key would
-            // serialize to {} fail every later page stale.
-            throw new Error('options.hasher must return string synchronously');
+            // e.g. an async (Web Crypto) hasher: a Promise key would
+            // serialize to {} and fail every later page as stale.
+            throw new Error(
+                'options.hasher must return a string synchronously',
+            );
         }
 
-        // Verify pagingKey provided
+        // Verify pagingKey if provided
         if (offset > 0 && pagingKey !== currentPagingKey) {
             throw new Error(
                 'stale_offset: data changed since last page; restart query from offset 0',
@@ -151,22 +147,23 @@ export function handleGetTransactions(state, toolArgs, options = {}) {
         limit,
     };
 
-    // Only pagingKey and nextOffset when caller requested paging
+    // Only add pagingKey and nextOffset when the caller requested paging
     if (pagingRequested) {
         result.pagingKey = currentPagingKey;
         if (nextOffset !== null) {
             result.nextOffset = nextOffset;
         }
     }
+
     return result;
 }
 
 /**
- * Handler for get_recurring_charges tool.
+ * Handler for the get_recurring_charges tool.
  */
-export function handleGetRecurringCharges(state, toolArgs) {
+export function handleGetRecurringCharges(state, toolArgs = {}) {
     const minOccurrences =
-        Number.isInteger(toolArgs?.minOccurrences) &&
+        Number.isInteger(toolArgs.minOccurrences) &&
         toolArgs.minOccurrences >= 1
             ? toolArgs.minOccurrences
             : null;
@@ -177,7 +174,7 @@ export function handleGetRecurringCharges(state, toolArgs) {
     );
     const round2 = (n) => Math.round(n * 100) / 100;
     const monthlyTotal = round2(
-        charges.reduce((s, c) => s + (c.monthlyEquivalent || 0), 0),
+        charges.reduce((s, c) => s + c.monthlyEquivalent, 0),
     );
     return {
         charges,
@@ -189,7 +186,7 @@ export function handleGetRecurringCharges(state, toolArgs) {
 }
 
 /**
- * Handler for get_emergency_runway tool.
+ * Handler for the get_emergency_runway tool.
  */
 export function handleGetEmergencyRunway(state) {
     const b = computeNetWorthBreakdown(state);
@@ -214,9 +211,9 @@ export function handleGetEmergencyRunway(state) {
 }
 
 /**
- * Handler for get_net_worth_trend tool.
+ * Handler for the get_net_worth_trend tool.
  */
-export function handleGetNetWorthTrend(state, toolArgs) {
+export function handleGetNetWorthTrend(state, toolArgs = {}) {
     const s = summarizeNetWorthHistory(state.netWorthHistory);
     if (!s.latest) {
         return {

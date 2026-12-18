@@ -1,21 +1,30 @@
 /* ==========================================================================
-   mcp-tools-risk.mjs — Risk/analysis MCP tool handlers.
-   Native ES module, no Node built-ins — browser-safe.
+   mcp-tools-risk.mjs - MCP tool handlers split from mcp-tools.mjs (no behavior change).
+   Native ES module, no Node built-ins - browser-safe.
    ========================================================================== */
 
+import {
+    ASSET_CLASSES,
+    getAllocationAmounts,
+    scoreDiversification,
+    getAnnualExpensesTotal,
+    getAggregateNetWorth,
+} from './aggregates.mjs';
 import { sweepRebalances } from './rebalance-sweep.mjs';
-import { ASSET_CLASSES } from './aggregates.mjs';
 import { computeNetWorthBreakdown } from './mcp-net-worth.mjs';
-import { getAllocationAmounts, scoreDiversification, getAggregateNetWorth, getAnnualExpensesTotal } from './aggregates.mjs';
 
 /**
- * Handler for get_concentration_risk tool.
+ * Handler for the get_concentration_risk tool.
  */
 export function handleGetConcentrationRisk(state) {
     const b = computeNetWorthBreakdown(state);
     const total = b.total;
     if (total <= 0) {
-        return { risk: [], total, unavailableReason: 'non_positive_net_worth' };
+        return {
+            risk: [],
+            total,
+            unavailableReason: 'non_positive_net_worth',
+        };
     }
     const positions = state.importedPositions || [];
     const risk = positions
@@ -28,9 +37,9 @@ export function handleGetConcentrationRisk(state) {
 }
 
 /**
- * Handler for simulate_rebalance tool.
+ * Handler for the simulate_rebalance tool.
  */
-export function handleSimulateRebalance(state, toolArgs) {
+export function handleSimulateRebalance(state, toolArgs = {}) {
     if (toolArgs.chaos === true) {
         return sweepRebalances(state, toolArgs.options || {});
     }
@@ -72,9 +81,9 @@ export function handleSimulateRebalance(state, toolArgs) {
 }
 
 /**
- * Handler for get_swr_sensitivity tool.
+ * Handler for the get_swr_sensitivity tool.
  */
-export function handleGetSwrSensitivity(state, toolArgs) {
+export function handleGetSwrSensitivity(state, toolArgs = {}) {
     const { swr, marketDipPercent } = toolArgs;
     if (
         typeof swr !== 'number' ||
@@ -127,7 +136,7 @@ export function handleGetSwrSensitivity(state, toolArgs) {
 }
 
 /**
- * Handler for get_diversification_score tool.
+ * Handler for the get_diversification_score tool.
  */
 export function handleGetDiversificationScore(state) {
     const result = scoreDiversification(

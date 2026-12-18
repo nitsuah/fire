@@ -1,12 +1,12 @@
 /* ==========================================================================
-   mcp-tools-crypto.mjs — Crypto MCP tool handlers.
-   Native ES module, no Node built-ins — browser-safe.
+   mcp-tools-crypto.mjs - MCP tool handlers split from mcp-tools.mjs (no behavior change).
+   Native ES module, no Node built-ins - browser-safe.
    ========================================================================== */
 
 import { coinTrackerAddresses } from './cointracker-merge.mjs';
 
 /**
- * Handler for get_wallets tool.
+ * Handler for the get_wallets tool.
  */
 export function handleGetWallets(state) {
     const covered = coinTrackerAddresses(state.customAccounts);
