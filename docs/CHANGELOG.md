@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Test: split `tests/unit/mcp-tools.test.mjs` (968 lines) into `mcp-tools.test.mjs` and `mcp-tools-paging.test.mjs`; the tests are moved unchanged (#840).
 - Refactor (#849): move the category lookup tables out of `app/lib/finance-parsing.js` (669 lines) into `app/lib/finance-category-maps.js`. No behavior change.
 - Refactor (#847): split `app/lib/chaos-catalog.js` (752 lines) into two data files; housing, auto, windfall, legal and follow-up events now live in `chaos-catalog-life.js`. No behavior change.
 - Revert the app.js split into five modules (#843); it turned main CI red. The split will return once the e2e suite passes with it.
