@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Refactor (#842): split `app/mcp-tools.mjs` (734 lines) into focused modules: `mcp-tools-financial.mjs` (fire_status_summary, get_net_worth, get_accounts, get_portfolio, get_cds, get_upcoming_events, get_expenses, get_insurances, get_projection_settings), `mcp-tools-side-gig.mjs` (get_side_gig_income, get_side_gig_tax_summary), `mcp-tools-risk.mjs` (get_concentration_risk, simulate_rebalance, get_swr_sensitivity, get_diversification_score), `mcp-tools-transactions.mjs` (get_transactions, get_recurring_charges, get_emergency_runway, get_net_worth_trend), `mcp-tools-crypto.mjs` (get_wallets), `mcp-tools-helpers.mjs` (pagingFingerprint, MAX_PAGE_SIZE). Original `mcp-tools.mjs` becomes a thin re-export layer. All existing MCP tool tests pass.
+
+### Changed
 - Refactor (#841): split `app/app.js` (768 lines) into five focused modules: `app-state.js` (global state, chart instances, color constants), `app-charts.js` (chart init/update/destroy), `app-events.js` (CSP-safe event delegation, action handlers), `app-render.js` (dashboard rendering, table formatting, compact FIRE bar), `app-ui.js` (show/hide/toggle, toast notifications, DOM helpers). Original `app.js` becomes a thin re-export layer for backward compatibility. Added `tests/unit/app-split.test.mjs` verifying all modules load and export expected APIs. Updated `tests/unit/example-figures.test.mjs` to source initial state from `app-state.js`. Removed duplicate `escHtml` from `app-ui.js` (lives in `html-utils.js`).
 
 - CI: bump the Playwright image pin to v1.66.0 in ci.yml, journeys.yml and the e2e Dockerfile to match @playwright/test 1.66.0.
