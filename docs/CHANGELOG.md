@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Refactor (#849): move the category lookup tables out of `app/lib/finance-parsing.js` (669 lines) into `app/lib/finance-category-maps.js`. No behavior change.
 - Revert the app.js split into five modules (#843); it turned main CI red. The split will return once the e2e suite passes with it.
 - Refactor (#842): split `app/mcp-tools.mjs` (734 lines) into focused modules: `mcp-tools-financial.mjs` (fire_status_summary, get_net_worth, get_accounts, get_portfolio, get_cds, get_upcoming_events, get_expenses, get_insurances, get_projection_settings), `mcp-tools-side-gig.mjs` (get_side_gig_income, get_side_gig_tax_summary), `mcp-tools-risk.mjs` (get_concentration_risk, simulate_rebalance, get_swr_sensitivity, get_diversification_score), `mcp-tools-transactions.mjs` (get_transactions, get_recurring_charges, get_emergency_runway, get_net_worth_trend), `mcp-tools-crypto.mjs` (get_wallets), `mcp-tools-helpers.mjs` (pagingFingerprint, MAX_PAGE_SIZE). Original `mcp-tools.mjs` becomes a thin re-export layer. All existing MCP tool tests pass.
 - CI: bump the Playwright image pin to v1.66.0 in ci.yml, journeys.yml and the e2e Dockerfile to match @playwright/test 1.66.0.
