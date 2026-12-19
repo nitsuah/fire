@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Security: fix SAST failures on main — add dependabot cooldown (default-days: 7), pin all GitHub Actions to immutable SHAs, fix HTML entity in index.html, and exclude local preview files from semgrep scans.
 
 - Security: bugbash 2026-12-13 re-validated 11 open advisories against main; all were already fixed (API-key gate order and constant-time compare, key rotation re-encrypting tokens and local backups, table-renderer escaping, OAuth nonce binding, Drive backup account binding and plaintext rejection, JSONata worker timeout, vehicle year bounds, isolated Playwright data dir). Added a regression test for an imported string `taxRate` in the tax-harvest summary.
 - Pages: pin the showcase `expand.js` script to an immutable commit with a subresource integrity hash.
