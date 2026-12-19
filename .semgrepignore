@@ -1,0 +1,2 @@
+# Ignore generated/promo compose files (local preview files, not deployed)
+promo/*/compose.html
