@@ -1,0 +1,3 @@
+# Ignore generated/promo compose files and site landing page
+promo/*/compose.html
+site/index.html

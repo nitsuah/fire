@@ -13,14 +13,14 @@ jobs:
       contents: read
 
     steps:
-    - uses: actions/checkout@v7
-    
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
     - name: Setup Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@c5d7fef5d030b4b5a042d4df1e3e5739f0850f92 # v7.0.0
       with:
         node-version: '22'
         cache: 'npm'
-    
+
     - name: Install dependencies
       run: npm ci
 
@@ -29,12 +29,12 @@ jobs:
 
     - name: Run linter
       run: npm run lint
-    
+
     - name: Run tests with coverage thresholds
       # test:coverage runs the full suite AND enforces config/vitest.config.ts
       # thresholds; plain `npm test` let a branch-coverage drop merge green.
       run: npm run test:coverage
-    
+
     - name: Build
       run: npm run build
   e2e-ui:
@@ -48,7 +48,7 @@ jobs:
       # Keep in step with @playwright/test in package.json.
       image: mcr.microsoft.com/playwright:v1.65.1-jammy
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Install dependencies
       run: npm ci --no-audit --no-fund
