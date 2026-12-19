@@ -1,0 +1,37 @@
+# Gitleaks fingerprints for findings in git history that are not credentials.
+# Every entry was reviewed individually (rule, file, commit):
+#  - tests/unit/*: fixture strings invented for the test (for example `test-api-key-12345`,
+#    `rk_test_*`, a Stripe-shaped restricted key that the test expects to be rejected,
+#    `whsec_wrongsecret456`) plus a redaction check string.
+#  - app/lib/managers/quick-start.js, app/lib/privacy.js: the localStorage key name
+#    `fire_privacy_v1_accepted`, not a secret.
+#  - tests/unit/bridge-protocol.vectors.json, tests/unit/grant-cookie.test.mjs: truncated
+#    or base64 test vectors.
+# Format: <commit>:<file>:<rule>:<line>. Add new entries only after reviewing the finding.
+1f344cc40c9be8845011c7b7bddd23d3ed41be1f:tests/unit/sync-stripe-route.test.mjs:stripe-access-token:353
+1f344cc40c9be8845011c7b7bddd23d3ed41be1f:tests/unit/sync-stripe-route.test.mjs:stripe-access-token:356
+1f344cc40c9be8845011c7b7bddd23d3ed41be1f:tests/unit/sync-stripe-route.test.mjs:stripe-access-token:614
+1f344cc40c9be8845011c7b7bddd23d3ed41be1f:tests/unit/sync-stripe-route.test.mjs:stripe-access-token:626
+29f919019a7e1c65334e48159ae5285397056f94:app/lib/managers/quick-start.js:generic-api-key:7
+2b3af1e83e12d0bc7d4dc3538f45726e5c5a8106:tests/unit/api-key-auth.test.mjs:generic-api-key:13
+2d5636077fcfd265e03b2fb7c888456a7f1b1a97:tests/unit/sync-stripe-route.test.mjs:generic-api-key:180
+2d5636077fcfd265e03b2fb7c888456a7f1b1a97:tests/unit/sync-stripe-route.test.mjs:generic-api-key:184
+2d5636077fcfd265e03b2fb7c888456a7f1b1a97:tests/unit/sync-stripe-route.test.mjs:generic-api-key:187
+2d5636077fcfd265e03b2fb7c888456a7f1b1a97:tests/unit/sync-stripe-route.test.mjs:stripe-access-token:164
+2d5636077fcfd265e03b2fb7c888456a7f1b1a97:tests/unit/sync-stripe-route.test.mjs:stripe-access-token:169
+2d5636077fcfd265e03b2fb7c888456a7f1b1a97:tests/unit/sync-stripe-route.test.mjs:stripe-access-token:71
+41e63cee38ee01cc429cba9f1ff95d927b6b1eb0:tests/unit/stripe-webhook-signature.test.mjs:generic-api-key:80
+41e63cee38ee01cc429cba9f1ff95d927b6b1eb0:tests/unit/stripe-webhook.test.mjs:generic-api-key:167
+75a842e30aafd481ec09304bd0de932ae310d027:tests/unit/server-hardening.test.js:generic-api-key:104
+75a842e30aafd481ec09304bd0de932ae310d027:tests/unit/server-hardening.test.js:generic-api-key:18
+75a842e30aafd481ec09304bd0de932ae310d027:tests/unit/server-hardening.test.js:generic-api-key:49
+75a842e30aafd481ec09304bd0de932ae310d027:tests/unit/server-hardening.test.js:generic-api-key:60
+91b1ebb7da75817ded6d5b4eef389e9cea30ba61:tests/unit/mcp-http-route.test.mjs:generic-api-key:12
+99cc055e3da8239d431910ef3a5ffa2d5e56e140:tests/unit/server-hardening.test.js:generic-api-key:91
+9caf92fa416dbe2fcf132bc2a32b267120767f0f:tests/unit/sync-stripe-route.test.mjs:stripe-access-token:168
+9caf92fa416dbe2fcf132bc2a32b267120767f0f:tests/unit/sync-stripe-route.test.mjs:stripe-access-token:174
+ac01e7032d9edca1d7d3c58ad0ac0da7f30540b8:tests/unit/grant-cookie.test.mjs:generic-api-key:89
+b8bfc65ff23228285d3fa1f4ee559d6e5ef5cab5:tests/unit/relay/relay-hygiene.test.mjs:generic-api-key:181
+c9b0d588dc1e02bc8a3b94f73f8153a898bc5104:tests/unit/bridge-protocol.vectors.json:generic-api-key:22
+d17380a9e17ac63ac62e8cb137945e25ebaec8be:tests/unit/health.test.js:generic-api-key:27
+ee91b9ee36ac8271a6a16924970d513791e8c8dc:app/lib/privacy.js:generic-api-key:5
