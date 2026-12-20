@@ -5,7 +5,9 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
-// Import all functions from bridge-protocol.mjs
+/**
+ * Import all functions from bridge-protocol.mjs
+ */
 const bridge = await import('../../app/bridge-protocol.mjs');
 
 const PROTOCOL_VERSION = bridge.PROTOCOL_VERSION;
@@ -35,7 +37,11 @@ const vectorsPath = path.join(
     path.dirname(new URL(import.meta.url).pathname),
     'bridge-protocol.vectors.json',
 );
-const vectors = JSON.parse(fs.readFileSync(vectorsPath, 'utf8'));
+let rawContent = fs.readFileSync(vectorsPath, 'utf8');
+if (rawContent.startsWith('\uFEFF')) {
+    rawContent = rawContent.substring(1);
+}
+const vectors = JSON.parse(rawContent);
 
 describe('Bridge Protocol - Constants', () => {
     it('exports PROTOCOL_VERSION = 1', () => {
@@ -553,7 +559,7 @@ describe('Bridge Protocol - PROVE signature (verifyProve)', () => {
             await verifyProve(sig, pub, {
                 ...ctx,
                 expiresAt: ctx.expiresAt + 1,
-            }),
+            ),
         ).toBe(false);
         expect(
             await verifyProve(sig, pub, { ...ctx, nonce: 'f'.repeat(32) }),
@@ -573,7 +579,7 @@ describe('Bridge Protocol - PROVE signature (verifyProve)', () => {
         expect(await verifyProve(sig, null, ctx)).toBe(false);
     });
 
-    it('validatePublicJwk requires a public EC P-256 key', async () => {
+    it 'validatePublicJwk requires a public EC P-256 key', async () => {
         const { pub } = await keyPair();
         expect(validatePublicJwk(pub).ok).toBe(true);
         expect(validatePublicJwk({ kty: 'RSA', n: 'x', e: 'AQAB' }).ok).toBe(
@@ -585,20 +591,22 @@ describe('Bridge Protocol - PROVE signature (verifyProve)', () => {
         expect(validatePublicJwk({ kty: 'EC', crv: 'P-256', x: 'a' }).ok).toBe(
             false,
         );
-        expect(validatePublicJwk({ ...pub, d: 'secret' }).ok).toBe(false);
+        expect(
+            validatePublicJwk({ ...pub, d: 'secret' }).ok,
+        ).toBe(false);
         expect(
             validateFrame({ v: 1, type: 'HELLO', sid: 's1', pub: {} }).ok,
         ).toBe(false);
     });
 
-    it('checkChallengeFresh rejects an expired challenge', () => {
+    it 'checkChallengeFresh rejects an expired challenge', () => {
         const now = 1_000_000;
         expect(checkChallengeFresh({ exp: now + 1 }, now).ok).toBe(true);
         expect(checkChallengeFresh({ exp: now }, now).ok).toBe(false);
         expect(checkChallengeFresh({ exp: now - 5 }, now).ok).toBe(false);
     });
 
-    it('READY rejects a zero or negative idleTimeout', () => {
+    it 'READY rejects a zero or negative idleTimeout', () => {
         const base = {
             v: 1,
             type: 'READY',

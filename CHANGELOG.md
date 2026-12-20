@@ -1,0 +1,3 @@
+- Fix test file to handle UTF-8 BOM and correct describe syntax
+- Handle UTF-8 BOM in vectors.json parsing
+- Fix describe block syntax for PROVE signature tests
