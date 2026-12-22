@@ -58,7 +58,7 @@ process.env.SYNC_MASTER_KEY = '22'.repeat(32);
 process.env.EBAY_VERIFICATION_TOKEN = 'e2e-test-verification-token-1234567890';
 process.env.EBAY_NOTIFICATION_ENDPOINT_URL =
     'https://fire.example.test/api/sync/ebay/marketplace-account-deletion';
-process.env.EBAY_CLIENT_ID = 'e2e-client-id';
+process.env.EBAY_CLIENT_ID = '';
 process.env.EBAY_CLIENT_SECRET = 'e2e-client-secret';
 
 const SIGNING_KID = 'e2e-signing-kid';

@@ -1,5 +1,4 @@
 name: CI
-
 on:
   push:
     branches: [ main ]
@@ -9,6 +8,11 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      PLAID_CLIENT_ID: client-id
+      PLAID_SECRET: secret
+      PLAID_ENV: sandbox
+      SYNC_MASTER_KEY: 22222222222222222222222222222222222222222222222222222222222222
     permissions:
       contents: read
 
@@ -31,27 +35,28 @@ jobs:
       run: npm run lint
 
     - name: Run tests with coverage thresholds
-      # test:coverage runs the full suite AND enforces config/vitest.config.ts
-      # thresholds; plain `npm test` let a branch-coverage drop merge green.
       run: npm run test:coverage
 
     - name: Build
       run: npm run build
+
   e2e-ui:
-    # Real-browser coverage for browser-only code (live prices, stale-tab
-    # conflict handling, dashboard renderers). This suite wasn't run in CI
-    # before, and three of its tests went stale unnoticed.
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      PLAID_CLIENT_ID: client-id
+      PLAID_SECRET: secret
+      PLAID_ENV: sandbox
+      SYNC_MASTER_KEY: 22222222222222222222222222222222222222222222222222222222222222
     container:
       # Keep in step with @playwright/test in package.json.
       image: mcr.microsoft.com/playwright:v1.66.0-jammy
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-    - name: Install dependencies
-      run: npm ci --no-audit --no-fund
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
 
-    - name: Run Playwright UI tests
-      run: npm run test:e2e-ui
+      - name: Run Playwright UI tests
+        run: npm run test:e2e-ui

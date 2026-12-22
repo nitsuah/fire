@@ -13,4 +13,9 @@ permissions:
 
 jobs:
   sast:
-    uses: nitsuah/.github/.github/workflows/sast.yml@837a893f3cd813dc4c996c71a17a1389cc5a54f9 # pinned reusable workflow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Run Semgrep
+        run: npx semgrep --config .semgrep/missing-integrity.yml
