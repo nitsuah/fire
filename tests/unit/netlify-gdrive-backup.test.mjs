@@ -327,7 +327,9 @@ describe('netlify gdrive-backup function — backup, list, restore', () => {
             refresh_token: '1//plain-refresh',
         });
         const upload = calls.find((c) => c.url.includes('/upload/'));
-        expect(upload.init.headers.Authorization).toBe('Bearer fake-access-refreshed');
+        expect(upload.init.headers.Authorization).toBe(
+            'Bearer fake-access-refreshed',
+        );
     });
 
     it('upload rejects a missing state', async () => {
@@ -589,7 +591,10 @@ describe('netlify gdrive-backup function — backup, list, restore', () => {
             'fetch',
             vi.fn(async (url) =>
                 String(url).includes('oauth2')
-                    ? jsonRes(200, { access_token: 'fake-access-r2', expires_in: 60 })
+                    ? jsonRes(200, {
+                          access_token: 'fake-access-r2',
+                          expires_in: 60,
+                      })
                     : new Response('<html>oops</html>', { status: 500 }),
             ),
         );
