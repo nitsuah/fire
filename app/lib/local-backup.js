@@ -37,6 +37,7 @@ function runDailyBackup({
     if (!dbFile || !fs.existsSync(dbFile)) return result;
 
     fs.mkdirSync(backupDir, { recursive: true });
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- backupDir is the folder beside the configured db file (FIRE_DB_FILE) and the file name is a date key built from a Date; no request value reaches it
     const target = path.join(backupDir, `db-${dayKey(now)}.json`);
     if (!fs.existsSync(target)) {
         // Copy to a temp name then rename, so a crash never leaves a
@@ -52,6 +53,7 @@ function runDailyBackup({
         .filter((f) => BACKUP_RE.test(f))
         .sort(); // YYYY-MM-DD sorts chronologically
     for (const name of backups.slice(0, Math.max(0, backups.length - keep))) {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- name is a readdir entry matched by BACKUP_RE under backupDir, the configured backups folder; no request value reaches it
         fs.unlinkSync(path.join(backupDir, name));
         result.pruned.push(name);
     }

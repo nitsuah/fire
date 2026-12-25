@@ -269,6 +269,7 @@ describe('POST /api/backup/drive/restore — account binding', () => {
                     'aes-256-gcm',
                     Buffer.alloc(32),
                     Buffer.alloc(12),
+                    { authTagLength: 16 },
                 )
                 .setAuthTag(Buffer.from('00', 'hex'));
         } catch (err) {

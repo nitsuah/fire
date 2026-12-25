@@ -157,7 +157,8 @@ function integrateWebhookData(db, type, data) {
         return true;
     } catch (error) {
         console.error(
-            `[Webhook] Error integrating data of type ${type}:`,
+            '[Webhook] Error integrating data of type %s:',
+            type,
             error,
         );
         return false;

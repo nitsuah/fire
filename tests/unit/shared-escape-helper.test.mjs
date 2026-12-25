@@ -8,6 +8,7 @@ const APP_LIB = path.join(ROOT, 'app/lib');
 
 const listJsFiles = (dir) =>
     fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- entry.name is a readdir entry under the constant app/lib folder; no request value reaches it
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) return listJsFiles(full);
         return entry.name.endsWith('.js') ? [full] : [];

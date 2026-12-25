@@ -17,6 +17,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const fixture = (name) =>
     parseCSVText(
         fs.readFileSync(
+            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- name is always a literal fixture file name passed to fixture() in this test
             path.join(here, 'fixtures', 'marketplaces', name),
             'utf8',
         ),

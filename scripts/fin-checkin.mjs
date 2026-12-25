@@ -392,6 +392,7 @@ export function resolveRouter(env = process.env, home = os.homedir()) {
         settingsEnv =
             JSON.parse(
                 fs.readFileSync(
+                    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- home is os.homedir() (the operator's own home folder) unless a caller passes one, and '.claude' and 'settings.json' are literals
                     path.join(home, '.claude', 'settings.json'),
                     'utf8',
                 ),

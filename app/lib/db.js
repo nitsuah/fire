@@ -42,6 +42,7 @@ function decryptState(raw) {
         'aes-256-gcm',
         MASTER_KEY,
         Buffer.from(parsed.iv, 'hex'),
+        { authTagLength: 16 },
     );
     decipher.setAuthTag(Buffer.from(parsed.tag, 'hex'));
     let dec = decipher.update(parsed.data, 'hex', 'utf8');

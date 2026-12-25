@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const APP_DIR = path.join(__dirname, '../../app');
+// nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- file is always a literal app file name at each read() call in this test
 const read = (file) => fs.readFileSync(path.join(APP_DIR, file), 'utf8');
 
 function cspSources(headers, directive) {

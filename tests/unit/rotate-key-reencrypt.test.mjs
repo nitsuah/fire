@@ -64,6 +64,7 @@ function openEnvelope(raw, keyHex) {
         'aes-256-gcm',
         Buffer.from(keyHex, 'hex'),
         Buffer.from(e.iv, 'hex'),
+        { authTagLength: 16 },
     );
     d.setAuthTag(Buffer.from(e.tag, 'hex'));
     return d.update(e.data, 'hex', 'utf8') + d.final('utf8');
