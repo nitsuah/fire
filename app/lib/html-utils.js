@@ -43,9 +43,22 @@ function oauthStartFlow(pendingKey, authorizeUrl) {
     return true;
 }
 
-// Escapes RegExp metacharacters so a value is matched literally.
-function oauthRegExpEscape(value) {
-    return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Parses '#<prefix>-(connected|error)=<value>&n=<32 lowercase hex>' with
+// string methods only. Returns { kind, value, nonce } or null.
+function oauthParseHash(hash, prefix) {
+    const head = `#${prefix}-`;
+    if (!hash.startsWith(head)) return null;
+    const rest = hash.slice(head.length);
+    const eq = rest.indexOf('=');
+    if (eq < 0) return null;
+    const kind = rest.slice(0, eq);
+    if (kind !== 'connected' && kind !== 'error') return null;
+    const body = rest.slice(eq + 1);
+    const amp = body.indexOf('&');
+    if (amp < 0 || !body.startsWith('&n=', amp)) return null;
+    const nonce = body.slice(amp + 3);
+    if (!/^[0-9a-f]{32}$/.test(nonce)) return null;
+    return { kind, value: body.slice(0, amp), nonce };
 }
 
 // Consumes the result fragment for `prefix` (e.g. 'etsy'). Returns null when
@@ -53,15 +66,11 @@ function oauthRegExpEscape(value) {
 // and the stored nonce and returns { ok, kind, value }. ok is true only when
 // the echoed nonce matches the stored one.
 function oauthTakeResult(prefix, pendingKey) {
-    const safePrefix = oauthRegExpEscape(prefix);
-    const match = (window.location.hash || '').match(
-        new RegExp(
-            `^#${safePrefix}-(connected|error)=([^&]*)&n=([0-9a-f]{32})$`,
-        ),
-    );
-    const anyResult = new RegExp(`^#${safePrefix}-(connected|error)=`).test(
-        window.location.hash || '',
-    );
+    const hash = window.location.hash || '';
+    const match = oauthParseHash(hash, prefix);
+    const anyResult =
+        hash.startsWith(`#${prefix}-connected=`) ||
+        hash.startsWith(`#${prefix}-error=`);
     if (!match && !anyResult) return null;
     history.replaceState(
         null,
@@ -75,19 +84,19 @@ function oauthTakeResult(prefix, pendingKey) {
     } catch {
         expected = null;
     }
-    if (!match || !expected || expected.length !== match[3].length) {
+    if (!match || !expected || expected.length !== match.nonce.length) {
         return { ok: false };
     }
     let diff = 0;
     for (let i = 0; i < expected.length; i++) {
-        diff |= expected.charCodeAt(i) ^ match[3].charCodeAt(i);
+        diff |= expected.charCodeAt(i) ^ match.nonce.charCodeAt(i);
     }
     if (diff !== 0) return { ok: false };
     let value;
     try {
-        value = decodeURIComponent(match[2]);
+        value = decodeURIComponent(match.value);
     } catch {
         return { ok: false };
     }
-    return { ok: true, kind: match[1], value };
+    return { ok: true, kind: match.kind, value };
 }
