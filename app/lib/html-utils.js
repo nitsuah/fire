@@ -43,15 +43,23 @@ function oauthStartFlow(pendingKey, authorizeUrl) {
     return true;
 }
 
+// Escapes RegExp metacharacters so a value is matched literally.
+function oauthRegExpEscape(value) {
+    return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // Consumes the result fragment for `prefix` (e.g. 'etsy'). Returns null when
 // the hash is not an OAuth result for that prefix; otherwise clears the hash
 // and the stored nonce and returns { ok, kind, value }. ok is true only when
 // the echoed nonce matches the stored one.
 function oauthTakeResult(prefix, pendingKey) {
+    const safePrefix = oauthRegExpEscape(prefix);
     const match = (window.location.hash || '').match(
-        new RegExp(`^#${prefix}-(connected|error)=([^&]*)&n=([0-9a-f]{32})$`),
+        new RegExp(
+            `^#${safePrefix}-(connected|error)=([^&]*)&n=([0-9a-f]{32})$`,
+        ),
     );
-    const anyResult = new RegExp(`^#${prefix}-(connected|error)=`).test(
+    const anyResult = new RegExp(`^#${safePrefix}-(connected|error)=`).test(
         window.location.hash || '',
     );
     if (!match && !anyResult) return null;

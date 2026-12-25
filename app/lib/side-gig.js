@@ -263,7 +263,7 @@ async function importMarketplaceReportText(text, fileName) {
         await saveState();
     } catch (err) {
         state.sideGigLedger = before;
-        console.error(`Failed to save ${report.category} import:`, err);
+        console.error('Failed to save %s import:', report.category, err);
         alert(`Could not save the ${report.category} import.`);
         return true;
     }

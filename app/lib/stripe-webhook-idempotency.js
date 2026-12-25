@@ -29,7 +29,8 @@ function readStore() {
         parsed = JSON.parse(fs.readFileSync(IDEMPOTENCY_FILE, 'utf8'));
     } catch (err) {
         console.error(
-            `[Stripe Idempotency] Store ${IDEMPOTENCY_FILE} is unreadable:`,
+            '[Stripe Idempotency] Store %s is unreadable:',
+            IDEMPOTENCY_FILE,
             err.message,
         );
         const failure = new Error('Idempotency store unreadable');

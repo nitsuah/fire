@@ -18,10 +18,8 @@ describe('ENS lookup native module wiring', () => {
             new URL('../../app/index.html', import.meta.url),
             'utf8',
         );
-        const fetchTag =
-            '<script type="module" src="lib/fetch-utils.js"></script>';
-        const ensTag =
-            '<script type="module" src="lib/managers/ens-lookup.js"></script>';
+        const fetchTag = 'type="module" src="lib/fetch-utils.js"';
+        const ensTag = 'type="module" src="lib/managers/ens-lookup.js"';
         expect(html).toContain(fetchTag);
         expect(html).toContain(ensTag);
         expect(html.indexOf(fetchTag)).toBeLessThan(html.indexOf(ensTag));

@@ -115,7 +115,7 @@ module.exports = async function captureTour(page, C) {
             }
             await shoot(addCard, `card-add-${t}`);
         } catch (e) {
-            console.warn(`capture-tour: add form ${t}:`, e.message);
+            console.warn('capture-tour: add form %s:', t, e.message);
         }
     }
     await page.fill('#acc-name', '').catch(() => {});
@@ -171,7 +171,7 @@ module.exports = async function captureTour(page, C) {
             await sleep(600);
             await shoot(fee, `card-fee-${name}`);
         } catch (e) {
-            console.warn(`capture-tour: fee ${name}:`, e.message);
+            console.warn('capture-tour: fee %s:', name, e.message);
         }
     }
     await fee
