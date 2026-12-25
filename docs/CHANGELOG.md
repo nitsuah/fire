@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Security: clear Semgrep findings in app and tests — printf-style console arguments, explicit 16-byte AES-GCM tag length on decrypt (stored data unchanged), string-based OAuth result parsing, and documented path-join suppressions where every value is constant.
 - Security: fix SAST failures on main — add dependabot cooldown (default-days: 7), pin all GitHub Actions to immutable SHAs, fix HTML entity in index.html, and exclude local preview files from semgrep scans.
 
 - CI: add `.gitleaksignore` with reviewed fingerprints for 27 history findings that are test fixtures or a localStorage key name, so the full-history Gitleaks scan on main passes.
