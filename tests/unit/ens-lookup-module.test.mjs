@@ -18,10 +18,14 @@ describe('ENS lookup native module wiring', () => {
             new URL('../../app/index.html', import.meta.url),
             'utf8',
         );
-        const fetchTag = 'type="module" src="lib/fetch-utils.js"';
-        const ensTag = 'type="module" src="lib/managers/ens-lookup.js"';
-        expect(html).toContain(fetchTag);
-        expect(html).toContain(ensTag);
-        expect(html.indexOf(fetchTag)).toBeLessThan(html.indexOf(ensTag));
+        // Match whole script elements (open tag through close tag), so a
+        // <template> carrying the same attributes cannot satisfy the check.
+        const fetchTag =
+            /<\s*script\b[^>]*\btype="module"[^>]*\bsrc="lib\/fetch-utils\.js"[^>]*>\s*<\/\s*script\s*>/;
+        const ensTag =
+            /<\s*script\b[^>]*\btype="module"[^>]*\bsrc="lib\/managers\/ens-lookup\.js"[^>]*>\s*<\/\s*script\s*>/;
+        expect(html).toMatch(fetchTag);
+        expect(html).toMatch(ensTag);
+        expect(html.search(fetchTag)).toBeLessThan(html.search(ensTag));
     });
 });

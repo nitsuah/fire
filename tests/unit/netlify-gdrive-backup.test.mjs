@@ -58,7 +58,7 @@ const jsonRes = (status, body) =>
     });
 
 const freshTokens = () => ({
-    access_token: 'ya29.plain-access',
+    access_token: 'fake-access-plain-access',
     refresh_token: '1//plain-refresh',
     expiry: Date.now() + 3600_000,
 });
@@ -91,11 +91,11 @@ function fakeDrive({ refresh, account = 'acct-A' } = {}) {
                 return refresh
                     ? refresh()
                     : jsonRes(200, {
-                          access_token: 'ya29.refreshed',
+                          access_token: 'fake-access-refreshed',
                           expires_in: 3600,
                       });
             return jsonRes(200, {
-                access_token: 'ya29.plain-access',
+                access_token: 'fake-access-plain-access',
                 refresh_token: '1//plain-refresh',
                 expires_in: 3600,
             });
@@ -196,7 +196,7 @@ describe('netlify gdrive-backup function — OAuth', () => {
         // The grant goes into HttpOnly cookies; the page only learns a marker.
         expect(res.headers.get('location')).toBe('/#gdrive-connected=cookie');
         expect(unsealTokens(grantOf(res))).toMatchObject({
-            access_token: 'ya29.plain-access',
+            access_token: 'fake-access-plain-access',
             refresh_token: '1//plain-refresh',
         });
         // The pending cookie is cleared, and the code exchange used the same
@@ -294,12 +294,12 @@ describe('netlify gdrive-backup function — backup, list, restore', () => {
         // cookie and the client is told to keep only the marker.
         expect(body.tokens).toBe('cookie');
         expect(unsealTokens(grantOf(res)).access_token).toBe(
-            'ya29.plain-access',
+            'fake-access-plain-access',
         );
 
         const upload = calls.find((c) => c.url.includes('/upload/'));
         expect(upload.init.headers.Authorization).toBe(
-            'Bearer ya29.plain-access',
+            'Bearer fake-access-plain-access',
         );
         expect(upload.init.body).not.toContain('PLAINTEXT-MARKER-ACCOUNT');
         expect(upload.init.body).not.toContain('sideGigLedger');
@@ -323,11 +323,11 @@ describe('netlify gdrive-backup function — backup, list, restore', () => {
         const body = await res.json();
         expect(body.tokens).toBe('cookie');
         expect(unsealTokens(grantOf(res))).toMatchObject({
-            access_token: 'ya29.refreshed',
+            access_token: 'fake-access-refreshed',
             refresh_token: '1//plain-refresh',
         });
         const upload = calls.find((c) => c.url.includes('/upload/'));
-        expect(upload.init.headers.Authorization).toBe('Bearer ya29.refreshed');
+        expect(upload.init.headers.Authorization).toBe('Bearer fake-access-refreshed');
     });
 
     it('upload rejects a missing state', async () => {
@@ -589,7 +589,7 @@ describe('netlify gdrive-backup function — backup, list, restore', () => {
             'fetch',
             vi.fn(async (url) =>
                 String(url).includes('oauth2')
-                    ? jsonRes(200, { access_token: 'ya29.r2', expires_in: 60 })
+                    ? jsonRes(200, { access_token: 'fake-access-r2', expires_in: 60 })
                     : new Response('<html>oops</html>', { status: 500 }),
             ),
         );
@@ -601,7 +601,7 @@ describe('netlify gdrive-backup function — backup, list, restore', () => {
         const body = await res.json();
         expect(body.code).toBe('gdrive_api_failed');
         expect(body.tokens).toBe('cookie');
-        expect(unsealTokens(grantOf(res)).access_token).toBe('ya29.r2');
+        expect(unsealTokens(grantOf(res)).access_token).toBe('fake-access-r2');
     });
 
     it("surfaces Google's reason, e.g. a disabled Drive API, instead of a generic error", async () => {
