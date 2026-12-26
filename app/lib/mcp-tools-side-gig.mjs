@@ -10,21 +10,16 @@ import { saleAmounts, summarizeSideGigTax } from './side-gig-tax.mjs';
  */
 export function handleGetSideGigIncome(state, toolArgs = {}) {
     const ledger = state.sideGigLedger || [];
-    // Apply year filter if specified
-    const filteredLedger =
-        toolArgs.year !== undefined
-            ? ledger.filter((entry) => entry.year === toolArgs.year)
-            : ledger;
     // Apply limit (default 200, max 1000)
-    const limit =
-        toolArgs.limit !== undefined
-            ? Math.min(Math.max(1, Math.floor(toolArgs.limit)), 1000)
-            : filteredLedger.length;
-    const limitedLedger = filteredLedger.slice(0, limit);
-    const truncated = filteredLedger.length > limit;
+    const limit = Math.min(
+        Math.max(1, Math.floor(toolArgs.limit || 200)),
+        1000,
+    );
+    const limitedLedger = ledger.slice(0, limit);
+    const truncated = ledger.length > limit;
     const byPlatform = {};
-    // Totals always cover the whole filtered ledger; only the entries list is capped.
-    for (const entry of filteredLedger) {
+    // Totals always cover the whole ledger; only the entries list is capped.
+    for (const entry of ledger) {
         const platform = entry.category || entry.platform || 'Other';
         if (!byPlatform[platform]) {
             byPlatform[platform] = { count: 0, gross: 0, net: 0 };
@@ -37,11 +32,10 @@ export function handleGetSideGigIncome(state, toolArgs = {}) {
         entries: limitedLedger,
         byPlatform,
         totalNet:
-            Math.round(
-                filteredLedger.reduce((s, e) => s + (e.net || 0), 0) * 100,
-            ) / 100,
-        count: filteredLedger.length,
-        truncated,
+            Math.round(ledger.reduce((s, e) => s + (e.net || 0), 0) * 100) /
+            100,
+        count: ledger.length,
+        ...(truncated ? { truncated: true } : {}),
     };
 }
 
