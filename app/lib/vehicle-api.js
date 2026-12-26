@@ -143,9 +143,10 @@ async function fetchVinAudit(vin, mileage, apiKey) {
         );
     }
     if (!res.ok) {
-        throw Object.assign(new Error(`VinAudit API error (${res.status})`), {
-            status: 502,
-        });
+        throw Object.assign(
+            new Error(`VinAudit API error (${res.status})`),
+            { status: 502 },
+        );
     }
     const data = await res.json();
     if (!data.success) {
@@ -170,6 +171,20 @@ async function fetchVinAudit(vin, mileage, apiKey) {
         citation: 'VinAudit — free tier (100 req/month)',
         note: `Based on ${count ?? '?'} comparable ${vin.slice(0, 3)} listings in the past 90 days. Range: $${(low ?? 0).toLocaleString()} – $${(high ?? 0).toLocaleString()}.`,
     };
+}
+
+async function readReply(response, provider = 'unknown') {
+    try {
+        const json = await response.json();
+        if (json === null || json === undefined) {
+            return {};
+        }
+        return json;
+    } catch (e) {
+        return {
+            error: new Error(`502: ${provider} provider returned invalid JSON`),
+        };
+    }
 }
 
 async function estimateVehicleValue(vehicle) {
@@ -250,4 +265,4 @@ async function estimateVehicleValue(vehicle) {
     };
 }
 
-module.exports = { decodeVin, estimateVehicleValue, estimateDepreciation };
+module.exports = { decodeVin, estimateVehicleValue, estimateDepreciation, readReply };
