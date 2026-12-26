@@ -1,0 +1,19 @@
+# Refresh the journey baselines from the Actions tab: opens a draft PR with the changed PNGs.
+# Contract: nitsuah/.github journeys/STANDARD.md § Refreshing baselines.
+name: Journeys snapshots
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch to refresh
+        default: main
+permissions: {}
+jobs:
+  snapshots:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: nitsuah/.github/.github/workflows/journeys-snapshots.yml@5439f2fd59cc13c8b4aeca147eafd4542e58aefc # main (nitsuah/.github#1026)
+    with:
+      ref: ${{ inputs.ref }}
+      image: mcr.microsoft.com/playwright:v1.66.0-jammy # the same image as journeys.yml
