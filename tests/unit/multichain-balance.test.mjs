@@ -36,11 +36,13 @@ describe('getJson', () => {
         const fetchImpl = fakeFetch({
             json: async () => {
                 throw new SyntaxError('Invalid JSON');
-            }
+            },
         });
-        await expect(getJson('http://example.com', {}, fetchImpl)).rejects.toMatchObject({
+        await expect(
+            getJson('http://example.com', {}, fetchImpl),
+        ).rejects.toMatchObject({
             message: 'Provider returned an unreadable reply',
-            status: 502
+            status: 502,
         });
     });
 
@@ -48,11 +50,13 @@ describe('getJson', () => {
         const fetchImpl = fakeFetch({
             json: async () => {
                 throw new Error('Network error');
-            }
+            },
         });
-        await expect(getJson('http://example.com', {}, fetchImpl)).rejects.toMatchObject({
+        await expect(
+            getJson('http://example.com', {}, fetchImpl),
+        ).rejects.toMatchObject({
             message: 'Provider returned an unreadable reply',
-            status: 502
+            status: 502,
         });
     });
 });
