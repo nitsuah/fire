@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: add a manually run Journeys snapshots workflow that refreshes the journey baselines and opens a draft PR with the changed PNGs.
+- Deps: bump the transitive `hono` package to 4.13.28.
 - Vehicle value: a VIN decode or VinAudit reply that is not JSON now returns a 502 with a plain message, and contract tests cover both providers (#882).
 - Sessions use a named cookie that expires after an hour, and a random signing key when none is configured (development only). The code scan now passes on the full tree.
 - Security: clear Semgrep findings in app and tests — printf-style console arguments, explicit 16-byte AES-GCM tag length on decrypt (stored data unchanged), string-based OAuth result parsing, and documented path-join suppressions where every value is constant.
