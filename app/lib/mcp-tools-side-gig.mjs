@@ -11,16 +11,15 @@ import { saleAmounts, summarizeSideGigTax } from './side-gig-tax.mjs';
 export function handleGetSideGigIncome(state, toolArgs = {}) {
     const ledger = state.sideGigLedger || [];
     // Apply year filter if specified
-    const filteredLedger = toolArgs.year !== undefined
-        ? ledger.filter(entry => entry.year === toolArgs.year)
-        : ledger;
+    const filteredLedger =
+        toolArgs.year !== undefined
+            ? ledger.filter((entry) => entry.year === toolArgs.year)
+            : ledger;
     // Apply limit (default 200, max 1000)
-    const limit = toolArgs.limit !== undefined
-        ? Math.min(
-            Math.max(1, Math.floor(toolArgs.limit)),
-            1000,
-          )
-        : filteredLedger.length;
+    const limit =
+        toolArgs.limit !== undefined
+            ? Math.min(Math.max(1, Math.floor(toolArgs.limit)), 1000)
+            : filteredLedger.length;
     const limitedLedger = filteredLedger.slice(0, limit);
     const truncated = filteredLedger.length > limit;
     const byPlatform = {};
@@ -38,8 +37,9 @@ export function handleGetSideGigIncome(state, toolArgs = {}) {
         entries: limitedLedger,
         byPlatform,
         totalNet:
-            Math.round(filteredLedger.reduce((s, e) => s + (e.net || 0), 0) * 100) /
-            100,
+            Math.round(
+                filteredLedger.reduce((s, e) => s + (e.net || 0), 0) * 100,
+            ) / 100,
         count: filteredLedger.length,
         truncated,
     };
