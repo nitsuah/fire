@@ -131,6 +131,12 @@ function initCspEventDelegation() {
     });
 }
 
+// html-utils.js defines this. The copy in the offline cache may predate that,
+// so keep the positions table rendering, uncoloured, until a reload online.
+if (typeof window.pnlColorStyle !== 'function') {
+    window.pnlColorStyle = () => 'color: var(--text-muted);';
+}
+
 // During an upgrade the offline cache can serve pre-split HTML beside the new
 // scripts. That page has no tag for a file split out since, so fetch it here.
 const SPLIT_SCRIPTS = [

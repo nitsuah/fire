@@ -3,15 +3,12 @@ import vm from 'node:vm';
 import { describe, it, expect } from 'vitest';
 import { pnlColorStyle } from '../../app/lib/finance-core.js';
 
+const read = (rel) =>
+    readFileSync(new URL(`../../app/${rel}`, import.meta.url), 'utf8');
+
 // html-utils.js is a classic browser script, so load it into a bare context.
 const context = vm.createContext({});
-vm.runInContext(
-    readFileSync(
-        new URL('../../app/lib/html-utils.js', import.meta.url),
-        'utf8',
-    ),
-    context,
-);
+vm.runInContext(read('lib/html-utils.js'), context);
 
 describe('browser pnlColorStyle (html-utils.js)', () => {
     it('is a global of the shared script', () => {
@@ -34,11 +31,28 @@ describe('browser pnlColorStyle (html-utils.js)', () => {
         }
     });
 
+    // The service worker falls back to its cache one file at a time, so a new
+    // app.js can run beside an html-utils.js from before the move.
+    it.each([
+        ['a cached html-utils.js without it', '', 'color: var(--text-muted);'],
+        [
+            'the current html-utils.js',
+            read('lib/html-utils.js'),
+            context.pnlColorStyle(20, 50),
+        ],
+    ])('app.js runs beside %s', (_, htmlUtils, expected) => {
+        const page = vm.createContext({
+            document: { addEventListener() {} },
+            FireQuickStartFacts: {},
+        });
+        page.window = page;
+        vm.runInContext(htmlUtils, page);
+        vm.runInContext(read('app.js'), page);
+        expect(page.pnlColorStyle(20, 50)).toBe(expected);
+    });
+
     it('is no longer declared in app.js', () => {
-        const app = readFileSync(
-            new URL('../../app/app.js', import.meta.url),
-            'utf8',
-        );
+        const app = read('app.js');
         expect(app).not.toContain('function pnlColorStyle');
     });
 });
