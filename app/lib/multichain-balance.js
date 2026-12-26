@@ -103,7 +103,9 @@ async function getJson(url, init = {}, fetchImpl = fetch) {
     try {
         return await res.json();
     } catch {
-        throw new Error('Provider returned an unreadable reply');
+        const err = new Error('Provider returned an unreadable reply');
+        err.status = 502;
+        throw err;
     }
 }
 

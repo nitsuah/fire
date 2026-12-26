@@ -17,7 +17,6 @@ const token = (over = {}, value = '1000000') => ({
     },
 });
 
-// Helper: provider returns 200 but with non-JSON body.
 const unreadable = () => ({
     ok: true,
     status: 200,
@@ -32,22 +31,18 @@ const withBadHost = (host) => {
     );
 };
 
-// Fake explorers: per-host native balances/tokens; RPC hosts answer with a
-// hex balance; hosts in `fail` return 503.
 function fakeFetch({ natives = {}, tokens = {}, fail = [] } = {}) {
     return vi.fn(async (url) => {
         const u = String(url);
         const urlObj = new URL(u);
         const host = urlObj.hostname;
         if (fail.includes(host)) return new Response('boom', { status: 503 });
-        // Exact path matching to avoid CodeQL incomplete-url-substring-sanitization
         if (urlObj.pathname.endsWith('/token-balances'))
             return Response.json(tokens[host] || []);
         if (urlObj.pathname.includes('/api/v2/addresses/'))
             return Response.json(
                 natives[host] || { coin_balance: '0', exchange_rate: '2000' },
             );
-        // Exact hostname matching (avoids CodeQL incomplete-url-substring-sanitization)
         if (host === 'query1.finance.yahoo.com' || host === 'finance.yahoo.com')
             return Response.json({
                 chart: { result: [{ meta: { regularMarketPrice: 600 } }] },
@@ -78,10 +73,10 @@ describe('priceToken', () => {
     it('skips spam: scams, unpriced, few holders, absurd values, NFTs', () => {
         expect(mc.priceToken(token({ reputation: 'scam' }))).toBeNull();
         expect(mc.priceToken(token({ exchange_rate: null }))).toBeNull();
-        expect(mc.priceToken(token({ holders_count: '3' }))).toBeNull();
+        expect(mc.priceToken(token({ holders_count: '3' })).toBeNull();
         expect(
-            mc.priceToken(token({ exchange_rate: '1e9' }, '1000000000000')),
-        ).toBeNull();
+            mc.priceToken(token({ exchange_rate: '1e9' }, '1000000000000')).toBeNull();
+        );
         expect(mc.priceToken(token({ type: 'ERC-721' }))).toBeNull();
     });
 });
