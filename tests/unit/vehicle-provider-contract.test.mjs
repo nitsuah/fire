@@ -29,8 +29,14 @@ function stubProviders({ nhtsa = NHTSA_SAMPLE, vinaudit = VINAUDIT_SAMPLE }) {
 
 afterEach(() => {
     vi.unstubAllGlobals();
-    delete process.env.VINAUDIT_API_KEY;
+    vi.unstubAllEnvs();
 });
+
+// Set both, so an inherited VEHICLE_VALUE_PROVIDER cannot skip the lookup.
+function useVinAudit() {
+    vi.stubEnv('VEHICLE_VALUE_PROVIDER', 'vinaudit');
+    vi.stubEnv('VINAUDIT_API_KEY', 'test-key');
+}
 
 describe('NHTSA contract', () => {
     it('maps the recorded reply', async () => {
@@ -67,7 +73,7 @@ describe('NHTSA contract', () => {
 
 describe('VinAudit contract', () => {
     it('maps the recorded reply', async () => {
-        process.env.VINAUDIT_API_KEY = 'test-key';
+        useVinAudit();
         stubProviders({});
         const { market } = await estimateVehicleValue({ vin: VIN });
         expect(market).toMatchObject({
@@ -80,7 +86,7 @@ describe('VinAudit contract', () => {
     });
 
     it('reports an unreadable reply without the upstream text', async () => {
-        process.env.VINAUDIT_API_KEY = 'test-key';
+        useVinAudit();
         stubProviders({ vinaudit: HTML_PAGE });
         const { market } = await estimateVehicleValue({ vin: VIN });
         expect(market).toEqual({
