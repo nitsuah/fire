@@ -368,20 +368,6 @@ function getAggregateNetWorth() {
    Investment Positions Table (Collapsible Account Groups)
    ========================================================================== */
 
-// Returns an inline color style on a continuous red→neutral→green scale.
-function pnlColorStyle(pnlPct, maxAbsPct) {
-    if (maxAbsPct < 0.01 || pnlPct === 0) return 'color: var(--text-muted);';
-    const norm = Math.max(-1, Math.min(1, pnlPct / maxAbsPct));
-    if (norm > 0) {
-        const l = Math.round(65 - norm * 18);
-        const s = Math.round(50 + norm * 21);
-        return `color: hsl(142,${s}%,${l}%);`;
-    }
-    const absN = -norm;
-    const l = Math.round(65 - absN * 18);
-    const s = Math.round(50 + absN * 21);
-    return `color: hsl(0,${s}%,${l}%);`;
-}
 
 function sortPositions(positions) {
     const col = tableSortColumn;

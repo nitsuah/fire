@@ -12,6 +12,21 @@ function escHtml(str) {
         .replace(/'/g, '&#x27;');
 }
 
+// Returns an inline color style on a continuous red→neutral→green scale.
+function pnlColorStyle(pnlPct, maxAbsPct) {
+    if (maxAbsPct < 0.01 || pnlPct === 0) return 'color: var(--text-muted);';
+    const norm = Math.max(-1, Math.min(1, pnlPct / maxAbsPct));
+    if (norm > 0) {
+        const l = Math.round(65 - norm * 18);
+        const s = Math.round(50 + norm * 21);
+        return `color: hsl(142,${s}%,${l}%);`;
+    }
+    const absN = -norm;
+    const l = Math.round(65 - absN * 18);
+    const s = Math.round(50 + absN * 21);
+    return `color: hsl(0,${s}%,${l}%);`;
+}
+
 /* --------------------------------------------------------------------------
    OAuth return binding. Each connect attempt gets its own random nonce, kept
    in sessionStorage and sent to the authorize route, which seals it into the
