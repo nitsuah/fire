@@ -38,7 +38,7 @@ _kokoro = None
 def speak(text, speed):
     """Return mono float32 samples at 24 kHz for one line (cached)."""
     global _kokoro
-    key = hashlib.sha1(f'{VOICE}|{speed}|{text}'.encode()).hexdigest()[:16]
+    key = hashlib.sha256(f'{VOICE}|{speed}|{text}'.encode()).hexdigest()[:16]
     path = f'{CACHE}/{key}.wav'
     if os.path.exists(path):
         s, _ = sf.read(path, dtype='float32')
