@@ -8,6 +8,7 @@ const { DATA_DIR } = require('./db');
 const { encrypt, decrypt } = require('./crypto-utils');
 
 function getTokenFile(provider) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- provider is always a literal id ('ebay', 'etsy', 'plaid', 'stripe') at every call site; no request value reaches it
     return path.join(DATA_DIR, `tokens-${provider}.json`);
 }
 
@@ -22,7 +23,11 @@ function loadTokens(provider) {
         tokens._tokenLastUpdated = lastUpdated;
         return tokens;
     } catch (err) {
-        console.error(`[Sync] Unable to read ${provider} tokens:`, err.message);
+        console.error(
+            '[Sync] Unable to read %s tokens:',
+            provider,
+            err.message,
+        );
         return null;
     }
 }

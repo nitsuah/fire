@@ -32,6 +32,7 @@ function openEnvelope(parsed, key) {
         'aes-256-gcm',
         key,
         Buffer.from(parsed.iv, 'hex'),
+        { authTagLength: 16 },
     );
     decipher.setAuthTag(Buffer.from(parsed.tag, 'hex'));
     let dec = decipher.update(parsed.data, 'hex', 'utf8');
@@ -94,10 +95,12 @@ function listSecretFiles(dataDir, dbDir = dataDir) {
             if (err.code !== 'ENOENT') throw err;
         }
         for (const name of names.filter((n) => re.test(n))) {
+            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- name is a readdir entry matched by TOKEN_FILE_RE or BACKUP_FILE_RE, and dir is the configured data folder or its backups folder; no request value reaches it
             out.push({ name, file: path.join(dir, name) });
         }
     };
     add(dataDir, TOKEN_FILE_RE);
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- dbDir is path.dirname(DB_FILE), a configured path, and 'backups' is a literal; no request value reaches it
     add(path.join(dbDir, 'backups'), BACKUP_FILE_RE);
     return out;
 }
@@ -147,7 +150,8 @@ function applyPlan(plan) {
                 writeAtomic(item.file, item.before);
             } catch (err) {
                 console.error(
-                    `[Rotate] Could not restore ${item.name}:`,
+                    '[Rotate] Could not restore %s:',
+                    item.name,
                     err.message,
                 );
             }

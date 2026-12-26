@@ -184,7 +184,7 @@ function errorResponse(err, fallback, extra = {}) {
     if (err.code === 'gdrive_not_a_backup')
         return json(404, { error: err.message, code: err.code });
     const timedOut = err.name === 'TimeoutError' || err.name === 'AbortError';
-    console.error(`[Backup] ${fallback}:`, err.message);
+    console.error('[Backup] %s:', fallback, err.message);
     // Drive errors carry Google's explanation (see driveError in the lib);
     // anything else stays generic.
     const fromDrive = err.status >= 400 && 'driveReason' in err;

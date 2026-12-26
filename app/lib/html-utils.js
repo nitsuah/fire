@@ -12,6 +12,21 @@ function escHtml(str) {
         .replace(/'/g, '&#x27;');
 }
 
+// Returns an inline color style on a continuous red→neutral→green scale.
+function pnlColorStyle(pnlPct, maxAbsPct) {
+    if (maxAbsPct < 0.01 || pnlPct === 0) return 'color: var(--text-muted);';
+    const norm = Math.max(-1, Math.min(1, pnlPct / maxAbsPct));
+    if (norm > 0) {
+        const l = Math.round(65 - norm * 18);
+        const s = Math.round(50 + norm * 21);
+        return `color: hsl(142,${s}%,${l}%);`;
+    }
+    const absN = -norm;
+    const l = Math.round(65 - absN * 18);
+    const s = Math.round(50 + absN * 21);
+    return `color: hsl(0,${s}%,${l}%);`;
+}
+
 /* --------------------------------------------------------------------------
    OAuth return binding. Each connect attempt gets its own random nonce, kept
    in sessionStorage and sent to the authorize route, which seals it into the
@@ -43,17 +58,34 @@ function oauthStartFlow(pendingKey, authorizeUrl) {
     return true;
 }
 
+// Parses '#<prefix>-(connected|error)=<value>&n=<32 lowercase hex>' with
+// string methods only. Returns { kind, value, nonce } or null.
+function oauthParseHash(hash, prefix) {
+    const head = `#${prefix}-`;
+    if (!hash.startsWith(head)) return null;
+    const rest = hash.slice(head.length);
+    const eq = rest.indexOf('=');
+    if (eq < 0) return null;
+    const kind = rest.slice(0, eq);
+    if (kind !== 'connected' && kind !== 'error') return null;
+    const body = rest.slice(eq + 1);
+    const amp = body.indexOf('&');
+    if (amp < 0 || !body.startsWith('&n=', amp)) return null;
+    const nonce = body.slice(amp + 3);
+    if (!/^[0-9a-f]{32}$/.test(nonce)) return null;
+    return { kind, value: body.slice(0, amp), nonce };
+}
+
 // Consumes the result fragment for `prefix` (e.g. 'etsy'). Returns null when
 // the hash is not an OAuth result for that prefix; otherwise clears the hash
 // and the stored nonce and returns { ok, kind, value }. ok is true only when
 // the echoed nonce matches the stored one.
 function oauthTakeResult(prefix, pendingKey) {
-    const match = (window.location.hash || '').match(
-        new RegExp(`^#${prefix}-(connected|error)=([^&]*)&n=([0-9a-f]{32})$`),
-    );
-    const anyResult = new RegExp(`^#${prefix}-(connected|error)=`).test(
-        window.location.hash || '',
-    );
+    const hash = window.location.hash || '';
+    const match = oauthParseHash(hash, prefix);
+    const anyResult =
+        hash.startsWith(`#${prefix}-connected=`) ||
+        hash.startsWith(`#${prefix}-error=`);
     if (!match && !anyResult) return null;
     history.replaceState(
         null,
@@ -67,19 +99,19 @@ function oauthTakeResult(prefix, pendingKey) {
     } catch {
         expected = null;
     }
-    if (!match || !expected || expected.length !== match[3].length) {
+    if (!match || !expected || expected.length !== match.nonce.length) {
         return { ok: false };
     }
     let diff = 0;
     for (let i = 0; i < expected.length; i++) {
-        diff |= expected.charCodeAt(i) ^ match[3].charCodeAt(i);
+        diff |= expected.charCodeAt(i) ^ match.nonce.charCodeAt(i);
     }
     if (diff !== 0) return { ok: false };
     let value;
     try {
-        value = decodeURIComponent(match[2]);
+        value = decodeURIComponent(match.value);
     } catch {
         return { ok: false };
     }
-    return { ok: true, kind: match[1], value };
+    return { ok: true, kind: match.kind, value };
 }

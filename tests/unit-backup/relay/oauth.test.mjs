@@ -242,7 +242,7 @@ describe('dynamic client registration', () => {
         const w = world();
         const { res, json } = await register(w, {
             redirect_uris: ['http://127.0.0.1:8123/cb', 'http://localhost/cb'],
-            client_name: '  Evil\u0000‮Name\n'.padEnd(300, 'x'),
+            client_name: '  Evil\u0000\u202eName\n'.padEnd(300, 'x'),
         });
         expect(res.status).toBe(201);
         const bad = [

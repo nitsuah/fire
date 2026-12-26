@@ -77,6 +77,7 @@ function decryptToken(raw) {
         'aes-256-gcm',
         key,
         Buffer.from(parsed.iv, 'hex'),
+        { authTagLength: 16 },
     );
     decipher.setAuthTag(Buffer.from(parsed.tag, 'hex'));
     let dec = decipher.update(parsed.data, 'hex', 'utf8');
@@ -346,6 +347,7 @@ function decryptBackup(raw, accountId) {
         'aes-256-gcm',
         key,
         Buffer.from(parsed.iv, 'hex'),
+        { authTagLength: 16 },
     );
     if (bound) decipher.setAAD(backupAad(accountId));
     decipher.setAuthTag(Buffer.from(parsed.tag, 'hex'));
@@ -376,10 +378,12 @@ async function driveError(res, label) {
         /* body unreadable */
     }
     message = String(message).replace(/\s+/g, ' ').trim().slice(0, 300);
-    return Object.assign(
-        new Error(`${label} (${res.status})${message ? `: ${message}` : ''}`),
-        { status: res.status, driveReason: reason },
+    const error = new Error(
+        `${label} (${res.status})${message ? `: ${message}` : ''}`,
     );
+    error.status = res.status;
+    error.driveReason = reason;
+    return error;
 }
 
 async function getOrCreateFolder(token) {

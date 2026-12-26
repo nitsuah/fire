@@ -17,11 +17,14 @@ describe('Unified asset form native module wiring', () => {
             new URL('../../app/index.html', import.meta.url),
             'utf8',
         );
+        // Match whole script elements (open tag through close tag), so a
+        // <template> carrying the same attributes cannot satisfy the check.
         const assetFormTag =
-            '<script type="module" src="lib/managers/asset-form.js"></script>';
-        const appTag = '<script defer src="app.js"></script>';
-        expect(html).toContain(assetFormTag);
-        expect(html).toContain(appTag);
-        expect(html.indexOf(assetFormTag)).toBeLessThan(html.indexOf(appTag));
+            /<\s*script\b[^>]*\btype="module"[^>]*\bsrc="lib\/managers\/asset-form\.js"[^>]*>\s*<\/\s*script\s*>/;
+        const appTag =
+            /<\s*script\b[^>]*\bdefer\b[^>]*\bsrc="app\.js"[^>]*>\s*<\/\s*script\s*>/;
+        expect(html).toMatch(assetFormTag);
+        expect(html).toMatch(appTag);
+        expect(html.search(assetFormTag)).toBeLessThan(html.search(appTag));
     });
 });

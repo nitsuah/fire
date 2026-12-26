@@ -27,7 +27,7 @@ async function fetchAndCacheMetal(metal) {
             source: result.source,
         };
     } catch (err) {
-        console.warn(`[Metals] Failed to fetch ${metal}:`, err.message);
+        console.warn('[Metals] Failed to fetch %s:', metal, err.message);
         if (cached.price !== null) {
             return { price: cached.price, cached: true, stale: true };
         }

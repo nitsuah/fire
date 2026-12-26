@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('crypto');
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
@@ -146,6 +147,7 @@ const syncLimiter = makeRateLimiter(
 
 // ─── App setup ───────────────────────────────────────────────────────────────
 
+// nosemgrep: javascript.express.security.audit.express-check-csurf-middleware-usage.express-check-csurf-middleware-usage -- /api routes need the x-api-key header, which another site cannot send; the SameSite=Lax session only holds OAuth state
 const app = express();
 
 // Caddy (config/Caddyfile) terminates TLS and reverse-proxies to this app
@@ -283,12 +285,22 @@ app.post('/api/sync/stripe/webhook', generalLimiter, async (req, res) => {
     return res.json({ received: true });
 });
 
+// The session only carries OAuth state between authorize and callback. Without a
+// configured secret (development only) each start signs with a fresh random one.
 app.use(
+    // nosemgrep: javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-domain, javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-secure, javascript.express.security.audit.express-cookie-settings.express-cookie-session-no-expires -- without a domain the cookie stays on this host only; secure is on in production, and maxAge sets the expiry
     session({
-        secret: SESSION_SECRET || 'a-very-secret-key',
+        name: 'fire.sid',
+        secret: SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
         resave: false,
         saveUninitialized: false,
-        cookie: { httpOnly: true, sameSite: 'lax', secure: IS_PRODUCTION },
+        cookie: {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: IS_PRODUCTION,
+            path: '/',
+            maxAge: 60 * 60 * 1000,
+        },
     }),
 );
 

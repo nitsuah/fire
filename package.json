@@ -3,6 +3,7 @@
   "version": "1.1.0",
   "description": "Lightweight fire tracker & API server",
   "main": "app/server.js",
+  "type": "module",
   "scripts": {
     "start": "node app/server.js",
     "lint": "eslint . --config config/eslint.config.mjs",

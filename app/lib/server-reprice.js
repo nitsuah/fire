@@ -87,7 +87,7 @@ async function collectLiveQuotes(
         try {
             spots[metal] = await metalSpot(metal);
         } catch (err) {
-            console.warn(`[Reprice] ${metal} spot failed:`, err.message);
+            console.warn('[Reprice] %s spot failed:', metal, err.message);
         }
     }
     for (const a of metalAccounts) {

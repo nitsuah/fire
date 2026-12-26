@@ -63,9 +63,12 @@ router.get('/drive/callback', async (req, res) => {
             (c) =>
                 ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c],
         );
-        return res
-            .status(400)
-            .send(`<p>Google Drive authorization denied: ${safeError}</p>`);
+        return (
+            res
+                .status(400)
+                // nosemgrep: javascript.express.security.injection.raw-html-format.raw-html-format -- safeError is HTML-escaped above and used only as text content
+                .send(`<p>Google Drive authorization denied: ${safeError}</p>`)
+        );
     }
     if (!code || typeof code !== 'string') {
         return res.status(400).send('<p>Missing authorization code.</p>');
@@ -162,7 +165,9 @@ router.post('/drive/restore', async (req, res) => {
             for (const key of Object.keys(state)) {
                 delete state[key];
             }
-            Object.assign(state, restored);
+            for (const [key, value] of Object.entries(restored)) {
+                if (key !== '__proto__') state[key] = value;
+            }
         });
         if (!ok)
             return res

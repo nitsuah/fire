@@ -35,3 +35,6 @@ b8bfc65ff23228285d3fa1f4ee559d6e5ef5cab5:tests/unit/relay/relay-hygiene.test.mjs
 c9b0d588dc1e02bc8a3b94f73f8153a898bc5104:tests/unit/bridge-protocol.vectors.json:generic-api-key:22
 d17380a9e17ac63ac62e8cb137945e25ebaec8be:tests/unit/health.test.js:generic-api-key:27
 ee91b9ee36ac8271a6a16924970d513791e8c8dc:app/lib/privacy.js:generic-api-key:5
+44959b53141c7d334695e94aea745f673547a1c8:tests/unit/bridge-protocol.vectors.json:generic-api-key:22
+de1bc5c46e9f394b7a0de8949526a218ea900455:tests/unit/bridge-protocol.vectors.json:generic-api-key:22
+c7470cb2be698f31a7e63ebd8f6316e3b6b10c00:tests/unit/bridge-protocol.vectors.json:generic-api-key:22

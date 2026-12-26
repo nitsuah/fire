@@ -295,7 +295,7 @@ async function logCalculatorSale(platform, r) {
         // Remove only this sale: another one may have been logged while
         // this save was in flight.
         state.sideGigLedger = state.sideGigLedger.filter((e) => e !== sale);
-        console.error(`Failed to save ${platform} sale:`, err);
+        console.error('Failed to save %s sale:', platform, err);
         showSideGigToast(`Could not save the ${platform} sale.`, 'error');
         return;
     }

@@ -37,6 +37,7 @@ function decrypt(text) {
         ALGORITHM,
         KEY,
         Buffer.from(iv, 'hex'),
+        { authTagLength: 16 },
     );
     decipher.setAuthTag(Buffer.from(authTag, 'hex'));
     let decrypted = decipher.update(encrypted, 'hex', 'utf8');
