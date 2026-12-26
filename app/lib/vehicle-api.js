@@ -2,6 +2,21 @@
 
 const NHTSA_BASE = 'https://vpic.nhtsa.dot.gov/api/vehicles';
 
+// Reads a provider reply as JSON. An unreadable body is a 502, and the
+// upstream text stays out of the message.
+async function readReply(res, provider) {
+    try {
+        return (await res.json()) ?? {};
+    } catch (e) {
+        throw Object.assign(
+            new Error(`${provider} returned an unreadable reply`, {
+                cause: e,
+            }),
+            { status: 502 },
+        );
+    }
+}
+
 async function decodeVin(vin) {
     if (!vin || typeof vin !== 'string') {
         throw Object.assign(new Error('VIN is required'), { status: 400 });
@@ -38,7 +53,7 @@ async function decodeVin(vin) {
             { status: 502 },
         );
     }
-    const data = await res.json();
+    const data = await readReply(res, 'NHTSA');
     const result = data.Results?.[0];
     if (!result) {
         throw Object.assign(new Error('No NHTSA decode result returned'), {
@@ -147,7 +162,7 @@ async function fetchVinAudit(vin, mileage, apiKey) {
             status: 502,
         });
     }
-    const data = await res.json();
+    const data = await readReply(res, 'VinAudit');
     if (!data.success) {
         throw Object.assign(
             new Error(`VinAudit: ${data.error || 'no market data found'}`),
