@@ -60,9 +60,6 @@ async function decodeVin(vin) {
 
 const MIN_VEHICLE_YEAR = 1886; // first production automobile
 
-// Standard automotive depreciation curve (industry consensus):
-// Year 1: -20%, Year 2: -15%, Years 3–5: -12%/yr, Years 6–10: -8%/yr, 10+: -5%/yr
-// Mileage: deduct 1% per 10k miles above average (12k/yr), cap ±15%.
 function estimateDepreciation(vehicleYear, purchasePrice, mileage, condition) {
     if (!purchasePrice || purchasePrice <= 0) return null;
     // Strict: "2020abc" or 2020.7 must not be silently truncated to 2020.
@@ -176,13 +173,21 @@ async function fetchVinAudit(vin, mileage, apiKey) {
 async function readReply(response, provider = 'unknown') {
     try {
         const json = await response.json();
+        const actualProvider = response.provider ?? provider;
         if (json === null || json === undefined) {
-            return {};
+            if (actualProvider === 'unknown') {
+                return {};
+            } else {
+                return {
+                    error: new Error(`502: ${actualProvider} provider returned invalid JSON`),
+                };
+            }
         }
         return json;
     } catch (e) {
+        const actualProvider = response.provider ?? provider;
         return {
-            error: new Error(`502: ${provider} provider returned invalid JSON`),
+            error: new Error(`502: ${actualProvider} provider returned invalid JSON`),
         };
     }
 }

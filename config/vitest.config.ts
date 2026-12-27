@@ -5,8 +5,8 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: [
-      'app/**/*.test.{js,ts,mjs}',
-      'tests/**/*.test.{js,ts,mjs}',
+      'app/**/*.test.{js,ts,mjs,cjs}',
+      'tests/**/*.test.{js,ts,mjs,cjs}',
     ],
     coverage: {
       provider: 'v8',
