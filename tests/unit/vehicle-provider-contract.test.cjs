@@ -1,4 +1,4 @@
-import { readReply } from '../../app/lib/vehicle-api.js';
+const { readReply } = require('../../app/lib/vehicle-api.js');
 
 describe('readReply helper', () => {
   test('parses valid JSON response', async () => {
