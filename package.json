@@ -15,7 +15,7 @@
     "capture:screenshots": "DOCS_SCREENSHOTS=docs/screenshots playwright test --config config/playwright.journeys.config.js --ignore-snapshots --retries 0"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "ethers": "^6.13.0",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
