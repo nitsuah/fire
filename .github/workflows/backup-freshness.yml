@@ -1,0 +1,32 @@
+name: Backup freshness
+
+# Fails (and GitHub emails the owner) when the newest file in the Drive
+# folder fire-tracker-backups is older than MAX_AGE_DAYS. Reads metadata only;
+# never downloads or decrypts a backup. Until the three Drive secrets are set
+# it only warns, so it does not go red every day.
+on:
+    schedule:
+        - cron: '23 13 * * *' # daily, 13:23 UTC (8:23 AM ET)
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    freshness:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 22
+            - run: node scripts/check-backup-freshness.mjs
+              env:
+                  MAX_AGE_DAYS: '3'
+                  GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+                  GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+                  GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+                  GDRIVE_BACKUP_FOLDER_ID: ${{ vars.GDRIVE_BACKUP_FOLDER_ID }}
