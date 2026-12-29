@@ -5,6 +5,7 @@ const { test, expect } = require('@playwright/test');
 const SPLIT = [
     'lib/projections-controls.js',
     'lib/tables/diversification-tips.js',
+    'lib/managers/settings.js',
 ];
 
 // The offline cache can answer a navigation with pre-split HTML while the new
@@ -50,6 +51,10 @@ test('pre-split HTML with the new scripts still starts', async ({ page }) => {
     });
     expect(usable.length).toBeGreaterThan(0);
     expect(usable).not.toContain(false);
+    // notifications.js owns this handler; a late split script must not take it.
+    expect(
+        await page.evaluate(() => String(window.requestNotificationPermission)),
+    ).toContain('_updateNotifUI');
     expect(errors).toEqual([]);
 });
 
@@ -188,6 +193,14 @@ for (const arrives of SPLIT) {
             };
         });
 
+        // Opened before settings.js lands, so its fields are still unfilled.
+        const age = page.locator('#default-current-age');
+        if (arrives.endsWith('settings.js')) {
+            await age.evaluate((input) => (input.value = ''));
+            await page.locator('#btn-tab-settings').dispatchEvent('click');
+            await expect(age).toHaveValue('');
+        }
+
         release();
         await expect
             .poll(() => page.evaluate(() => window.__refreshes))
@@ -198,9 +211,13 @@ for (const arrives of SPLIT) {
                 page.locator('[data-mitigation]:not([disabled])').first(),
             ).toBeAttached();
         } else {
-            expect(await page.evaluate(() => typeof DIVERSIFICATION_TIPS)).toBe(
-                'object',
-            );
+            const loaded = arrives.endsWith('settings.js')
+                ? () => typeof window.loadSettingsTab === 'function'
+                : () => typeof DIVERSIFICATION_TIPS === 'object';
+            expect(await page.evaluate(loaded)).toBe(true);
+            if (arrives.endsWith('settings.js')) {
+                await expect(age).not.toHaveValue('');
+            }
             await expect(presets).toHaveCount(0);
         }
         expect(errors).toEqual([]);
@@ -253,7 +270,11 @@ test('late recovery waits for an edit in progress to end', async ({ page }) => {
     });
 
     release();
-    await page.waitForFunction(() => typeof DIVERSIFICATION_TIPS === 'object');
+    await page.waitForFunction(
+        () =>
+            typeof DIVERSIFICATION_TIPS === 'object' &&
+            typeof window.loadSettingsTab === 'function',
+    );
     await page.waitForTimeout(2500);
     expect(await page.evaluate(() => window.__refreshes)).toBe(0);
     await expect(page.locator('#proj-settings-presets button')).toHaveCount(0);
@@ -267,5 +288,53 @@ test('late recovery waits for an edit in progress to end', async ({ page }) => {
     await expect(
         page.locator('#proj-settings-presets button').first(),
     ).toBeAttached();
+    expect(errors).toEqual([]);
+});
+
+test('late settings fields are filled during an edit', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    let release;
+    const released = new Promise((resolve) => {
+        release = resolve;
+    });
+    await page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            let body = await response.text();
+            for (const src of SPLIT) {
+                body = body.replace(`<script defer src="${src}"></script>`, '');
+            }
+            await route.fulfill({ response, body });
+        },
+    );
+    await page.route(
+        (url) => SPLIT.includes(url.pathname.slice(1)),
+        async (route) => {
+            await released;
+            await route.continue();
+        },
+    );
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const age = page.locator('#default-current-age');
+    await expect(async () => {
+        await page.locator('#btn-tab-settings').dispatchEvent('click');
+        await expect(page.locator('#tab-settings')).toHaveClass(/active/, {
+            timeout: 500,
+        });
+    }).toPass({ timeout: 15000 });
+    await age.evaluate((input) => (input.value = ''));
+    // An edit in progress holds the rest of the late recovery back.
+    await page.evaluate(() => {
+        const input = document.createElement('input');
+        input.id = 'edit-in-progress';
+        document.body.appendChild(input);
+        input.focus();
+    });
+
+    release();
+    await expect(age).not.toHaveValue('');
+    await expect(page.locator('#edit-in-progress')).toBeFocused();
     expect(errors).toEqual([]);
 });
