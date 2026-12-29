@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: bump the Playwright image pins to v1.66.1 to match @playwright/test 1.66.1.
+=======
 - Docs: add screenshots for Net-Worth History and Quick Start Hub, captured by the first-visit journey (#710).
 - CI: add a manually run Journeys snapshots workflow that refreshes the journey baselines and opens a draft PR with the changed PNGs.
 - Deps: bump the transitive `hono` package to 4.13.28.
