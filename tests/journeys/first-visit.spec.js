@@ -1,11 +1,13 @@
 // @ts-check
-const { test, expect, step, settle } = require('./fire');
+const { test, expect, step, settle, SEED } = require('./fire');
 
 test(
     'first visit: accept the privacy terms and see my net worth',
     {
         tag: [
             '@feature:privacy-modal',
+            '@feature:quick-start-hub',
+            '@feature:net-worth-history',
             '@feature:header-summary-bar',
             '@feature:asset-allocation-drill-down',
             '@feature:cd-tracker',
@@ -99,5 +101,36 @@ test(
             },
             { docs: 'asset-allocation-drill-down' },
         );
+
+        // Documentation stills only; no visual baseline of their own.
+        // POST /api/state ignores netWorthHistory (the server owns it), so
+        // serve the demo's year of history to this page alone.
+        await page.route('**/api/state', async (route) => {
+            if (route.request().method() !== 'GET') return route.fallback();
+            const response = await route.fetch();
+            const json = await response.json();
+            json.netWorthHistory = SEED.netWorthHistory;
+            await route.fulfill({ response, json });
+        });
+        await page.reload();
+        await settle(page);
+        // Off the compact bar, so its tooltip is not over the card.
+        await page.mouse.move(700, 890);
+        for (const [docs, card] of [
+            ['quick-start-hub', '#quick-start-card'],
+            ['net-worth-history', '#dash-card-nw-history'],
+        ]) {
+            const target = page.locator(card);
+            await step(
+                page,
+                `view ${docs}`,
+                async () => {
+                    await target.scrollIntoViewIfNeeded();
+                    await expect(page.locator('#alloc-tooltip')).toBeHidden();
+                    await expect(target).toBeVisible();
+                },
+                { screenshot: false, target, docs },
+            );
+        }
     },
 );
