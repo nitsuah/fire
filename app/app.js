@@ -226,7 +226,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Finish what each late split script missed, without waiting for the other.
     late?.loads.forEach((load) =>
-        load.then(() =>
+        load.then(() => {
+            // Settings may have been opened before its script arrived. Fill its
+            // fields at once, even mid-edit: its save handlers are now live, and
+            // a change made to unfilled controls would overwrite what is saved.
+            if (
+                !settingsReady &&
+                typeof window.loadSettingsTab === 'function'
+            ) {
+                settingsReady = true;
+                const tab = document.getElementById('tab-settings');
+                if (tab?.classList.contains('active')) window.loadSettingsTab();
+            }
             whenNotEditing(() => {
                 if (
                     !controlsReady &&
@@ -235,19 +246,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     controlsReady = true;
                     initProjectionsManager();
                 }
-                // Settings may have been opened before its script arrived.
-                if (
-                    !settingsReady &&
-                    typeof window.loadSettingsTab === 'function'
-                ) {
-                    settingsReady = true;
-                    const tab = document.getElementById('tab-settings');
-                    if (tab?.classList.contains('active'))
-                        window.loadSettingsTab();
-                }
                 refreshAllUI();
-            }),
-        ),
+            });
+        }),
     );
 });
 

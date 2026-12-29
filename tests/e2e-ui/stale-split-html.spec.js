@@ -290,3 +290,51 @@ test('late recovery waits for an edit in progress to end', async ({ page }) => {
     ).toBeAttached();
     expect(errors).toEqual([]);
 });
+
+test('late settings fields are filled during an edit', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    let release;
+    const released = new Promise((resolve) => {
+        release = resolve;
+    });
+    await page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            let body = await response.text();
+            for (const src of SPLIT) {
+                body = body.replace(`<script defer src="${src}"></script>`, '');
+            }
+            await route.fulfill({ response, body });
+        },
+    );
+    await page.route(
+        (url) => SPLIT.includes(url.pathname.slice(1)),
+        async (route) => {
+            await released;
+            await route.continue();
+        },
+    );
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const age = page.locator('#default-current-age');
+    await expect(async () => {
+        await page.locator('#btn-tab-settings').dispatchEvent('click');
+        await expect(page.locator('#tab-settings')).toHaveClass(/active/, {
+            timeout: 500,
+        });
+    }).toPass({ timeout: 15000 });
+    await age.evaluate((input) => (input.value = ''));
+    // An edit in progress holds the rest of the late recovery back.
+    await page.evaluate(() => {
+        const input = document.createElement('input');
+        input.id = 'edit-in-progress';
+        document.body.appendChild(input);
+        input.focus();
+    });
+
+    release();
+    await expect(age).not.toHaveValue('');
+    await expect(page.locator('#edit-in-progress')).toBeFocused();
+    expect(errors).toEqual([]);
+});
