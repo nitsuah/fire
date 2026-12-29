@@ -12,6 +12,9 @@ services:
     # (OAuth redirect callbacks for eBay/Google Drive are configured against
     # this URL — see README.md/.env.example/docs/integrations.md — so fully
     # unpublishing the port would break those without a docs+config update).
+    # Start as root only so the entrypoint can drop to the project folder's
+    # owner (see config/docker-entrypoint.sh); the app does not run as root.
+    user: root
     ports:
       - "127.0.0.1:3001:3001"
     volumes:
