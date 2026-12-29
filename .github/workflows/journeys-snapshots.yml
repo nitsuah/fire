@@ -16,4 +16,4 @@ jobs:
     uses: nitsuah/.github/.github/workflows/journeys-snapshots.yml@5439f2fd59cc13c8b4aeca147eafd4542e58aefc # main (nitsuah/.github#1026)
     with:
       ref: ${{ inputs.ref }}
-      image: mcr.microsoft.com/playwright:v1.66.0-jammy # the same image as journeys.yml
+      image: mcr.microsoft.com/playwright:v1.66.1-jammy # the same image as journeys.yml
