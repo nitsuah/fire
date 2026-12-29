@@ -269,7 +269,9 @@
       "id": "net-worth-history",
       "title": "Net-Worth History",
       "category": "Net Worth Tracking",
-      "screenshots": [],
+      "screenshots": [
+        "docs/screenshots/net-worth-history.png"
+      ],
       "spots": []
     },
     {
@@ -808,7 +810,9 @@
       "id": "quick-start-hub",
       "title": "Quick Start Hub",
       "category": "Dashboard & UX",
-      "screenshots": [],
+      "screenshots": [
+        "docs/screenshots/quick-start-hub.png"
+      ],
       "spots": []
     },
     {
