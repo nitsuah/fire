@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - Docker: the app no longer runs as root. The image runs as `node`, and Compose switches to the project folder's owner so `data/` stays writable (#893).
+- Docs: add screenshots for Net-Worth History and Quick Start Hub, captured by the first-visit journey (#710).
 - CI: add a manually run Journeys snapshots workflow that refreshes the journey baselines and opens a draft PR with the changed PNGs.
 - Deps: bump the transitive `hono` package to 4.13.28.
 - Vehicle value: a VIN decode or VinAudit reply that is not JSON now returns a 502 with a plain message, and contract tests cover both providers (#882).
@@ -20,9 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - CI: add `.gitleaksignore` with reviewed fingerprints for 27 history findings that are test fixtures or a localStorage key name, so the full-history Gitleaks scan on main passes.
 - Test: split `tests/unit/cointracker-connector.test.mjs` (991 lines) into `cointracker-connector.test.mjs` and `cointracker-connector-handlers.test.mjs`; the tests are moved unchanged (#840).
+- Refactor (#788): move the optional model call of `scripts/fin-checkin.mjs` into `scripts/fin-checkin-model.mjs`; exports and behaviour are unchanged.
 - Test: split `tests/unit/mcp-tools.test.mjs` (968 lines) into `mcp-tools.test.mjs` and `mcp-tools-paging.test.mjs`; the tests are moved unchanged (#840).
 - Refactor (#851): move the mitigation table out of `app/lib/chaos-events.js` (705 lines) into `app/lib/chaos-mitigations.js`. No behavior change.
 - Refactor (#849): move the category lookup tables out of `app/lib/finance-parsing.js` (669 lines) into `app/lib/finance-category-maps.js`. No behavior change.
+- Refactor (#788): move the field names and value readers of `app/lib/cointracker-normalize.js` into `app/lib/cointracker-fields.js`; exports and behaviour are unchanged.
 - Refactor (#847): split `app/lib/chaos-catalog.js` (752 lines) into two data files; housing, auto, windfall, legal and follow-up events now live in `chaos-catalog-life.js`. No behavior change.
 - Revert the app.js split into five modules (#843); it turned main CI red. The split will return once the e2e suite passes with it.
 - Refactor (#842): split `app/mcp-tools.mjs` (734 lines) into focused modules: `mcp-tools-financial.mjs` (fire_status_summary, get_net_worth, get_accounts, get_portfolio, get_cds, get_upcoming_events, get_expenses, get_insurances, get_projection_settings), `mcp-tools-side-gig.mjs` (get_side_gig_income, get_side_gig_tax_summary), `mcp-tools-risk.mjs` (get_concentration_risk, simulate_rebalance, get_swr_sensitivity, get_diversification_score), `mcp-tools-transactions.mjs` (get_transactions, get_recurring_charges, get_emergency_runway, get_net_worth_trend), `mcp-tools-crypto.mjs` (get_wallets), `mcp-tools-helpers.mjs` (pagingFingerprint, MAX_PAGE_SIZE). Original `mcp-tools.mjs` becomes a thin re-export layer. All existing MCP tool tests pass.
