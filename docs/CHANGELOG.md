@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Docker: the app no longer runs as root. The image runs as `node`, and Compose switches to the project folder's owner so `data/` stays writable (#893).
 - CI: add a manually run Journeys snapshots workflow that refreshes the journey baselines and opens a draft PR with the changed PNGs.
 - Deps: bump the transitive `hono` package to 4.13.28.
 - Vehicle value: a VIN decode or VinAudit reply that is not JSON now returns a 502 with a plain message, and contract tests cover both providers (#882).
