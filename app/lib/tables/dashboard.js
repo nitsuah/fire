@@ -109,6 +109,11 @@ function renderDashboardSummary() {
         text.textContent = `Charts and totals still use example figures for ${new Intl.ListFormat('en-US').format(groups)}.`;
 }
 
+// A cached pre-split app.js calls these without checking. Stand-ins keep it
+// starting when compact-fire-bar.js is absent; that file replaces them.
+window.initCompactFireBar ??= () => {};
+window.initCompactBarPlacement ??= () => {};
+
 // Retirement Growth Path expander: full-width (wide screens) and taller.
 function initGrowthSizeControls() {
     const card = document.getElementById('dash-card-growth');

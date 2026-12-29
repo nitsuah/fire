@@ -154,7 +154,7 @@ const SPLIT_SCRIPTS = [
     },
     {
         src: 'lib/tables/compact-fire-bar.js',
-        loaded: () => typeof window.initCompactBarPlacement === 'function',
+        loaded: () => window.compactFireBarReady === true,
     },
 ];
 
@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let settingsReady = typeof window.loadSettingsTab === 'function';
     initProjectionsManager();
     initCashFlowToggles();
-    let barReady = typeof window.initCompactBarPlacement === 'function';
+    let barReady = window.compactFireBarReady === true;
     if (barReady) startCompactFireBar();
     initHustleAccelerators();
     initGrowthSizeControls();
@@ -248,8 +248,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (tab?.classList.contains('active')) window.loadSettingsTab();
             }
             if (
-                !barReady &&
-                typeof window.initCompactBarPlacement === 'function'
+                !barReady && window.compactFireBarReady === true
             ) {
                 barReady = true;
                 startCompactFireBar();

@@ -139,3 +139,5 @@ window.initCompactBarPlacement = initCompactBarPlacement;
 // app.js checks these before starting the bar.
 window.renderCompactFireBar = renderCompactFireBar;
 window.initCompactFireBar = initCompactFireBar;
+// dashboard.js has stand-ins of the same names, so app.js checks this instead.
+window.compactFireBarReady = true;
