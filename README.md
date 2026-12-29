@@ -86,6 +86,11 @@ The root `compose.yaml` names the project `fire` and includes
 starts just the app, and the longer `docker compose -f config/docker-compose.yml …`
 form still works.
 
+The app runs as the owner of the project folder, so `data/` stays writable and
+is yours. Compose starts the container as root only long enough to switch users
+(`config/docker-entrypoint.sh`); on a root-owned checkout it stays root and logs
+why. The image on its own runs as the unprivileged `node` user.
+
 Open **http://localhost:3001** (plain HTTP) or **https://localhost** (via the
 bundled Caddy reverse proxy — see [HTTPS via Caddy](#https-via-caddy) below)
 in your browser.
