@@ -78,6 +78,7 @@ const SHELL_ASSETS = [
     '/lib/managers/cds.js',
     '/lib/managers/real-estate.js',
     '/lib/managers/vehicles.js',
+    '/lib/managers/settings.js',
     '/lib/managers/asset-form.js',
     '/lib/css/base.css',
     '/lib/css/components.css',

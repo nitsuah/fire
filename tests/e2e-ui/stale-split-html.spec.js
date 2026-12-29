@@ -5,6 +5,7 @@ const { test, expect } = require('@playwright/test');
 const SPLIT = [
     'lib/projections-controls.js',
     'lib/tables/diversification-tips.js',
+    'lib/managers/settings.js',
 ];
 
 // The offline cache can answer a navigation with pre-split HTML while the new
@@ -198,9 +199,10 @@ for (const arrives of SPLIT) {
                 page.locator('[data-mitigation]:not([disabled])').first(),
             ).toBeAttached();
         } else {
-            expect(await page.evaluate(() => typeof DIVERSIFICATION_TIPS)).toBe(
-                'object',
-            );
+            const loaded = arrives.endsWith('settings.js')
+                ? () => typeof window.loadSettingsTab === 'function'
+                : () => typeof DIVERSIFICATION_TIPS === 'object';
+            expect(await page.evaluate(loaded)).toBe(true);
             await expect(presets).toHaveCount(0);
         }
         expect(errors).toEqual([]);
@@ -253,7 +255,11 @@ test('late recovery waits for an edit in progress to end', async ({ page }) => {
     });
 
     release();
-    await page.waitForFunction(() => typeof DIVERSIFICATION_TIPS === 'object');
+    await page.waitForFunction(
+        () =>
+            typeof DIVERSIFICATION_TIPS === 'object' &&
+            typeof window.loadSettingsTab === 'function',
+    );
     await page.waitForTimeout(2500);
     expect(await page.evaluate(() => window.__refreshes)).toBe(0);
     await expect(page.locator('#proj-settings-presets button')).toHaveCount(0);
