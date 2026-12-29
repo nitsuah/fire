@@ -1,5 +1,5 @@
 # Bugs
 
-> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/fire](https://github.com/nitsuah/fire/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-28 by [the nightly journey run](https://github.com/nitsuah/fire/actions/runs/52247633803).
+> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/fire](https://github.com/nitsuah/fire/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-29 by [the nightly journey run](https://github.com/nitsuah/fire/actions/runs/52472414809).
 
 No open bot issues. 🎉
