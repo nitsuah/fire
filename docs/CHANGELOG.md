@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: add a daily Backup freshness workflow that fails when the newest Google Drive backup is more than 3 days old; it only warns until the Drive secrets are set (#936).
 - Refactor: move the Settings tab functions from `app.js` into `app/lib/managers/settings.js`; no behavior change (#788).
 - Fix (#930): the holdings CSV quotes text fields and the import reads quoted records, so a name with a comma, quote or line break keeps its columns. Older unquoted files still import.
 - Docker: the app no longer runs as root. The image runs as `node`, and Compose switches to the project folder's owner so `data/` stays writable (#893).
