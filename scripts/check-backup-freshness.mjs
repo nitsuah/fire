@@ -67,6 +67,9 @@ async function drive(token, q, orderBy) {
 
 const token = await accessToken();
 let folderId = GDRIVE_BACKUP_FOLDER_ID;
+if (folderId && !/^[A-Za-z0-9_-]+$/.test(folderId)) {
+    fail('GDRIVE_BACKUP_FOLDER_ID is not a Drive folder id');
+}
 if (!folderId) {
     const [folder] = await drive(
         token,
