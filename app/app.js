@@ -207,6 +207,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (typeof initGDriveBackup === 'function') initGDriveBackup();
     // False when this call reached the stand-in in projections.js.
     let controlsReady = typeof window.toggleMitigation === 'function';
+    let settingsReady = typeof window.loadSettingsTab === 'function';
     initProjectionsManager();
     initCashFlowToggles();
     initCompactFireBar();
@@ -233,6 +234,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ) {
                     controlsReady = true;
                     initProjectionsManager();
+                }
+                // Settings may have been opened before its script arrived.
+                if (
+                    !settingsReady &&
+                    typeof window.loadSettingsTab === 'function'
+                ) {
+                    settingsReady = true;
+                    const tab = document.getElementById('tab-settings');
+                    if (tab?.classList.contains('active'))
+                        window.loadSettingsTab();
                 }
                 refreshAllUI();
             }),

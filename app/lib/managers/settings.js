@@ -88,21 +88,6 @@ function updateNotificationStatusDisplay() {
     }
 }
 
-async function requestNotificationPermission() {
-    if (!('Notification' in window)) {
-        alert('This browser does not support notifications.');
-        return;
-    }
-    const perm = await Notification.requestPermission();
-    updateNotificationStatusDisplay();
-    if (perm === 'granted') {
-        new Notification('fire', {
-            body: "Notifications enabled! You'll receive alerts for FIRE milestones and CD maturities.",
-            icon: '/icon.svg',
-        });
-    }
-}
-
 // Data Export/Import
 function exportFullState() {
     const dataStr =

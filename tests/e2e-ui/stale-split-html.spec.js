@@ -51,6 +51,10 @@ test('pre-split HTML with the new scripts still starts', async ({ page }) => {
     });
     expect(usable.length).toBeGreaterThan(0);
     expect(usable).not.toContain(false);
+    // notifications.js owns this handler; a late split script must not take it.
+    expect(
+        await page.evaluate(() => String(window.requestNotificationPermission)),
+    ).toContain('_updateNotifUI');
     expect(errors).toEqual([]);
 });
 
@@ -189,6 +193,14 @@ for (const arrives of SPLIT) {
             };
         });
 
+        // Opened before settings.js lands, so its fields are still unfilled.
+        const age = page.locator('#default-current-age');
+        if (arrives.endsWith('settings.js')) {
+            await age.evaluate((input) => (input.value = ''));
+            await page.locator('#btn-tab-settings').dispatchEvent('click');
+            await expect(age).toHaveValue('');
+        }
+
         release();
         await expect
             .poll(() => page.evaluate(() => window.__refreshes))
@@ -203,6 +215,9 @@ for (const arrives of SPLIT) {
                 ? () => typeof window.loadSettingsTab === 'function'
                 : () => typeof DIVERSIFICATION_TIPS === 'object';
             expect(await page.evaluate(loaded)).toBe(true);
+            if (arrives.endsWith('settings.js')) {
+                await expect(age).not.toHaveValue('');
+            }
             await expect(presets).toHaveCount(0);
         }
         expect(errors).toEqual([]);
