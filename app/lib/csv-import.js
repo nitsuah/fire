@@ -144,14 +144,17 @@ function processCSVFile(file) {
     reader.readAsText(file);
 }
 
-function parseCSVText(text) {
+// quoteAtFieldStartOnly keeps a stray quote inside an unquoted field as text.
+function parseCSVText(text, { quoteAtFieldStartOnly = false } = {}) {
     let lines = [];
     let row = [''];
     let inQuotes = false;
     for (let i = 0; i < text.length; i++) {
         let c = text[i];
         let next = text[i + 1];
-        if (c === '"') {
+        const literalQuote =
+            quoteAtFieldStartOnly && !inQuotes && row[row.length - 1] !== '';
+        if (c === '"' && !literalQuote) {
             if (inQuotes && next === '"') {
                 row[row.length - 1] += '"';
                 i++;
