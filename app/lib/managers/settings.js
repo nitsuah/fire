@@ -111,30 +111,32 @@ function exportFullState() {
 }
 
 function exportCSV() {
-    // Export holdings as CSV
+    // Export holdings as CSV. Text fields are always quoted, so a comma, quote
+    // or line break in a name stays inside its column.
+    const q = (text) => `"${String(text ?? '').replace(/"/g, '""')}"`;
     let csv = 'Type,Name,Value,Cost Basis,P&L,Account\n';
     state.customAccounts.forEach((acc) => {
-        csv += `${acc.type},${acc.name || ''},${acc.value},${acc.costBasis || 0},${acc.value - (acc.costBasis || 0)},${acc.account || ''}\n`;
+        csv += `${q(acc.type)},${q(acc.name || '')},${acc.value},${acc.costBasis || 0},${acc.value - (acc.costBasis || 0)},${q(acc.account || '')}\n`;
     });
     state.importedPositions.forEach((pos) => {
-        csv += `Position,${pos.symbol},${pos.value},${pos.costBasis || 0},${pos.pnlDollar || 0},${pos.account || ''}\n`;
+        csv += `Position,${q(pos.symbol)},${pos.value},${pos.costBasis || 0},${pos.pnlDollar || 0},${q(pos.account || '')}\n`;
     });
     state.cds.forEach((cd) => {
-        csv += `CD,${cd.bank},${cd.principal},${cd.principal},0,${cd.bank}\n`;
+        csv += `CD,${q(cd.bank)},${cd.principal},${cd.principal},0,${q(cd.bank)}\n`;
     });
     state.realEstate.forEach((re) => {
         const equity = Math.max(
             0,
             (re.marketValue || 0) - (re.mortgageBalance || 0),
         );
-        csv += `Real Estate,${re.address || re.type},${re.marketValue},${re.purchasePrice || 0},${equity - (re.purchasePrice || 0)},${re.type}\n`;
+        csv += `Real Estate,${q(re.address || re.type)},${re.marketValue},${re.purchasePrice || 0},${equity - (re.purchasePrice || 0)},${q(re.type)}\n`;
     });
     state.vehicles.forEach((v) => {
         const equity = Math.max(
             0,
             (v.currentValue || 0) - (v.loanBalance || 0),
         );
-        csv += `Vehicle,${v.year} ${v.make} ${v.model},${v.currentValue},${v.purchasePrice || 0},${equity - (v.purchasePrice || 0)},${v.type || ''}\n`;
+        csv += `Vehicle,${q(`${v.year} ${v.make} ${v.model}`)},${v.currentValue},${v.purchasePrice || 0},${equity - (v.purchasePrice || 0)},${q(v.type || '')}\n`;
     });
 
     const dataStr = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
@@ -181,16 +183,17 @@ function importCSV(event) {
     reader.onload = async (e) => {
         try {
             const text = e.target.result;
-            const lines = text.trim().split('\n');
-            if (lines.length < 2) {
+            const rows = parseCSVText(text.trim(), {
+                quoteAtFieldStartOnly: true,
+            });
+            if (rows.length < 2) {
                 alert('CSV file appears empty or invalid.');
                 return;
             }
             // Simple CSV import - assumes headers: Type,Name,Value,Cost Basis,P&L,Account
             let imported = 0;
-            for (let i = 1; i < lines.length; i++) {
-                const [type, name, value, costBasis, pnl, account] =
-                    lines[i].split(',');
+            for (let i = 1; i < rows.length; i++) {
+                const [type, name, value, costBasis] = rows[i];
                 if (!type || !name) continue;
                 const val = parseFloat(value) || 0;
                 const cost = parseFloat(costBasis) || 0;
