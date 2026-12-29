@@ -449,6 +449,10 @@ fire/
 
 ![Mobile responsive layout](./docs/screenshots/mobile-responsive-layout.png)
 
+**Net worth history** — [`docs/screenshots/net-worth-history.png`](./docs/screenshots/net-worth-history.png)
+
+![Net worth history](./docs/screenshots/net-worth-history.png)
+
 **P l table** — [`docs/screenshots/p-l-table.png`](./docs/screenshots/p-l-table.png)
 
 ![P l table](./docs/screenshots/p-l-table.png)
@@ -460,6 +464,10 @@ fire/
 **Projection engine** — [`docs/screenshots/projection-engine.png`](./docs/screenshots/projection-engine.png)
 
 ![Projection engine](./docs/screenshots/projection-engine.png)
+
+**Quick start hub** — [`docs/screenshots/quick-start-hub.png`](./docs/screenshots/quick-start-hub.png)
+
+![Quick start hub](./docs/screenshots/quick-start-hub.png)
 
 **Responsive navigation** — [`docs/screenshots/responsive-navigation.png`](./docs/screenshots/responsive-navigation.png)
 
