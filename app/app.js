@@ -152,7 +152,16 @@ const SPLIT_SCRIPTS = [
         src: 'lib/managers/settings.js',
         loaded: () => typeof window.loadSettingsTab === 'function',
     },
+    {
+        src: 'lib/tables/compact-fire-bar.js',
+        loaded: () => typeof window.initCompactBarPlacement === 'function',
+    },
 ];
+
+function startCompactFireBar() {
+    window.initCompactFireBar();
+    window.initCompactBarPlacement();
+}
 
 // A stalled request must not hold up startup.
 const SPLIT_SCRIPT_TIMEOUT_MS = 5000;
@@ -210,8 +219,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     let settingsReady = typeof window.loadSettingsTab === 'function';
     initProjectionsManager();
     initCashFlowToggles();
-    initCompactFireBar();
-    initCompactBarPlacement();
+    let barReady = typeof window.initCompactBarPlacement === 'function';
+    if (barReady) startCompactFireBar();
     initHustleAccelerators();
     initGrowthSizeControls();
     initStaleTabResync();
@@ -237,6 +246,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 settingsReady = true;
                 const tab = document.getElementById('tab-settings');
                 if (tab?.classList.contains('active')) window.loadSettingsTab();
+            }
+            if (
+                !barReady &&
+                typeof window.initCompactBarPlacement === 'function'
+            ) {
+                barReady = true;
+                startCompactFireBar();
             }
             whenNotEditing(() => {
                 if (

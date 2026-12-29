@@ -6,6 +6,7 @@ const SPLIT = [
     'lib/projections-controls.js',
     'lib/tables/diversification-tips.js',
     'lib/managers/settings.js',
+    'lib/tables/compact-fire-bar.js',
 ];
 
 // The offline cache can answer a navigation with pre-split HTML while the new
@@ -213,7 +214,9 @@ for (const arrives of SPLIT) {
         } else {
             const loaded = arrives.endsWith('settings.js')
                 ? () => typeof window.loadSettingsTab === 'function'
-                : () => typeof DIVERSIFICATION_TIPS === 'object';
+                : arrives.endsWith('compact-fire-bar.js')
+                  ? () => typeof window.initCompactBarPlacement === 'function'
+                  : () => typeof DIVERSIFICATION_TIPS === 'object';
             expect(await page.evaluate(loaded)).toBe(true);
             if (arrives.endsWith('settings.js')) {
                 await expect(age).not.toHaveValue('');
