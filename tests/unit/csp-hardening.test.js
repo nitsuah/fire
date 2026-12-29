@@ -65,6 +65,7 @@ describe('CSP hardening', () => {
         const files = [
             'lib/charts/allocation.js',
             'lib/tables/dashboard.js',
+            'lib/tables/compact-fire-bar.js',
             'lib/tables/fixed-income.js',
             'lib/tables/positions.js',
             'lib/tables/real-estate.js',

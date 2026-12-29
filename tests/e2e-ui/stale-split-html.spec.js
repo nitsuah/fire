@@ -6,6 +6,7 @@ const SPLIT = [
     'lib/projections-controls.js',
     'lib/tables/diversification-tips.js',
     'lib/managers/settings.js',
+    'lib/tables/compact-fire-bar.js',
 ];
 
 // The offline cache can answer a navigation with pre-split HTML while the new
@@ -93,9 +94,17 @@ for (const [name, oldApp] of [
                     const call =
                         /const late = missing\.length\s*\?\s*await loadMissingSplitScripts\(missing\)\s*:\s*null;/;
                     expect(body).toMatch(call);
+                    // That app.js also started the bar with no check.
+                    const start = 'if (barReady) startCompactFireBar();';
+                    expect(body).toContain(start);
                     await route.fulfill({
                         response,
-                        body: body.replace(call, 'const late = null;'),
+                        body: body
+                            .replace(call, 'const late = null;')
+                            .replace(
+                                start,
+                                'initCompactFireBar(); initCompactBarPlacement();',
+                            ),
                     });
                 },
             );
@@ -213,7 +222,9 @@ for (const arrives of SPLIT) {
         } else {
             const loaded = arrives.endsWith('settings.js')
                 ? () => typeof window.loadSettingsTab === 'function'
-                : () => typeof DIVERSIFICATION_TIPS === 'object';
+                : arrives.endsWith('compact-fire-bar.js')
+                  ? () => window.compactFireBarReady === true
+                  : () => typeof DIVERSIFICATION_TIPS === 'object';
             expect(await page.evaluate(loaded)).toBe(true);
             if (arrives.endsWith('settings.js')) {
                 await expect(age).not.toHaveValue('');
