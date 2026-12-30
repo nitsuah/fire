@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Docs: re-capture the showcase site screenshots and re-render its four videos from demo data, add Net-Worth History and Quick Start Hub tiles, and correct the MCP tool count in them to 20 (#710).
 - Fix: the daily Google Drive backup records when an upload finished and never replaces a newer success, so an upload crossing midnight does not cause an extra one (#935).
 - Fix: eBay card on a self-hosted install shows "Error checking connection", not "Disconnected", when the status request fails after a reload (#262).
 - Refactor: move the Settings tab functions from `app.js` into `app/lib/managers/settings.js`; no behavior change (#788).

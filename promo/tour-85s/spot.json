@@ -119,9 +119,9 @@
     {
       "kind": "terminal",
       "title": "Ask Claude about your money.",
-      "sub": "16 read-only MCP tools + the fire-coach skill",
+      "sub": "20 read-only MCP tools + the fire-coach skill",
       "prompt": "how close am I to FIRE?",
-      "say": "And Claude can read all of it. Sixteen read-only MCP tools and a FIRE coach skill answer with your actual numbers."
+      "say": "And Claude can read all of it. Twenty read-only MCP tools and a FIRE coach skill answer with your actual numbers."
     },
     {
       "kind": "stats",

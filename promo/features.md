@@ -11,7 +11,7 @@ Capture assets live in `promo/out/capture/crops/` after a run (`card-*.png` per-
 | 3 | Self-hosted, one JSON file | "Your machine." / "Your money. Your machine." | Tagline + `docker compose up fire` chip; `fire.nitsuah.io` big in the outro; "1 file" stat | README intro | brag-22s, tour-85s, yours-60s |
 | 4 | Every asset type counts (savings, Roth, ENS wallet, gold, CDs, car) | "Everything counts." / "yes, even the Malibu." | `hrow-*.png` + `vrow-1.png` stacking in | README · Net Worth, Precious metals, Crypto | brag-22s, tour-85s |
 | 5 | Bear/bull scenario bands | "Stress-test your retire date." | `proj-base/bear/bull.png` with cursor clicks (`proj:bear`, `proj:bull`) | FEATURES · Bull/Bear Scenario Bands | brag-22s, tour-85s, plan-65s |
-| 6 | MCP server, 16 read-only tools | "Ask Claude about your money." | Terminal + real MCP output (`mcp-status.json`, `mcp-<tool>.json`) | README · MCP Server | brag-22s, tour-85s, insights-60s, hustle-60s, yours-60s |
+| 6 | MCP server, 20 read-only tools | "Ask Claude about your money." | Terminal + real MCP output (`mcp-status.json`, `mcp-<tool>.json`) | README · MCP Server | brag-22s, tour-85s, insights-60s, hustle-60s, yours-60s |
 | 7 | Scenario comparison table | "A raise, a crash, inflation: see your FIRE age move." | `scenarios.png` | FEATURES · Multi-Scenario FIRE Comparison | site, plan-65s |
 | 8 | Growth presets (Conservative → Early Retiree) | "One click, four strategies." | `hero-seeded.png` → `hero-preset-0/2/3.png`, cursor on `preset-N` | FEATURES · Growth Presets | plan-65s |
 | 9 | Coast FIRE / Lean / Fat lines | "Every flavor of FIRE." | `proj-base.png` → `proj-lines.png`, clicks on `line-coast`, `line-benchmark` | FEATURES · Chart Line Toggles | plan-65s |
