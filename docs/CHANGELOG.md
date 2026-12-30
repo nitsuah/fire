@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Docs: re-capture the showcase site screenshots and re-render its four videos from demo data, add Net-Worth History and Quick Start Hub tiles, and correct the MCP tool count in them to 20 (#710).
 - Refactor: move the Settings tab functions from `app.js` into `app/lib/managers/settings.js`; no behavior change (#788).
 - Fix (#930): the holdings CSV quotes text fields and the import reads quoted records, so a name with a comma, quote or line break keeps its columns. Older unquoted files still import.
 - Refactor (#788): move the narrow-width FIRE summary bar from tables/dashboard.js to tables/compact-fire-bar.js. No behavior change.
