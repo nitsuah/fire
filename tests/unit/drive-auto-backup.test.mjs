@@ -58,6 +58,13 @@ describe('runDailyDriveBackup', () => {
         expect(readStatus(dir).lastError).toBeNull();
     });
 
+    it('uploads once even when the status cannot be written', async () => {
+        fs.mkdirSync(path.join(dir, 'drive-backup-status.json.tmp'));
+        expect(await run()).toMatchObject({ uploaded: true });
+        expect((await run()).skipped).toBe('already-today');
+        expect(upload).toHaveBeenCalledTimes(1);
+    });
+
     it('says so when a grant that worked has gone', async () => {
         await run();
         const result = await run({

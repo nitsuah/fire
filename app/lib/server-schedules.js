@@ -82,6 +82,11 @@ function scheduleDriveBackups() {
                 uploadBackup,
             });
             if (r.uploaded) console.log('[DriveBackup] Uploaded');
+            if (r.statusError)
+                console.warn(
+                    '[DriveBackup] Could not record the backup:',
+                    r.statusError,
+                );
         } catch (err) {
             console.warn('[DriveBackup] Failed:', err.message);
         } finally {

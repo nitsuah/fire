@@ -90,16 +90,23 @@ async function runDailyDriveBackup({
         return skip('not-configured');
     }
     if (
-        status.lastSuccessAt &&
-        dayKey(new Date(status.lastSuccessAt)) === dayKey(now)
+        uploadedDay.get(dataDir) === dayKey(now) ||
+        (status.lastSuccessAt &&
+            dayKey(new Date(status.lastSuccessAt)) === dayKey(now))
     )
         return skip('already-today');
+    let result;
     try {
-        const result = await uploadBackup(JSON.stringify(readState(), null, 2));
-        recordSuccess(dataDir, result?.fileName, now);
+        result = await uploadBackup(JSON.stringify(readState(), null, 2));
     } catch (err) {
         recordFailure(dataDir, err.message, now);
         throw err;
+    }
+    uploadedDay.set(dataDir, dayKey(now));
+    try {
+        recordSuccess(dataDir, result?.fileName, now);
+    } catch (err) {
+        return { uploaded: true, skipped: null, statusError: err.message };
     }
     return { uploaded: true, skipped: null };
 }
