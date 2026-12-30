@@ -33,11 +33,11 @@
       "say": "Every tab is a board of sections. Collapse, reorder, or pin any card to your dashboard."
     },
     {
-      "kind": "terminal", "title": "Ask Claude about your money.", "sub": "16 read-only MCP tools + the fire-coach skill",
+      "kind": "terminal", "title": "Ask Claude about your money.", "sub": "20 read-only MCP tools + the fire-coach skill",
       "prompt": "what happens if I lose my job?", "tool": "get_emergency_runway",
       "keys": ["runwayMonths"],
       "after": "You'd have **{runwayMonths} months** of runway at today's spending.",
-      "say": "Connect Claude through sixteen read-only MCP tools, add the FIRE coach skill, and ask about your money in plain English."
+      "say": "Connect Claude through twenty read-only MCP tools, add the FIRE coach skill, and ask about your money in plain English."
     },
     {
       "kind": "shot", "img": "card-data.png", "title": "Your data stays portable.",

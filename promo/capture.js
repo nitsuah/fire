@@ -27,6 +27,11 @@ const BASE = `http://localhost:${PORT}`;
 // Chaos-mode seed with a good mix of events for the demo portfolio,
 // including a funeral → inherited house sequence.
 const CHAOS_SEED = 23;
+// The demo seed's "today" (its history ends then). The page clock starts
+// there (and keeps running, or Chart.js animations never finish), so a later
+// re-capture does not show matured CDs or a gap in
+// the net-worth history.
+const NOW = new Date('2026-09-27T16:00:00Z');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Prices/metals are mocked so captures never depend on Yahoo being up
@@ -67,7 +72,8 @@ const { mockPrices } = require('./demo-mocks.js');
     const r = await fetch(`${BASE}/api/state`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(SEED),
+        // Confirmed, so no card is marked "Example".
+        body: JSON.stringify({ ...SEED, assumptionsConfirmed: true }),
     });
     if (!r.ok) throw new Error('seeding failed: ' + r.status);
     await sleep(500);
@@ -80,6 +86,19 @@ const { mockPrices } = require('./demo-mocks.js');
     });
     const page = await ctx.newPage();
     await mockPrices(page);
+    await page.clock.install({ time: NOW });
+    // The server stamps snapshots with the real date; show the seed's history.
+    await page.route('**/api/state', async (route) => {
+        if (route.request().method() !== 'GET') return route.fallback();
+        const res = await route.fetch();
+        await route.fulfill({
+            response: res,
+            json: {
+                ...(await res.json()),
+                netWorthHistory: SEED.netWorthHistory,
+            },
+        });
+    });
     await page.goto(`${BASE}/`);
     const consent = page.getByRole('button', {
         name: /I Understand.*Continue/i,
@@ -91,6 +110,13 @@ const { mockPrices } = require('./demo-mocks.js');
         // Consent already stored; the modal never renders.
     }
     await sleep(2500);
+
+    // Quick Start Hub first, then dismiss it so it does not cover the rest.
+    await page
+        .locator('#quick-start-card')
+        .screenshot({ path: `${C}/card-quick-start.png` });
+    await page.locator('#quick-start-dismiss').click();
+    await sleep(600);
 
     // Dashboard
     await page.screenshot({ path: `${C}/dash.png` });
@@ -346,8 +372,12 @@ const { mockPrices } = require('./demo-mocks.js');
             JSON.stringify({ enabled: true, seed }),
         );
     }, CHAOS_SEED);
+    await phone.addInitScript(() =>
+        localStorage.setItem('fire_quick_start_dismissed', '1'),
+    );
     const mp = await phone.newPage();
     await mockPrices(mp);
+    await mp.clock.install({ time: NOW });
     await mp.goto(`${BASE}/`);
     const mConsent = mp.getByRole('button', {
         name: /I Understand.*Continue/i,

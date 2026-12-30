@@ -2,7 +2,7 @@
 
 **What it is:** A self-hosted FIRE (Financial Independence, Retire Early) tracker. It puts your whole net worth in one dashboard, projects when you can retire, and lets Claude read it through a read-only MCP server.
 **For:** People chasing early retirement who don't want their balances living in someone else's cloud.
-**Sets it apart:** It tracks *everything* (brokerage, CDs, gold by the ounce, an ENS wallet, the car), stress-tests your retire date, runs on your machine (`data/db.json`), and has 16 read-only MCP tools.
+**Sets it apart:** It tracks *everything* (brokerage, CDs, gold by the ounce, an ENS wallet, the car), stress-tests your retire date, runs on your machine (`data/db.json`), and has 20 read-only MCP tools.
 **Most impressive / funniest:** It counts the 2014 Chevy Malibu.
 **Visual hook:** "When can I retire?" is typed. The age races up from 30 while sliding green → amber → coral, then gives up on "Age ??". The dashboard is the answer.
 **Share caption:** see share-copy.txt
@@ -20,7 +20,7 @@ All numbers come from the **demo portfolio** in `promo/demo-seed.js`, seeded int
 | 2 Reveal | 3.0–7.0 | The real dashboard swings in from a 3D tilt on the right. Left column: 🔥 fire, then "Your whole net worth. One dashboard. Your machine." |
 | 3 Everything | 7.0–11.0 | "Everything counts." Real Holdings rows stack in one by one: savings, Roth IRA, fire-demo-wallet.eth, 2 oz Gold Eagles, CD. The last row is the **2014 Chevy Malibu**, with the note "yes, even the Malibu." |
 | 4 Stress-test | 11.0–15.0 | The real Retirement Growth Path chart. The cursor clicks 🐻 Bear (−2%) and the curve bends, then clicks 🐂 Bull (+2%). Headline: "Stress-test your retire date." |
-| 5 Ask Claude | 15.0–18.5 | A terminal panel: "how close am I to FIRE?" is typed, then the `fire_status_summary` tool call and its real JSON output. Headline: "16 read-only MCP tools." |
+| 5 Ask Claude | 15.0–18.5 | A terminal panel: "how close am I to FIRE?" is typed, then the `fire_status_summary` tool call and its real JSON output. Headline: "20 read-only MCP tools." |
 | 6 Outro | 18.5–22.0 | 🔥 fire · "Your money. Your machine." · chips `github.com/nitsuah/fire` and `docker compose up fire` · then "TRY IT LIVE" with **fire.nitsuah.io** large underneath (soft E5/A5 chime) |
 
 ## Revisions
