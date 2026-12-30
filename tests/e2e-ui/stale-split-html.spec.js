@@ -361,9 +361,22 @@ const LATER = [
     'lib/side-gig-plaid-badge.js',
 ];
 
-for (const [name, fail] of [
-    ['are recovered', false],
-    ['failing to load leave the app usable', true],
+// [case, what happens to the files, does chaos mode end up available]
+for (const [name, broken, how, chaos] of [
+    ['are recovered', [], 'load', true],
+    ['failing to load leave the app usable', LATER, 'abort', false],
+    [
+        'without chaos-simulate.js leave the app usable',
+        LATER.slice(0, 1),
+        'abort',
+        false,
+    ],
+    [
+        'with chaos-simulate.js stalled leave the app usable',
+        LATER.slice(0, 1),
+        'stall',
+        false,
+    ],
 ]) {
     test(`pre-split HTML: the later parts ${name}`, async ({ page }) => {
         const errors = [];
@@ -382,18 +395,21 @@ for (const [name, fail] of [
                 await route.fulfill({ response, body });
             },
         );
-        if (fail) {
-            await page.route(
-                (url) => LATER.includes(url.pathname.slice(1)),
-                (route) => route.abort(),
-            );
-        }
-        await page.goto('/');
-        await page.waitForLoadState('networkidle');
+        await page.route(
+            (url) => broken.includes(url.pathname.slice(1)),
+            (route) => (how === 'abort' ? route.abort() : undefined),
+        );
+        await page.goto('/', { waitUntil: 'domcontentloaded' });
+        if (how !== 'stall') await page.waitForLoadState('networkidle');
         expect(stripped).toBe(LATER.length);
         // Navigation is wired only once startup is past the projections calls.
-        await page.locator('#btn-tab-projections').dispatchEvent('click');
-        await expect(page.locator('#tab-projections')).toHaveClass(/active/);
+        await expect(async () => {
+            await page.locator('#btn-tab-projections').dispatchEvent('click');
+            await expect(page.locator('#tab-projections')).toHaveClass(
+                /active/,
+                { timeout: 500 },
+            );
+        }).toPass({ timeout: 15000 });
         const result = await page.evaluate(() => {
             chaosMode.enabled = !!window.FireChaos;
             refreshAllUI();
@@ -402,8 +418,9 @@ for (const [name, fail] of [
                 boxes: document.querySelectorAll('[data-mitigation]').length,
             };
         });
-        expect(result.chaos).toBe(!fail);
-        expect(result.boxes > 0).toBe(!fail);
+        expect(result.chaos).toBe(chaos);
+        // The mitigation boxes are built from the engine's catalog.
+        expect(result.boxes > 0).toBe(chaos);
         // The only expected error is chaos-events.js at its old tag.
         expect(
             errors.filter((e) => !/EXCESS_GROWTH|FireChaosSimulate/.test(e)),

@@ -33,6 +33,8 @@ function loadMitigations() {
 var chaosMitigations = loadMitigations();
 
 function pruneInapplicableMitigations() {
+    // Without the chaos engine there is nothing to check the picks against.
+    if (!window.FireChaos) return;
     const unavailable = window.FireChaos.inapplicableMitigationIds(
         state.chaosProfile || null,
     );
