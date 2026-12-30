@@ -14,10 +14,24 @@ const SPLITS = [
     ['lib/projections.js', 'lib/projections-controls.js'],
 ];
 
+// Later splits of files that declare `const`s at the top level.
+const LATER_SPLITS = [
+    'lib/spending-parsing.js',
+    'lib/projection-mitigations.js',
+    'lib/charts/projection-annotations.js',
+    'lib/side-gig-plaid-badge.js',
+    'lib/chaos-simulate.js',
+];
+
 describe('dashboard and projections split wiring', () => {
     it.each(SPLITS)('loads %s directly before %s', (original, part) => {
         const scripts = scriptsInPageOrder(/^lib\//);
         expect(scripts.indexOf(part)).toBe(scripts.indexOf(original) + 1);
+        expect(read('sw.js')).toContain(`'/${part}'`);
+    });
+
+    it.each(LATER_SPLITS)('loads and precaches %s', (part) => {
+        expect(scriptsInPageOrder(/^lib\//)).toContain(part);
         expect(read('sw.js')).toContain(`'/${part}'`);
     });
 

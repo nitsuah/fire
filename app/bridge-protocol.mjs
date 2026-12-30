@@ -4,34 +4,15 @@
  * No network, no DOM — shared by browser and server.
  */
 
-// Protocol version
-export const PROTOCOL_VERSION = 1;
+import {
+    PROTOCOL_VERSION,
+    FrameType,
+    Limits,
+    SIGNING_PREFIX,
+} from './bridge-constants.mjs';
 
-// Frame types
-export const FrameType = {
-    HELLO: 'HELLO',
-    CHALLENGE: 'CHALLENGE',
-    PROVE: 'PROVE',
-    READY: 'READY',
-    CALL: 'CALL',
-    RESULT: 'RESULT',
-    END: 'END',
-};
-
-// Default limits
-export const Limits = {
-    MAX_RESULT_BYTES: 256 * 1024, // 256 KB
-    MAX_CALLS_IN_FLIGHT: 4,
-    CALL_DEADLINE_MS: 15_000,
-    RATE_LIMIT_CALLS_PER_MIN: 30,
-    NONCE_EXPIRY_MS: 10_000,
-    RECONNECT_GRACE_MS: 30_000,
-    IDLE_TIMEOUT_MS: 10 * 60 * 1000,
-    SESSION_MAX_MS: 60 * 60 * 1000, // 60 min absolute max
-};
-
-// Signing string prefix
-export const SIGNING_PREFIX = 'fire-bridge/v1';
+export * from './bridge-constants.mjs';
+export * from './bridge-frames.mjs';
 
 /**
  * Validates a frame has the required base fields.
@@ -466,100 +447,4 @@ export function generateId() {
  */
 export function generateNonce() {
     return generateId();
-}
-
-/**
- * Creates a HELLO frame.
- */
-export function createHello(pub, pendingAuth, scope, expiresAt) {
-    return {
-        v: PROTOCOL_VERSION,
-        type: FrameType.HELLO,
-        sid: '', // filled by caller
-        pub,
-        pendingAuth,
-        scope,
-        expiresAt,
-    };
-}
-
-/**
- * Creates a CHALLENGE frame.
- */
-export function createChallenge(sid, nonce, exp) {
-    return {
-        v: PROTOCOL_VERSION,
-        type: FrameType.CHALLENGE,
-        sid,
-        nonce,
-        exp,
-    };
-}
-
-/**
- * Creates a PROVE frame.
- */
-export function createProve(sid, sig) {
-    return {
-        v: PROTOCOL_VERSION,
-        type: FrameType.PROVE,
-        sid,
-        sig,
-    };
-}
-
-/**
- * Creates a READY frame.
- */
-export function createReady(sid, expiresAt, idleTimeout, scope) {
-    return {
-        v: PROTOCOL_VERSION,
-        type: FrameType.READY,
-        sid,
-        expiresAt,
-        idleTimeout,
-        scope,
-    };
-}
-
-/**
- * Creates a CALL frame.
- */
-export function createCall(sid, seq, id, deadline, tool, args) {
-    return {
-        v: PROTOCOL_VERSION,
-        type: FrameType.CALL,
-        sid,
-        seq,
-        id,
-        deadline,
-        tool,
-        args,
-    };
-}
-
-/**
- * Creates a RESULT frame.
- */
-export function createResult(sid, id, ok, contentOrError) {
-    return {
-        v: PROTOCOL_VERSION,
-        type: FrameType.RESULT,
-        sid,
-        id,
-        ok,
-        ...(ok ? { content: contentOrError } : { error: contentOrError }),
-    };
-}
-
-/**
- * Creates an END frame.
- */
-export function createEnd(sid, reason) {
-    return {
-        v: PROTOCOL_VERSION,
-        type: FrameType.END,
-        sid,
-        reason,
-    };
 }
