@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix: the Coast FIRE and Lean / Fat FIRE tooltips on Projections are no longer cut off by the card edge (#712).
+- Docs: add site visuals for withdrawal rates, vehicle estimates, metric tooltips, Claude skills and wide screens; the withdrawal-rate spot now changes only the rate (#712).
 - Docs: re-capture the showcase site screenshots and re-render its four videos from demo data, add Net-Worth History and Quick Start Hub tiles, and correct the MCP tool count in them to 20 (#710).
 - Fix: the daily Google Drive backup records when an upload finished and never replaces a newer success, so an upload crossing midnight does not cause an extra one (#935).
 - Fix: eBay card on a self-hosted install shows "Error checking connection", not "Disconnected", when the status request fails after a reload (#262).

@@ -107,27 +107,36 @@
       "id": "fire-coach-claude-skill",
       "title": "fire-coach Claude Skill",
       "category": "MCP Server",
-      "screenshots": [],
+      "screenshots": [
+        "site/assets/feature-skills.webp"
+      ],
       "spots": [
         "tour-85s",
-        "yours-60s"
+        "yours-60s",
+        "claude-skills"
       ]
     },
     {
       "id": "reseller-autopilot-claude-skill",
       "title": "reseller-autopilot Claude Skill",
       "category": "MCP Server",
-      "screenshots": [],
-      "spots": [],
-      "visual": "none"
+      "screenshots": [
+        "site/assets/feature-skills.webp"
+      ],
+      "spots": [
+        "claude-skills"
+      ]
     },
     {
       "id": "passive-income-lab-claude-skill",
       "title": "passive-income-lab Claude Skill",
       "category": "MCP Server",
-      "screenshots": [],
-      "spots": [],
-      "visual": "none"
+      "screenshots": [
+        "site/assets/feature-skills.webp"
+      ],
+      "spots": [
+        "claude-skills"
+      ]
     },
     {
       "id": "data-freshness",
@@ -370,8 +379,12 @@
       "id": "swr-curves",
       "title": "SWR Curves",
       "category": "Retirement Projections",
-      "screenshots": [],
-      "spots": []
+      "screenshots": [
+        "site/assets/feature-swr.webp"
+      ],
+      "spots": [
+        "swr-curves"
+      ]
     },
     {
       "id": "bull-bear-scenario-bands",
@@ -709,9 +722,12 @@
       "id": "wide-screen-layouts",
       "title": "Wide-Screen Layouts",
       "category": "Dashboard & UX",
-      "screenshots": [],
-      "spots": [],
-      "visual": "none"
+      "screenshots": [
+        "site/assets/feature-wide.webp"
+      ],
+      "spots": [
+        "wide-screen"
+      ]
     },
     {
       "id": "financial-overview",
@@ -765,8 +781,12 @@
       "id": "metric-tooltips",
       "title": "Metric Tooltips",
       "category": "Dashboard & UX",
-      "screenshots": [],
-      "spots": []
+      "screenshots": [
+        "site/assets/feature-tooltips.webp"
+      ],
+      "spots": [
+        "metric-tooltips"
+      ]
     },
     {
       "id": "settings-page",
@@ -836,8 +856,12 @@
       "id": "vehicle-value-estimates",
       "title": "Vehicle Value Estimates",
       "category": "Integrations (UI Ready)",
-      "screenshots": [],
-      "spots": []
+      "screenshots": [
+        "site/assets/feature-vehicle.webp"
+      ],
+      "spots": [
+        "vehicle-estimates"
+      ]
     },
     {
       "id": "stripe-connection-card",
@@ -1167,6 +1191,63 @@
       ],
       "published": "site/assets/brag-22s-vert.mp4",
       "rendered": "2026-12-30"
+    },
+    {
+      "id": "swr-curves",
+      "seconds": 15,
+      "format": "landscape",
+      "tool": "promo/build.sh",
+      "features": [
+        "swr-curves"
+      ],
+      "published": null,
+      "rendered": null
+    },
+    {
+      "id": "vehicle-estimates",
+      "seconds": 12,
+      "format": "landscape",
+      "tool": "promo/build.sh",
+      "features": [
+        "vehicle-value-estimates"
+      ],
+      "published": null,
+      "rendered": null
+    },
+    {
+      "id": "metric-tooltips",
+      "seconds": 15,
+      "format": "landscape",
+      "tool": "promo/build.sh",
+      "features": [
+        "metric-tooltips"
+      ],
+      "published": null,
+      "rendered": null
+    },
+    {
+      "id": "claude-skills",
+      "seconds": 15,
+      "format": "landscape",
+      "tool": "promo/build.sh",
+      "features": [
+        "fire-coach-claude-skill",
+        "reseller-autopilot-claude-skill",
+        "passive-income-lab-claude-skill"
+      ],
+      "published": null,
+      "rendered": null
+    },
+    {
+      "id": "wide-screen",
+      "seconds": 12,
+      "format": "landscape",
+      "tool": "promo/build.sh",
+      "features": [
+        "wide-screen-layouts"
+      ],
+      "published": null,
+      "rendered": null
     }
   ],
   "reels": [
