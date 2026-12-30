@@ -165,7 +165,7 @@ function standInForMissingParts() {
     ['buildProjectionAnnotations', 'buildChaosAnnotations']
         .forEach((name) => (window[name] ??= () => ({})));
     window.chaosTooltipLines ??= () => [];
-    window.noChaosDataset ??= () => null;
+    window.noChaosDataset ??= () => ({ label: 'Without chaos', data: [] });
 }
 
 function startCompactFireBar() {
@@ -266,6 +266,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 startCompactFireBar();
             }
             whenNotEditing(() => {
+                // A late part may hold picks or a saved chaos mode that the
+                // controls and the profile have not been applied to yet.
+                pruneInapplicableMitigations();
                 if (
                     !controlsReady &&
                     typeof window.toggleMitigation === 'function'
@@ -273,6 +276,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                     controlsReady = true;
                     initProjectionsManager();
                 }
+                window.syncChaosButtons?.();
+                window.syncChaosProfilePanel?.();
                 refreshAllUI();
             });
         }),

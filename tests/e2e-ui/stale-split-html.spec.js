@@ -364,6 +364,12 @@ const LATER = [
 // [case, what happens to the files, does chaos mode end up available]
 for (const [name, broken, how, chaos] of [
     ['are recovered', [], 'load', true],
+    [
+        'without the chart annotations leave the app usable',
+        ['lib/charts/projection-annotations.js'],
+        'abort',
+        true,
+    ],
     ['failing to load leave the app usable', LATER, 'abort', false],
     [
         'without chaos-simulate.js leave the app usable',
@@ -399,6 +405,13 @@ for (const [name, broken, how, chaos] of [
             (url) => broken.includes(url.pathname.slice(1)),
             (route) => (how === 'abort' ? route.abort() : undefined),
         );
+        // Chaos mode saved as on: startup must cope with that too.
+        await page.addInitScript(() =>
+            localStorage.setItem(
+                'fire_chaos_mode',
+                JSON.stringify({ enabled: true, seed: 7 }),
+            ),
+        );
         await page.goto('/', { waitUntil: 'domcontentloaded' });
         if (how !== 'stall') await page.waitForLoadState('networkidle');
         expect(stripped).toBe(LATER.length);
@@ -410,6 +423,10 @@ for (const [name, broken, how, chaos] of [
                 { timeout: 500 },
             );
         }).toPass({ timeout: 15000 });
+        if (!chaos) {
+            // Without the engine the chaos button must do nothing, not throw.
+            await page.locator('.chaos-btn').first().dispatchEvent('click');
+        }
         const result = await page.evaluate(() => {
             chaosMode.enabled = !!window.FireChaos;
             refreshAllUI();
@@ -427,3 +444,51 @@ for (const [name, broken, how, chaos] of [
         ).toEqual([]);
     });
 }
+
+test('pre-split HTML: a late mitigation script is reconciled', async ({
+    page,
+}) => {
+    await page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            let body = await response.text();
+            for (const src of LATER)
+                body = body.replace(`<script defer src="${src}"></script>`, '');
+            await route.fulfill({ response, body });
+        },
+    );
+    let release;
+    const released = new Promise((resolve) => (release = resolve));
+    await page.route('**/lib/projection-mitigations.js', async (route) => {
+        await released;
+        await route.continue();
+    });
+    await page.addInitScript(() => {
+        localStorage.setItem(
+            'fire_chaos_mode',
+            JSON.stringify({ enabled: true, seed: 7 }),
+        );
+        localStorage.setItem(
+            'fire_chaos_mitigations',
+            JSON.stringify(['pet-insurance']),
+        );
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(async () => {
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/, {
+            timeout: 500,
+        });
+    }).toPass({ timeout: 15000 });
+    await page.evaluate(() => (state.chaosProfile = { pets: 'none' }));
+
+    release();
+    await expect(page.locator('.chaos-btn').first()).toHaveAttribute(
+        'aria-pressed',
+        'true',
+    );
+    await expect
+        .poll(() => page.evaluate(() => chaosMitigations))
+        .not.toContain('pet-insurance');
+});
