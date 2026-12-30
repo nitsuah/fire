@@ -8,15 +8,27 @@ const read = (rel) =>
     fs.readFileSync(new URL(`../../app/${rel}`, import.meta.url), 'utf8');
 
 export function scriptsInPageOrder(pattern) {
-    return [...read('index.html').matchAll(/<script defer src="([^"]+)">/g)]
+    return [
+        ...read('index.html').matchAll(
+            /<script (?:defer|type="module") src="([^"]+)">/g,
+        ),
+    ]
         .map((m) => m[1])
         .filter((src) => pattern.test(src));
 }
 
+// The ES-module helpers as one classic script, for tests that share a vm
+// context across files: import lines and `export` keywords removed.
+export const asClassic = (source) =>
+    source
+        .replace(/^import [\s\S]*?;$/gm, '')
+        .replace(/^export \{[\s\S]*?\};$/gm, '')
+        .replace(/^export /gm, '');
+
 export function loadClassicScripts(sources, globals) {
     const context = vm.createContext(globals);
     for (const src of sources)
-        vm.runInContext(read(src), context, { filename: src });
+        vm.runInContext(asClassic(read(src)), context, { filename: src });
     return context;
 }
 

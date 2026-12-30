@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { asClassic } from './load-classic-scripts.mjs';
 import { createRequire } from 'module';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
@@ -9,9 +10,14 @@ const {
     MAX_SPAN_YEARS,
 } = require('../../app/lib/aggregates.mjs');
 
-const projectionSource = ['html-utils.js', 'projections.js']
+const projectionSource = ['html-utils.mjs', 'projections.js']
     .map((file) =>
-        readFileSync(new URL(`../../app/lib/${file}`, import.meta.url), 'utf8'),
+        asClassic(
+            readFileSync(
+                new URL(`../../app/lib/${file}`, import.meta.url),
+                'utf8',
+            ),
+        ),
     )
     .join('\n;\n');
 

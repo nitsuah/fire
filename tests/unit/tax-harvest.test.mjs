@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 
-// Real entity encoding (same behaviour as app/lib/html-utils.js escHtml), so the tests exercise genuine escaping
+// Real entity encoding (same behaviour as app/lib/html-utils.mjs escHtml), so the tests exercise genuine escaping
 function escHtml(s) {
     return String(s)
         .replace(/&/g, '&amp;')

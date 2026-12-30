@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { asClassic } from './load-classic-scripts.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
@@ -35,7 +36,7 @@ function hostedHarness() {
         console,
     });
     context.crypto = globalThis.crypto;
-    vm.runInContext(source('html-utils.js'), context);
+    vm.runInContext(asClassic(source('html-utils.mjs')), context);
     vm.runInContext(source('ebay-status.js'), context);
     vm.runInContext(source('side-gig-ebay.js'), context);
     vm.runInContext(source('side-gig.js'), context);

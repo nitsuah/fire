@@ -3,7 +3,7 @@ import { createRequire } from 'module';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const { STEPS, quickStartProgress } = require('../../app/lib/quick-start.js');
+const { STEPS, quickStartProgress } = require('../../app/lib/quick-start.mjs');
 const indexHtml = readFileSync(
     new URL('../../app/index.html', import.meta.url),
     'utf8',
@@ -92,8 +92,8 @@ describe('quick start DOM contract', () => {
         expect(indexHtml).toContain('aria-label="Reopen Quick Start"');
     });
 
-    it('loads quick-start.js model before app.js', () => {
-        const modelIdx = indexHtml.indexOf('src="lib/quick-start.js"');
+    it('loads quick-start.mjs model before app.js', () => {
+        const modelIdx = indexHtml.indexOf('src="lib/quick-start.mjs"');
         const appIdx = indexHtml.indexOf('src="app.js"');
         expect(modelIdx).toBeGreaterThan(-1);
         expect(appIdx).toBeGreaterThan(-1);
@@ -249,7 +249,7 @@ describe('quick start manager', () => {
     });
 
     it('registers the manager after the model and before app.js', () => {
-        const modelIdx = indexHtml.indexOf('src="lib/quick-start.js"');
+        const modelIdx = indexHtml.indexOf('src="lib/quick-start.mjs"');
         const managerIdx = indexHtml.indexOf(
             'src="lib/managers/quick-start.js"',
         );
@@ -289,18 +289,18 @@ describe('quick start precache', () => {
         'utf8',
     );
     it('precaches both Quick Start scripts in SHELL_ASSETS', () => {
-        expect(swText).toContain("'/lib/quick-start.js'");
+        expect(swText).toContain("'/lib/quick-start.mjs'");
         expect(swText).toContain("'/lib/managers/quick-start.js'");
     });
-    it('precaches quick-start-facts.js in SHELL_ASSETS', () => {
-        expect(swText).toContain("'/lib/quick-start-facts.js'");
+    it('precaches quick-start-facts.mjs in SHELL_ASSETS', () => {
+        expect(swText).toContain("'/lib/quick-start-facts.mjs'");
     });
 });
 
 describe('quick start script order', () => {
-    it('loads quick-start.js, then quick-start-facts.js, then manager, then app.js', () => {
-        const modelIdx = indexHtml.indexOf('src="lib/quick-start.js"');
-        const factsIdx = indexHtml.indexOf('src="lib/quick-start-facts.js"');
+    it('loads quick-start.mjs, then quick-start-facts.mjs, then manager, then app.js', () => {
+        const modelIdx = indexHtml.indexOf('src="lib/quick-start.mjs"');
+        const factsIdx = indexHtml.indexOf('src="lib/quick-start-facts.mjs"');
         const managerIdx = indexHtml.indexOf(
             'src="lib/managers/quick-start.js"',
         );
@@ -319,7 +319,7 @@ describe('quick start manager loadFacts', () => {
     const { loadFacts } = require('../../app/lib/managers/quick-start.js');
     const {
         buildQuickStartFacts,
-    } = require('../../app/lib/quick-start-facts.js');
+    } = require('../../app/lib/quick-start-facts.mjs');
 
     function makeFetch(responses) {
         let call = 0;

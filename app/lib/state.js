@@ -166,7 +166,7 @@ function loadLocalStateOnly() {
         localStorage.setItem('fire_tracker_state', JSON.stringify(state));
 }
 
-// Hands the deploy mode to app/lib/deploy-mode.js, so provider status cards
+// Hands the deploy mode to app/lib/deploy-mode.mjs, so provider status cards
 // stop inferring "hosted" from a null syncedRevision — which is also true
 // for a self-hosted tab whose /api/state has not answered yet (#292).
 function reportDeployMode(hasServer) {

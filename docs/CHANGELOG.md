@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `html-utils`, `deploy-mode`, `quick-start`, `quick-start-facts` and `example-figures` are native ES modules (`.mjs`), with temporary `window` bridges for the classic page scripts (#568).
+
 - Fix: the Coast FIRE and Lean / Fat FIRE tooltips on Projections are no longer cut off by the card edge (#712).
 - Docs: add site visuals for withdrawal rates, vehicle estimates, metric tooltips, Claude skills and wide screens; the withdrawal-rate spot now changes only the rate (#712).
 - Docs: re-capture the showcase site screenshots and re-render its four videos from demo data, add Net-Worth History and Quick Start Hub tiles, and correct the MCP tool count in them to 20 (#710).

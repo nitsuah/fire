@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
-import deployMode from '../../app/lib/deploy-mode.js';
+import * as deployMode from '../../app/lib/deploy-mode.mjs';
 
 beforeEach(() => deployMode.reset());
 

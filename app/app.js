@@ -28,7 +28,7 @@ var state = {
     spendingTransactions: [],
     merchantCategoryOverrides: {},
     chaosProfile: null,
-    // quick-start-facts.js (loaded first) holds the one set of projection defaults.
+    // quick-start-facts.mjs (loaded first) holds the one set of projection defaults.
     projectionSettings: { ...FireQuickStartFacts.DEFAULT_PROJECTION },
     importedFiles: []
 };
@@ -131,7 +131,7 @@ function initCspEventDelegation() {
     });
 }
 
-// html-utils.js defines this. The copy in the offline cache may predate that,
+// html-utils.mjs defines this. The copy in the offline cache may predate that,
 // so keep the positions table rendering, uncoloured, until a reload online.
 if (typeof window.pnlColorStyle !== 'function') {
     window.pnlColorStyle = () => 'color: var(--text-muted);';

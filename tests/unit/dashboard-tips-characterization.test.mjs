@@ -16,7 +16,7 @@ const require = createRequire(import.meta.url);
 const FireAggregates = require('../../app/lib/aggregates.mjs');
 
 const SCRIPTS = [
-    'lib/html-utils.js',
+    'lib/html-utils.mjs',
     ...scriptsInPageOrder(
         /^lib\/tables\/(dashboard|diversification-[a-z]+)\.js$/,
     ),
