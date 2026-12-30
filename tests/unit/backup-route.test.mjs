@@ -361,3 +361,16 @@ describe('POST /api/backup/drive/restore — plaintext and lookups', () => {
         }
     });
 });
+
+describe('GET /api/backup/drive/auto-status', () => {
+    it('reports the daily backup with nothing recorded yet', async () => {
+        const res = await request(app).get('/api/backup/drive/auto-status');
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual({
+            enabled: true,
+            lastSuccessAt: null,
+            lastFileName: null,
+            lastError: null,
+        });
+    });
+});

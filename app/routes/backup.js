@@ -2,7 +2,13 @@
 
 const crypto = require('crypto');
 const express = require('express');
-const { readState, mutateState } = require('../lib/db');
+const { DATA_DIR, readState, mutateState } = require('../lib/db');
+const {
+    readStatus,
+    recordSuccess,
+    recordFailure,
+    isEnabled,
+} = require('../lib/drive-auto-backup');
 const {
     isConfigured,
     isOAuthConfigured,
@@ -27,6 +33,11 @@ router.get('/drive/status', (req, res) => {
         clientConfigured,
         masterKeySet: Boolean(process.env.SYNC_MASTER_KEY),
     });
+});
+
+// Self-hosted only: how the daily backup is doing.
+router.get('/drive/auto-status', (req, res) => {
+    res.json({ enabled: isEnabled(), ...readStatus(DATA_DIR) });
 });
 
 router.get('/drive/authorize', (req, res) => {
@@ -103,6 +114,16 @@ h2{color:#10b981;margin-top:0}p{color:#94a3b8}button{background:#6366f1;color:#f
     }
 });
 
+// The status line is only informative: failing to write it must not change
+// the answer to a backup request.
+function noteBackup(write) {
+    try {
+        write();
+    } catch (err) {
+        console.warn('[Backup] Could not record backup status:', err.message);
+    }
+}
+
 // ─── Backup / restore ─────────────────────────────────────────────────────────
 
 router.post('/drive', async (req, res) => {
@@ -120,9 +141,11 @@ router.post('/drive', async (req, res) => {
         const db = readState();
         const json = JSON.stringify(db, null, 2);
         const result = await uploadBackup(json);
+        noteBackup(() => recordSuccess(DATA_DIR, result.fileName));
         res.json({ status: 'success', ...result });
     } catch (err) {
         console.error('[Backup] Drive upload error:', err);
+        noteBackup(() => recordFailure(DATA_DIR, err.message));
         res.status(err.status || 502).json({ error: err.message });
     }
 });

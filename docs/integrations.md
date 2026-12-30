@@ -510,6 +510,12 @@ COINGECKO_API_KEY=    # Optional; increases rate limit
 7. Configure the Google OAuth consent screen and authorize the account through `/api/backup/drive/authorize`.
 8. `SYNC_MASTER_KEY` encrypts the stored Drive OAuth token and every backup before upload.
 
+### Daily automatic backup (self-hosted)
+
+Once Drive is connected, the server uploads one encrypted backup a day. It checks hourly, so a failed upload is retried an hour later. Every upload is a new file: older backups are never deleted or overwritten. Settings shows the last successful backup and the last error. Set `FIRE_DRIVE_AUTO_BACKUP=0` to turn it off. The hosted deploy has no server holding your data, so it still backs up only when you press **Backup Now**.
+
+If the OAuth consent screen is in *Testing*, Google expires the refresh token after 7 days and the connection drops. Publish the consent screen (*In production*) to keep it.
+
 ### Env Vars
 
 ```dotenv

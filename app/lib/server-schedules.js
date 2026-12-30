@@ -2,10 +2,10 @@
 'use strict';
 
 // The server's recurring jobs: hourly re-price and net-worth snapshot, and
-// the daily local backup. Split from server.js (#788), which starts them once
+// the daily local and Google Drive backups. Split from server.js (#788), which starts them once
 // it is listening.
 
-const { DB_FILE, readState, mutateState } = require('./db');
+const { DATA_DIR, DB_FILE, readState, mutateState } = require('./db');
 const { recordNetWorthSnapshot } = require('./net-worth-history.mjs');
 const { collectLiveQuotes } = require('./server-reprice');
 const { applyLiveValues } = require('./live-values');
@@ -65,4 +65,40 @@ function scheduleLocalBackups() {
     setInterval(run, 60 * 60 * 1000).unref();
 }
 
-module.exports = { scheduleNetWorthSnapshots, scheduleLocalBackups };
+// Daily encrypted Google Drive backup. Checked hourly, so a failed upload is
+// retried; does nothing until Drive is connected.
+function scheduleDriveBackups() {
+    const { isConfigured, uploadBackup } = require('./gdrive-backup');
+    const { runDailyDriveBackup } = require('./drive-auto-backup');
+    let running = false;
+    const run = async () => {
+        if (running) return;
+        running = true;
+        try {
+            const r = await runDailyDriveBackup({
+                dataDir: DATA_DIR,
+                readState,
+                isConfigured,
+                uploadBackup,
+            });
+            if (r.uploaded) console.log('[DriveBackup] Uploaded');
+            if (r.statusError)
+                console.warn(
+                    '[DriveBackup] Could not record the backup:',
+                    r.statusError,
+                );
+        } catch (err) {
+            console.warn('[DriveBackup] Failed:', err.message);
+        } finally {
+            running = false;
+        }
+    };
+    run();
+    setInterval(run, 60 * 60 * 1000).unref();
+}
+
+module.exports = {
+    scheduleNetWorthSnapshots,
+    scheduleLocalBackups,
+    scheduleDriveBackups,
+};
