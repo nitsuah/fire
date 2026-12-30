@@ -23,6 +23,7 @@ const {
 const {
     scheduleNetWorthSnapshots,
     scheduleLocalBackups,
+    scheduleDriveBackups,
 } = require('./lib/server-schedules');
 const { findAvailablePort } = require('./lib/server-utils');
 const { refreshYahooCrumb } = require('./lib/yahoo-prices');
@@ -437,6 +438,7 @@ if (require.main === module) {
                 // start-of-day state.
                 scheduleLocalBackups();
                 scheduleNetWorthSnapshots();
+                scheduleDriveBackups();
             });
             server.on('error', (err) => {
                 console.error('[Server] Listen error:', err);
