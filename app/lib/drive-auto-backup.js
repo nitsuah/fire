@@ -49,9 +49,13 @@ function writeStatus(dataDir, status) {
 }
 
 // Also called by the Backup Now route, so the shown time covers both.
-function recordSuccess(dataDir, fileName, now = new Date()) {
+function recordSuccess(dataDir, fileName, finishedAt = new Date()) {
+    const at = finishedAt.toISOString();
+    const { lastSuccessAt } = readStatus(dataDir);
+    // A newer success (say Backup Now during a slow upload) stays.
+    if (lastSuccessAt > at) return;
     writeStatus(dataDir, {
-        lastSuccessAt: now.toISOString(),
+        lastSuccessAt: at,
         lastFileName: fileName || null,
         lastError: null,
     });
@@ -68,6 +72,7 @@ function recordFailure(dataDir, message, now = new Date()) {
 // could not be recorded. Rejects, after recording why, when the upload fails.
 async function runDailyDriveBackup({
     now = new Date(),
+    clock = () => new Date(),
     dataDir,
     readState,
     isConfigured,
@@ -102,9 +107,11 @@ async function runDailyDriveBackup({
         recordFailure(dataDir, err.message, now);
         throw err;
     }
-    uploadedDay.set(dataDir, dayKey(now));
+    // The upload counts for the day it finished, not the day it started.
+    const finishedAt = clock();
+    uploadedDay.set(dataDir, dayKey(finishedAt));
     try {
-        recordSuccess(dataDir, result?.fileName, now);
+        recordSuccess(dataDir, result?.fileName, finishedAt);
     } catch (err) {
         return { uploaded: true, skipped: null, statusError: err.message };
     }

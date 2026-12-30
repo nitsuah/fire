@@ -5,6 +5,7 @@ import path from 'path';
 import {
     runDailyDriveBackup,
     readStatus,
+    recordSuccess,
 } from '../../app/lib/drive-auto-backup.js';
 
 let dir;
@@ -18,6 +19,7 @@ const run = (over = {}) =>
         uploadBackup: upload,
         env,
         now: new Date(2026, 11, 20, 9),
+        clock: () => over.now ?? new Date(2026, 11, 20, 9),
         ...over,
     });
 
@@ -42,6 +44,28 @@ describe('runDailyDriveBackup', () => {
         expect(later.skipped).toBe('already-today');
         await run({ now: new Date(2026, 11, 21, 0, 5) });
         expect(upload).toHaveBeenCalledTimes(2);
+    });
+
+    it('records when an upload finished, so one crossing midnight counts once', async () => {
+        const finished = new Date(2026, 11, 21, 0, 2);
+        await run({
+            now: new Date(2026, 11, 20, 23, 59),
+            clock: () => finished,
+        });
+        expect(readStatus(dir).lastSuccessAt).toBe(finished.toISOString());
+
+        const later = await run({ now: new Date(2026, 11, 21, 1) });
+        expect(later.skipped).toBe('already-today');
+        expect(upload).toHaveBeenCalledTimes(1);
+    });
+
+    it('never replaces a newer success with an older one', () => {
+        recordSuccess(dir, 'newer.json', new Date(2026, 11, 21, 8));
+        recordSuccess(dir, 'older.json', new Date(2026, 11, 20, 23));
+        expect(readStatus(dir)).toMatchObject({
+            lastSuccessAt: new Date(2026, 11, 21, 8).toISOString(),
+            lastFileName: 'newer.json',
+        });
     });
 
     it('records a failure, keeps the last success and tries again', async () => {
