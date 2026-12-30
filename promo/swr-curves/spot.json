@@ -9,7 +9,7 @@
   "speed": 1.05,
   "narration": [
     { "t": 0.2, "say": "The withdrawal rate changes the target and the retirement projection." },
-    { "t": 5.0, "say": "Compare 3, 3.5, and 4 percent using the same portfolio assumptions." },
+    { "t": 5.0, "say": "Compare 3, 3.5, and 4 percent on the same portfolio." },
     { "t": 10.0, "say": "Milestone forecasts update with the selected rate." }
   ]
 }

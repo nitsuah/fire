@@ -217,9 +217,11 @@ const { mockPrices } = require('./demo-mocks.js');
             0,
             Math.min(vp.width - width, box.x + box.width / 2 - width / 2),
         );
+        // The milestone tips open below their label, the SWR one above.
+        const below = selector.includes('milestone-header-actions');
         const y = Math.max(
             0,
-            Math.min(vp.height - height, box.y - height + 20),
+            Math.min(vp.height - height, box.y - (below ? 20 : height - 20)),
         );
         await page.screenshot({
             path: `${C}/${filename}`,
@@ -238,6 +240,22 @@ const { mockPrices } = require('./demo-mocks.js');
         '#tab-projections .milestone-header-actions .info-tip:nth-of-type(2)',
         'metric-lean-fat-tip.png',
     );
+
+    // Milestone forecasts at 3%, 3.5% and 4% (swr-curves): only the
+    // withdrawal rate changes between the three.
+    await page.mouse.move(5, 5);
+    const milestones = page
+        .locator('#tab-projections .card', {
+            has: page.locator('h2, h3', { hasText: 'Milestone Predictions' }),
+        })
+        .first();
+    for (const swr of ['3.0', '3.5', '4.0']) {
+        await page.locator('#proj-swr').selectOption(swr);
+        await sleep(900);
+        await milestones.screenshot({
+            path: `${C}/swr-${swr.replace('.', '')}.png`,
+        });
+    }
 
     // Full-viewport tab shots (for the landing page / longer spots)
     for (const t of ['insights', 'sidegig', 'expenses']) {

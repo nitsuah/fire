@@ -1344,3 +1344,25 @@
     padding: 4px 12px;
     font-size: var(--text-xs);
 }
+
+/* These two tips label words, not a "?" badge, and sit at the card's top
+   right, so they open below and right-aligned to stay inside the card. */
+.milestone-header-actions .info-tip {
+    display: inline;
+    width: auto;
+    height: auto;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px dotted currentColor;
+    border-radius: 0;
+    background: none;
+    font-size: inherit;
+    white-space: nowrap;
+}
+.milestone-header-actions .info-tip::after {
+    top: calc(100% + 8px);
+    right: 0;
+    bottom: auto;
+    left: auto;
+    transform: none;
+}
