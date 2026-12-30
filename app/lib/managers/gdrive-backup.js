@@ -99,6 +99,7 @@ async function loadGDriveBackupPanel() {
         const res = await fetch('/api/backup/drive/status');
         const data = await res.json();
         gdriveServerHosted = data.hosted === true;
+        if (!(await gdriveHosted())) refreshGDriveAutoStatus();
         if (!res.ok) {
             throw new Error(
                 data.error || 'Unable to check Google Drive backup status.',
@@ -157,6 +158,41 @@ async function loadGDriveBackupPanel() {
     }
 }
 
+// The self-hosted server backs up once a day. Show when that last worked and
+// why it is failing, if it is. The hosted site has no such route.
+function renderGDriveAutoStatus(auto) {
+    const el = document.getElementById('gdrive-auto-status');
+    if (!el) return;
+    el.hidden = !auto;
+    if (!auto) return;
+    const when = (iso) => new Date(iso).toLocaleString();
+    const lines = [
+        auto.enabled
+            ? 'Daily automatic backup is on while Drive is connected.'
+            : 'Daily automatic backup is turned off (FIRE_DRIVE_AUTO_BACKUP=0).',
+        auto.lastSuccessAt
+            ? `Last successful backup: ${when(auto.lastSuccessAt)}.`
+            : 'No successful backup recorded yet.',
+    ];
+    if (auto.lastError)
+        lines.push(
+            `Last attempt failed (${when(auto.lastError.at)}): ${auto.lastError.message}`,
+        );
+    el.textContent = lines.join(' ');
+    el.style.color = auto.lastError
+        ? 'var(--color-danger)'
+        : 'var(--text-muted)';
+}
+
+async function refreshGDriveAutoStatus() {
+    try {
+        const res = await fetch('/api/backup/drive/auto-status');
+        if (res.ok) renderGDriveAutoStatus(await res.json());
+    } catch {
+        /* the line keeps what it showed */
+    }
+}
+
 function connectGoogleDrive() {
     // The OAuth state cookie protects Google → callback; this marker protects
     // callback → SPA, so a crafted /#gdrive-connected=<blob> link can't
@@ -212,6 +248,7 @@ async function runGDriveBackupNow() {
     } finally {
         btn.textContent = original;
         btn.disabled = false;
+        refreshGDriveAutoStatus();
     }
 }
 
