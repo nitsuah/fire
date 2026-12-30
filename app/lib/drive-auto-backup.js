@@ -24,6 +24,10 @@ function dayKey(d) {
     return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
+// The day this process last uploaded for each data folder, so a status file
+// that cannot be written does not mean a new upload every hour.
+const uploadedDay = new Map();
+
 const isEnabled = (env = process.env) => env.FIRE_DRIVE_AUTO_BACKUP !== '0';
 
 function readStatus(dataDir) {
@@ -60,8 +64,8 @@ function recordFailure(dataDir, message, now = new Date()) {
     });
 }
 
-// Resolves { uploaded, skipped }. Rejects, after recording why, when the
-// upload fails.
+// Resolves { uploaded, skipped }, plus statusError when the upload worked but
+// could not be recorded. Rejects, after recording why, when the upload fails.
 async function runDailyDriveBackup({
     now = new Date(),
     dataDir,
