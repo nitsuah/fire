@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix: the daily Google Drive backup records when an upload finished and never replaces a newer success, so an upload crossing midnight does not cause an extra one (#935).
+- Fix: eBay card on a self-hosted install shows "Error checking connection", not "Disconnected", when the status request fails after a reload (#262).
 - Refactor: move the Settings tab functions from `app.js` into `app/lib/managers/settings.js`; no behavior change (#788).
 - Fix (#930): the holdings CSV quotes text fields and the import reads quoted records, so a name with a comma, quote or line break keeps its columns. Older unquoted files still import.
 - Feat (#935): the self-hosted server uploads one encrypted Google Drive backup a day, retrying hourly after a failure, and Settings shows the last success and any error. Before this, Drive was only backed up when Backup Now was pressed.

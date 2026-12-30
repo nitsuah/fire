@@ -589,3 +589,49 @@ describe('ebayStatusBadge on the hosted site', () => {
         expect(b.connectable).toBe(false);
     });
 });
+
+// #262: after a reload a status call that fails (rate limit, expired session,
+// server error) must not read as "Disconnected".
+describe('self-hosted eBay status request failures', () => {
+    const load = (response) => {
+        const els = {
+            'ebay-sync-status': { textContent: '', style: {} },
+        };
+        const context = vm.createContext({
+            document: { getElementById: (id) => els[id] ?? null },
+            fetch: vi.fn().mockResolvedValue(response),
+            isBrowserOnlyModeAsync: async () => false,
+            FireDeployMode: { whenKnown: async () => {} },
+            console,
+        });
+        vm.runInContext(source('html-utils.js'), context);
+        vm.runInContext(source('ebay-status.js'), context);
+        vm.runInContext(source('side-gig-ebay.js'), context);
+        return { context, status: els['ebay-sync-status'] };
+    };
+
+    it.each([401, 429, 500])(
+        'HTTP %i shows an error, not Disconnected',
+        async (code) => {
+            const { context, status } = load({
+                ok: false,
+                status: code,
+                json: async () => ({ error: 'nope' }),
+            });
+            await context.checkEbayConnection();
+            expect(status.textContent).toBe(
+                'Status: Error checking connection',
+            );
+        },
+    );
+
+    it('a successful connected answer still shows Connected', async () => {
+        const { context, status } = load({
+            ok: true,
+            status: 200,
+            json: async () => ({ configured: true, connected: true }),
+        });
+        await context.checkEbayConnection();
+        expect(status.textContent).toBe('Status: Connected');
+    });
+});

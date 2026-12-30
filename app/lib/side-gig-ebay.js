@@ -82,6 +82,8 @@ async function fetchEbayStatus() {
         return { ...localEbayStatus(), configured, hosted: true };
     }
     const res = await fetch('/api/sync/ebay/status');
+    // An error body has no `connected`, which would read as "Disconnected".
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
 }
 
