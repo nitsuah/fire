@@ -68,10 +68,8 @@ function load(files, extra = {}) {
     vm.createContext(ctx);
     for (const f of files) {
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- f is always a literal file name from this test's load() lists
-        vm.runInContext(
-            asClassic(fs.readFileSync(path.join(APP_LIB, f), 'utf8')),
-            ctx,
-        );
+        const source = fs.readFileSync(path.join(APP_LIB, f), 'utf8');
+        vm.runInContext(asClassic(source), ctx);
     }
     return {
         ctx,
