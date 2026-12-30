@@ -1,6 +1,6 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
-/* global state, refreshAllUI, getAggregateNetWorth, chaosMitigations:writable, pruneInapplicableMitigations, calculateAndRenderProjections */
+/* global state, refreshAllUI, getAggregateNetWorth, chaosMode, chaosMitigations:writable, pruneInapplicableMitigations, calculateAndRenderProjections */
 
 const SPLIT = [
     'lib/projections-controls.js',
@@ -349,3 +349,64 @@ test('late settings fields are filled during an edit', async ({ page }) => {
     await expect(page.locator('#edit-in-progress')).toBeFocused();
     expect(errors).toEqual([]);
 });
+
+// Parts split out later (#788). chaos-events.js keeps its old tag, so it runs
+// without chaos-simulate.js, fails, and has to be loaded again after it.
+const LATER = [
+    'lib/chaos-simulate.js',
+    'lib/projection-mitigations.js',
+    'lib/charts/projection-annotations.js',
+    'lib/spending-parsing.js',
+    'lib/cointracker-card.js',
+    'lib/side-gig-plaid-badge.js',
+];
+
+for (const [name, fail] of [
+    ['are recovered', false],
+    ['failing to load leave the app usable', true],
+]) {
+    test(`pre-split HTML: the later parts ${name}`, async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        let stripped = 0;
+        await page.route(
+            (url) => url.pathname === '/',
+            async (route) => {
+                const response = await route.fetch();
+                let body = await response.text();
+                for (const src of LATER) {
+                    const tag = `<script defer src="${src}"></script>`;
+                    if (body.includes(tag)) stripped += 1;
+                    body = body.replace(tag, '');
+                }
+                await route.fulfill({ response, body });
+            },
+        );
+        if (fail) {
+            await page.route(
+                (url) => LATER.includes(url.pathname.slice(1)),
+                (route) => route.abort(),
+            );
+        }
+        await page.goto('/');
+        await page.waitForLoadState('networkidle');
+        expect(stripped).toBe(LATER.length);
+        // Navigation is wired only once startup is past the projections calls.
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/);
+        const result = await page.evaluate(() => {
+            chaosMode.enabled = !!window.FireChaos;
+            refreshAllUI();
+            return {
+                chaos: !!window.FireChaos,
+                boxes: document.querySelectorAll('[data-mitigation]').length,
+            };
+        });
+        expect(result.chaos).toBe(!fail);
+        expect(result.boxes > 0).toBe(!fail);
+        // The only expected error is chaos-events.js at its old tag.
+        expect(
+            errors.filter((e) => !/EXCESS_GROWTH|FireChaosSimulate/.test(e)),
+        ).toEqual([]);
+    });
+}
