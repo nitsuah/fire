@@ -448,34 +448,3 @@ function initCoinTracker() {
         }
     });
 }
-
-export {
-    CT_TOKEN_KEY,
-    CT_LAST_SYNC_KEY,
-    ctRead,
-    ctLastResult,
-    ctExcluded,
-    ctStatus,
-    ctSetStatus,
-    initCoinTracker,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    CT_TOKEN_KEY,
-    CT_LAST_SYNC_KEY,
-    ctRead,
-    ctLastResult,
-    ctExcluded,
-    ctSetStatus,
-    initCoinTracker,
-});
-Object.defineProperties(globalThis, {
-    ctStatus: {
-        configurable: true,
-        get: () => ctStatus,
-        set: (v) => {
-            ctStatus = v;
-        },
-    },
-});

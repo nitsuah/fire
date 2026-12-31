@@ -186,5 +186,3 @@
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.FireChaosSimulate = api;
 })(globalThis);
-
-export {};

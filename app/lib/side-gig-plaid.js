@@ -446,36 +446,3 @@ async function runPlaidTransactionsSyncNow() {
         loadPlaidSettingsPanel(note);
     }
 }
-
-export {
-    PLAID_HOSTED_ACCESS_KEY,
-    isHostedPlaid,
-    getHostedPlaidToken,
-    setHostedPlaidToken,
-    plaidRequest,
-    applyHostedPlaidAccounts,
-    applyHostedPlaidPositions,
-    applyHostedPlaidTransactions,
-    checkPlaidConnection,
-    initPlaidLink,
-    loadPlaidSettingsPanel,
-    togglePlaidSyncSetting,
-    runPlaidTransactionsSyncNow,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    PLAID_HOSTED_ACCESS_KEY,
-    isHostedPlaid,
-    getHostedPlaidToken,
-    setHostedPlaidToken,
-    plaidRequest,
-    applyHostedPlaidAccounts,
-    applyHostedPlaidPositions,
-    applyHostedPlaidTransactions,
-    checkPlaidConnection,
-    initPlaidLink,
-    loadPlaidSettingsPanel,
-    togglePlaidSyncSetting,
-    runPlaidTransactionsSyncNow,
-});

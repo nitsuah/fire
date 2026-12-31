@@ -301,11 +301,3 @@ function renderDashboardProjectionsChart() {
     });
     renderChaosTimeline('dash-chaos-timeline', sliced, { compact: true });
 }
-
-export { renderProjectionsChart, renderDashboardProjectionsChart };
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    renderProjectionsChart,
-    renderDashboardProjectionsChart,
-});

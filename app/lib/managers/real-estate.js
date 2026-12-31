@@ -121,8 +121,3 @@ window.saveEditRealEstate = async function (id) {
     }
     refreshAllUI();
 };
-
-export { initRealEstateManager };
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, { initRealEstateManager });

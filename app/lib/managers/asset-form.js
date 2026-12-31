@@ -19,8 +19,3 @@ function initUnifiedAssetForm() {
 }
 
 window.initUnifiedAssetForm = initUnifiedAssetForm;
-
-export { initUnifiedAssetForm };
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, { initUnifiedAssetForm });

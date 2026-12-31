@@ -453,18 +453,3 @@ function renderMilestones(
     // (top-right of the card title) instead of stretching across this grid.
     container.innerHTML = html;
 }
-
-export {
-    renderScenarioComparison,
-    setActivePreset,
-    buildMilestonesList,
-    renderMilestones,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    renderScenarioComparison,
-    setActivePreset,
-    buildMilestonesList,
-    renderMilestones,
-});

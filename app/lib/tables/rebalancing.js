@@ -201,5 +201,3 @@ window.renderRebalancingTool = function () {
 
     tbody.innerHTML = html;
 };
-
-export {};

@@ -153,5 +153,3 @@ Object.assign(LayoutManager, {
         }
     },
 });
-
-export {};

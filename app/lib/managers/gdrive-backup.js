@@ -317,18 +317,3 @@ document.addEventListener('click', async (e) => {
         btn.textContent = original;
     }
 });
-
-export {
-    loadGDriveBackupPanel,
-    connectGoogleDrive,
-    initGDriveBackup,
-    runGDriveBackupNow,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    loadGDriveBackupPanel,
-    connectGoogleDrive,
-    initGDriveBackup,
-    runGDriveBackupNow,
-});

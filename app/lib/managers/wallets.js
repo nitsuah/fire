@@ -211,8 +211,3 @@ async function removeWallet(id) {
 document.addEventListener('DOMContentLoaded', () => {
     initWalletManager();
 });
-
-export { loadWallets };
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, { loadWallets });

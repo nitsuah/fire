@@ -106,8 +106,3 @@ if (typeof module !== 'undefined' && module.exports) {
         stripeRecoveryHint,
     };
 }
-
-export { stripeStatusBadge, stripeRecoveryHint };
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, { stripeStatusBadge, stripeRecoveryHint });

@@ -150,28 +150,3 @@ function loadLayout() {
     }
     return blank;
 }
-
-export {
-    LAYOUT_STORAGE_KEY,
-    LEGACY_LAYOUT_KEY,
-    DASH_TAB,
-    ROW_LAYOUTS,
-    DEFAULT_BOARDS,
-    newRow,
-    isPh,
-    phId,
-    loadLayout,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    LAYOUT_STORAGE_KEY,
-    LEGACY_LAYOUT_KEY,
-    DASH_TAB,
-    ROW_LAYOUTS,
-    DEFAULT_BOARDS,
-    newRow,
-    isPh,
-    phId,
-    loadLayout,
-});

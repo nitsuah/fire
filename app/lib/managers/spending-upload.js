@@ -286,26 +286,3 @@ async function deleteMerchantMapRow(keyword) {
 document.addEventListener('DOMContentLoaded', () => {
     initSpendingUpload();
 });
-
-export {
-    SPENDING_CATEGORIES,
-    processSpendingCSVFile,
-    renderSpendingTransactionsTable,
-    renderMerchantMapEditor,
-    addMerchantMapRow,
-    renameMerchantMapKeyword,
-    setMerchantMapCategory,
-    deleteMerchantMapRow,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    SPENDING_CATEGORIES,
-    processSpendingCSVFile,
-    renderSpendingTransactionsTable,
-    renderMerchantMapEditor,
-    addMerchantMapRow,
-    renameMerchantMapKeyword,
-    setMerchantMapCategory,
-    deleteMerchantMapRow,
-});

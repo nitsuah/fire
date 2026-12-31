@@ -116,8 +116,3 @@ function renderCDLadderChart() {
         },
     });
 }
-
-export { renderCDLadderChart };
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, { renderCDLadderChart });

@@ -1,4 +1,4 @@
-/* global module */
+/* global module, AbortSignal, localStorage */
 'use strict';
 
 // One eBay status vocabulary for the Financial Overview and Settings cards.
@@ -144,22 +144,3 @@ if (typeof module !== 'undefined' && module.exports) {
         fetchEbayConfigured,
     };
 }
-
-export {
-    ebayStatusBadge,
-    ebayBuildOutcome,
-    ebayReadOutcome,
-    ebayWriteOutcome,
-    syncHealthText,
-    fetchEbayConfigured,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    ebayStatusBadge,
-    ebayBuildOutcome,
-    ebayReadOutcome,
-    ebayWriteOutcome,
-    syncHealthText,
-    fetchEbayConfigured,
-});

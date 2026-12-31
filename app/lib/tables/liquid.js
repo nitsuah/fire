@@ -215,11 +215,3 @@ function renderDashboardOtherAssetsPanel() {
             <div class="liquid-val">${formatCurrency(total)}</div>
         </div>`;
 }
-
-export { renderDashboardLiquidPanel, renderDashboardOtherAssetsPanel };
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    renderDashboardLiquidPanel,
-    renderDashboardOtherAssetsPanel,
-});

@@ -444,26 +444,3 @@ if (typeof module !== 'undefined' && module.exports)
         etsyWriteOutcome,
         etsyFailedSyncText,
     };
-
-export {
-    ETSY_LAST_OUTCOME_KEY,
-    etsyFailedSyncText,
-    etsyBuildOutcome,
-    etsyReadOutcome,
-    etsyWriteOutcome,
-    isApiSyncedEtsyEntry,
-    renderEtsyStatus,
-    initEtsySync,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    ETSY_LAST_OUTCOME_KEY,
-    etsyFailedSyncText,
-    etsyBuildOutcome,
-    etsyReadOutcome,
-    etsyWriteOutcome,
-    isApiSyncedEtsyEntry,
-    renderEtsyStatus,
-    initEtsySync,
-});

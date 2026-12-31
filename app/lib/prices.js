@@ -166,18 +166,3 @@ async function fetchAndApplyMetals() {
         console.warn('[Metals] Could not fetch spot prices:', err);
     }
 }
-
-export {
-    schedulePriceRefresh,
-    scheduleMetalsRefresh,
-    fetchAndApplyPrices,
-    fetchAndApplyMetals,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    schedulePriceRefresh,
-    scheduleMetalsRefresh,
-    fetchAndApplyPrices,
-    fetchAndApplyMetals,
-});

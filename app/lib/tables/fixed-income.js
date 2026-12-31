@@ -326,18 +326,3 @@ function renderUnifiedHoldingsTable() {
         el.style.color = el.dataset.cspColor;
     });
 }
-
-export {
-    renderImportedFilesTable,
-    renderCustomAccountsTable,
-    renderCDTable,
-    renderUnifiedHoldingsTable,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    renderImportedFilesTable,
-    renderCustomAccountsTable,
-    renderCDTable,
-    renderUnifiedHoldingsTable,
-});

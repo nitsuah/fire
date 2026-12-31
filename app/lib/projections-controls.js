@@ -135,7 +135,9 @@ function syncChaosButtons() {
 }
 
 window.toggleChaos = function () {
-    if (!window.FireChaos) return; // engine not loaded; a reload gets it
+    // Turning on needs the engine and the saved settings; off needs neither.
+    const ready = window.FireChaos && window.loadChaosMode;
+    if (!chaosMode.enabled && !ready) return;
     chaosMode.enabled = !chaosMode.enabled;
     if (chaosMode.enabled && !chaosMode.seed)
         chaosMode.seed = window.FireChaos.newSeed();
@@ -146,7 +148,7 @@ window.toggleChaos = function () {
 };
 
 window.rerollChaos = function () {
-    if (!window.FireChaos) return;
+    if (!window.FireChaos || !window.loadChaosMode) return;
     chaosMode.seed = window.FireChaos.newSeed();
     chaosMode.enabled = true;
     saveChaosMode();
@@ -366,20 +368,3 @@ function initProjectionsManager() {
         });
     });
 }
-
-export {
-    rehydrateChaosProfile,
-    syncChaosProfilePanel,
-    syncChaosButtons,
-    applyProjSettingsPreset,
-    initProjectionsManager,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    rehydrateChaosProfile,
-    syncChaosProfilePanel,
-    syncChaosButtons,
-    applyProjSettingsPreset,
-    initProjectionsManager,
-});

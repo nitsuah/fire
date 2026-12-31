@@ -334,5 +334,3 @@
         module.exports = CATALOG;
     else root.FireChaosCatalogLife = CATALOG;
 })(globalThis);
-
-export {};

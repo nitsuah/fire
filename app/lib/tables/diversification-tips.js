@@ -464,8 +464,3 @@ const DIVERSIFICATION_TIPS = [
         ],
     },
 ];
-
-export { DIVERSIFICATION_TIPS };
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, { DIVERSIFICATION_TIPS });

@@ -126,8 +126,3 @@ function renderNetWorthHistoryChart() {
         },
     });
 }
-
-export { renderNetWorthHistoryChart };
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, { renderNetWorthHistoryChart });

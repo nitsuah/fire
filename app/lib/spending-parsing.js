@@ -352,18 +352,3 @@ function parseCapitalOneStatement(rows) {
     }
     return imported;
 }
-
-export {
-    parseChaseStatement,
-    matchMerchantOverride,
-    parseSpendingTransactions,
-    parseCapitalOneStatement,
-};
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, {
-    parseChaseStatement,
-    matchMerchantOverride,
-    parseSpendingTransactions,
-    parseCapitalOneStatement,
-});

@@ -98,8 +98,3 @@ function renderRealEstateStats() {
         gainEl.style.color =
             totalGain >= 0 ? 'var(--color-success)' : 'var(--color-danger)';
 }
-
-export { renderRealEstateTable };
-
-// window bridges: removed once every reader imports these (#568).
-Object.assign(globalThis, { renderRealEstateTable });
