@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Require `ws` 8.23.4 or later, which fixes four high-severity denial-of-service advisories.
+
 ### Changed
 
 - Split the remaining code files over 500 lines into smaller modules. Code moved only; behavior is unchanged (#788).
