@@ -45,3 +45,18 @@ function clearAllDismissedTips() {
     localStorage.removeItem('fire_dismissed_div_tips');
     renderDiversificationSuggestions();
 }
+
+export {
+    BROAD_MARKET_FUNDS,
+    getDismissedTips,
+    dismissTip,
+    clearAllDismissedTips,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    BROAD_MARKET_FUNDS,
+    getDismissedTips,
+    dismissTip,
+    clearAllDismissedTips,
+});

@@ -428,3 +428,5 @@
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.FireChaos = api;
 })(globalThis);
+
+export {};

@@ -345,3 +345,22 @@ if (typeof module !== 'undefined' && module.exports) {
         mergeMarketplaceEntries,
     };
 }
+
+export {
+    mrMoney,
+    mrDate,
+    mrPoshmarkFee,
+    parseMarketplaceReport,
+    mergeMarketplaceEntries,
+    MR_FB_TEMPLATE_HEADER,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    mrMoney,
+    mrDate,
+    mrPoshmarkFee,
+    parseMarketplaceReport,
+    mergeMarketplaceEntries,
+    MR_FB_TEMPLATE_HEADER,
+});

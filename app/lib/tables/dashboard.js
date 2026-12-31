@@ -393,3 +393,28 @@ function renderMonthlyCashFlow() {
     if (barIncome) barIncome.style.width = `${incomePct}%`;
     if (barExpense) barExpense.style.width = `${100 - incomePct}%`;
 }
+
+export {
+    getBannerAllocSegments,
+    fireEtaText,
+    getBannerIncome,
+    renderHeaderBannerMetrics,
+    initGrowthSizeControls,
+    getAnnualIncomeForSavingsRate,
+    renderDiversificationSuggestions,
+    initCashFlowToggles,
+    renderMonthlyCashFlow,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    getBannerAllocSegments,
+    fireEtaText,
+    getBannerIncome,
+    renderHeaderBannerMetrics,
+    initGrowthSizeControls,
+    getAnnualIncomeForSavingsRate,
+    renderDiversificationSuggestions,
+    initCashFlowToggles,
+    renderMonthlyCashFlow,
+});

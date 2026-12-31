@@ -78,3 +78,5 @@ window.renderTaxHarvestTable = function () {
         summaryEl.style.display = 'grid';
     }
 };
+
+export {};

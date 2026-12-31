@@ -289,3 +289,5 @@ Object.assign(LayoutManager, {
         this.layout.boards[paneId] = rows;
     },
 });
+
+export {};

@@ -114,3 +114,8 @@ function renderSideGigLedgerTable() {
     });
     tbody.innerHTML = html;
 }
+
+export { renderSideGigLedgerTable };
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, { renderSideGigLedgerTable });

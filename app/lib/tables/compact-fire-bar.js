@@ -141,3 +141,12 @@ window.renderCompactFireBar = renderCompactFireBar;
 window.initCompactFireBar = initCompactFireBar;
 // dashboard.js has stand-ins of the same names, so app.js checks this instead.
 window.compactFireBarReady = true;
+
+export { renderCompactFireBar, initCompactFireBar, initCompactBarPlacement };
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    renderCompactFireBar,
+    initCompactFireBar,
+    initCompactBarPlacement,
+});

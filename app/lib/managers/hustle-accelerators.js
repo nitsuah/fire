@@ -234,3 +234,32 @@ function initHustleAccelerators() {
     }, 12000);
     renderHustleAccelerator();
 }
+
+export {
+    HUSTLE_ACCELERATORS,
+    hustleIndex,
+    getDismissedHustles,
+    saveDismissedHustles,
+    activeHustles,
+    renderHustleAccelerator,
+    initHustleAccelerators,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    HUSTLE_ACCELERATORS,
+    getDismissedHustles,
+    saveDismissedHustles,
+    activeHustles,
+    renderHustleAccelerator,
+    initHustleAccelerators,
+});
+Object.defineProperties(globalThis, {
+    hustleIndex: {
+        configurable: true,
+        get: () => hustleIndex,
+        set: (v) => {
+            hustleIndex = v;
+        },
+    },
+});

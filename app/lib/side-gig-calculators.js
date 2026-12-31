@@ -475,3 +475,46 @@ function calculateFBProfit() {
             ? 'FB checkout fee: 5% (min $0.40)'
             : 'Local pickup — no selling fee';
 }
+
+export {
+    validateCalcInputs,
+    blankCalcResults,
+    validateEbayInputs,
+    calculateEbayFeesTotal,
+    calculateEbayProfit,
+    initPlatformCalculators,
+    logCalculatorSale,
+    readMercariInputs,
+    readPoshmarkInputs,
+    renderCalcResults,
+    validateMercariInputs,
+    calculateMercariProfit,
+    validatePoshmarkInputs,
+    calculatePoshmarkProfit,
+    validateEtsyInputs,
+    calculateEtsyProfit,
+    validateFBInputs,
+    calculateFBProfit,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    validateCalcInputs,
+    blankCalcResults,
+    validateEbayInputs,
+    calculateEbayFeesTotal,
+    calculateEbayProfit,
+    initPlatformCalculators,
+    logCalculatorSale,
+    readMercariInputs,
+    readPoshmarkInputs,
+    renderCalcResults,
+    validateMercariInputs,
+    calculateMercariProfit,
+    validatePoshmarkInputs,
+    calculatePoshmarkProfit,
+    validateEtsyInputs,
+    calculateEtsyProfit,
+    validateFBInputs,
+    calculateFBProfit,
+});

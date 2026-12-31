@@ -355,3 +355,26 @@ window.loadSettingsTab = function () {
     if (typeof loadPlaidSettingsPanel === 'function') loadPlaidSettingsPanel();
     if (typeof loadGDriveBackupPanel === 'function') loadGDriveBackupPanel();
 };
+
+export {
+    saveNotificationSettings,
+    exportFullState,
+    exportCSV,
+    importFullState,
+    importCSV,
+    saveProjectionDefaults,
+    resetAllData,
+    clearSideGigLedger,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    saveNotificationSettings,
+    exportFullState,
+    exportCSV,
+    importFullState,
+    importCSV,
+    saveProjectionDefaults,
+    resetAllData,
+    clearSideGigLedger,
+});

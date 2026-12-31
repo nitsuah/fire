@@ -355,3 +355,8 @@ document.addEventListener('click', (event) => {
         closeVehicleEstimate(btn.dataset.vehicleId);
     }
 });
+
+export { renderVehiclesTable };
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, { renderVehiclesTable });

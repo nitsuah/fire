@@ -428,6 +428,33 @@ function calculateAndRenderProjections() {
     renderMitigations(raw);
 }
 
-// projections-controls.js redeclares this. It keeps startup alive when a stale
-// cached page never requests that file, or the request for it fails.
-function initProjectionsManager() {}
+export {
+    US_MEDIAN_SAVINGS,
+    windowToPoints,
+    sliceProjectionData,
+    readProjectionSettingsFromForm,
+    renderProjSettingsSummary,
+    buildProjectionData,
+    computeScenarioFIREDate,
+    calculateAndRenderProjections,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    windowToPoints,
+    sliceProjectionData,
+    readProjectionSettingsFromForm,
+    renderProjSettingsSummary,
+    buildProjectionData,
+    computeScenarioFIREDate,
+    calculateAndRenderProjections,
+});
+Object.defineProperties(globalThis, {
+    US_MEDIAN_SAVINGS: {
+        configurable: true,
+        get: () => US_MEDIAN_SAVINGS,
+        set: (v) => {
+            US_MEDIAN_SAVINGS = v;
+        },
+    },
+});

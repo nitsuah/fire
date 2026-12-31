@@ -399,3 +399,32 @@ backupFileInput.addEventListener('change', (e) => {
     };
     reader.readAsText(file);
 });
+
+export {
+    sanitizeState,
+    syncedRevision,
+    loadStateFromServer,
+    isEditInProgress,
+    resyncStateFromServer,
+    initStaleTabResync,
+    saveState,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    sanitizeState,
+    loadStateFromServer,
+    isEditInProgress,
+    resyncStateFromServer,
+    initStaleTabResync,
+    saveState,
+});
+Object.defineProperties(globalThis, {
+    syncedRevision: {
+        configurable: true,
+        get: () => syncedRevision,
+        set: (v) => {
+            syncedRevision = v;
+        },
+    },
+});

@@ -179,3 +179,12 @@ if (typeof module !== 'undefined' && module.exports) {
         mergeEbayReport,
     };
 }
+
+export { parseEbayMoney, parseEbayListingsReport, mergeEbayReport };
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    parseEbayMoney,
+    parseEbayListingsReport,
+    mergeEbayReport,
+});

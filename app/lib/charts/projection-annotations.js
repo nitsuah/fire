@@ -231,3 +231,20 @@ function renderChaosTimeline(containerId, data, { compact = false } = {}) {
         li.style.setProperty('--chaos-cat', li.dataset.catColor),
     );
 }
+
+export {
+    buildProjectionAnnotations,
+    buildChaosAnnotations,
+    chaosTooltipLines,
+    noChaosDataset,
+    renderChaosTimeline,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    buildProjectionAnnotations,
+    buildChaosAnnotations,
+    chaosTooltipLines,
+    noChaosDataset,
+    renderChaosTimeline,
+});
