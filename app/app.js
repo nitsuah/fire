@@ -29,7 +29,7 @@ var state = {
     merchantCategoryOverrides: {},
     chaosProfile: null,
     // quick-start-facts.mjs (loaded first) holds the one set of projection defaults.
-    projectionSettings: { ...FireQuickStartFacts.DEFAULT_PROJECTION },
+    projectionSettings: { ...globalThis.FireQuickStartFacts?.DEFAULT_PROJECTION },
     importedFiles: []
 };
 
@@ -131,32 +131,46 @@ function initCspEventDelegation() {
     });
 }
 
-// html-utils.mjs defines this. The copy in the offline cache may predate that,
-// so keep the positions table rendering, uncoloured, until a reload online.
+// A cached html-utils can predate this; keep the positions table rendering, uncoloured, until a reload online.
 if (typeof window.pnlColorStyle !== 'function') {
     window.pnlColorStyle = () => 'color: var(--text-muted);';
 }
 
 // During an upgrade the offline cache can serve pre-split HTML beside the new
 // scripts. That page has no tag for a file split out since, so fetch it here.
+// [file, is it loaded, must run in list order (chaos-events needs simulate)]
 const SPLIT_SCRIPTS = [
-    {
-        src: 'lib/projections-controls.js',
-        loaded: () => typeof window.toggleMitigation === 'function',
-    },
-    {
-        src: 'lib/tables/diversification-tips.js',
-        loaded: () => typeof DIVERSIFICATION_TIPS !== 'undefined',
-    },
-    {
-        src: 'lib/managers/settings.js',
-        loaded: () => typeof window.loadSettingsTab === 'function',
-    },
-    {
-        src: 'lib/tables/compact-fire-bar.js',
-        loaded: () => window.compactFireBarReady === true,
-    },
-];
+    ['html-utils.mjs', () => typeof window.escHtml === 'function'],
+    ['deploy-mode.mjs', () => !!window.FireDeployMode],
+    ['quick-start.mjs', () => !!window.FireQuickStart],
+    ['quick-start-facts.mjs', () => !!window.FireQuickStartFacts],
+    ['example-figures.mjs', () => !!window.FireExampleFigures],
+    ['projections-controls.js', () => typeof window.toggleMitigation === 'function'],
+    ['tables/diversification-tips.js', () => typeof DIVERSIFICATION_TIPS !== 'undefined'],
+    ['managers/settings.js', () => typeof window.loadSettingsTab === 'function'],
+    ['tables/compact-fire-bar.js', () => window.compactFireBarReady === true],
+    ['chaos-simulate.js', () => !!(window.FireChaos || window.FireChaosSimulate), true],
+    ['chaos-events.js', () => !!window.FireChaos, true],
+    ['projection-mitigations.js', () => typeof window.pruneInapplicableMitigations === 'function'],
+    ['charts/projection-annotations.js', () => typeof window.renderChaosTimeline === 'function'],
+    ['spending-parsing.js', () => typeof window.parseSpendingTransactions === 'function'],
+    ['cointracker-card.js', () => typeof window.renderCoinTrackerCard === 'function'],
+    ['side-gig-plaid-badge.js', () => typeof window.plaidStatusBadge === 'function'],
+].map(([file, loaded, ordered]) => ({ src: `lib/${file}`, loaded, ordered }));
+
+// Startup and every redraw use these. If their file did not load, stand in
+// until it does (a late script redeclares them) or a reload online.
+function standInForMissingParts() {
+    window.chaosMode ??= { enabled: false };
+    window.chaosMitigations ??= [];
+    const none = () => {};
+    ['pruneInapplicableMitigations', 'renderMitigations', 'renderChaosTimeline', 'renderCoinTrackerCard']
+        .forEach((name) => (window[name] ??= none));
+    ['buildProjectionAnnotations', 'buildChaosAnnotations']
+        .forEach((name) => (window[name] ??= () => ({})));
+    window.chaosTooltipLines ??= () => [];
+    window.noChaosDataset ??= () => ({ label: 'Without chaos', data: [] });
+}
 
 function startCompactFireBar() {
     window.initCompactFireBar();
@@ -170,10 +184,12 @@ const SPLIT_SCRIPT_TIMEOUT_MS = 5000;
 // resolves one promise per script instead, each settling when that one does.
 async function loadMissingSplitScripts(missing) {
     const loads = missing.map(
-        ({ src }) =>
+        ({ src, ordered }) =>
             new Promise((resolve) => {
                 const script = document.createElement('script');
                 script.src = src;
+                script.async = !ordered;
+                if (src.endsWith('.mjs')) script.type = 'module';
                 script.onload = resolve;
                 script.onerror = () => {
                     console.error(`Could not load ${src}; reload when online.`);
@@ -190,13 +206,15 @@ async function loadMissingSplitScripts(missing) {
         }),
     ]);
     clearTimeout(timer);
-    // Wrapped, so that awaiting this function does not wait for the loads.
+    // Wrapped, so awaiting this does not wait for the loads.
     return inTime ? null : { loads };
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
     const missing = SPLIT_SCRIPTS.filter((entry) => !entry.loaded());
     const late = missing.length ? await loadMissingSplitScripts(missing) : null;
+    standInForMissingParts();
+    Object.assign(state.projectionSettings, window.FireQuickStartFacts?.DEFAULT_PROJECTION);
     await loadStateFromServer();
     // Reconcile persisted mitigation picks against the fully restored household profile.
     pruneInapplicableMitigations();
@@ -228,7 +246,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Initial Render
     refreshAllUI();
-
     // Kick off background price refresh (every 5 minutes)
     schedulePriceRefresh();
     scheduleMetalsRefresh();
@@ -254,6 +271,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 startCompactFireBar();
             }
             whenNotEditing(() => {
+                // A late part may hold picks or a saved chaos mode that the
+                // controls and the profile have not been applied to yet.
+                pruneInapplicableMitigations();
                 if (
                     !controlsReady &&
                     typeof window.toggleMitigation === 'function'
@@ -261,6 +281,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                     controlsReady = true;
                     initProjectionsManager();
                 }
+                window.syncChaosButtons?.();
+                window.syncChaosProfilePanel?.();
                 refreshAllUI();
             });
         }),
@@ -273,9 +295,7 @@ function whenNotEditing(run) {
     else run();
 }
 
-/* ==========================================================================
-   UI Refresh & Computations
-   ========================================================================== */
+/* UI Refresh & Computations */
 
 function refreshAllUI() {
     calculateEbayProfit();

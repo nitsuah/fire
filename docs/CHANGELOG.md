@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `html-utils`, `deploy-mode`, `quick-start`, `quick-start-facts` and `example-figures` are native ES modules (`.mjs`), with temporary `window` bridges for the classic page scripts (#568).
+- Split the remaining code files over 500 lines into smaller modules. Code moved only; behavior is unchanged (#788).
 
 - Fix: the Coast FIRE and Lean / Fat FIRE tooltips on Projections are no longer cut off by the card edge (#712).
 - Docs: add site visuals for withdrawal rates, vehicle estimates, metric tooltips, Claude skills and wide screens; the withdrawal-rate spot now changes only the rate (#712).

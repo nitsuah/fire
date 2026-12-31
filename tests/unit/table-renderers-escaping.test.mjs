@@ -637,15 +637,18 @@ describe('positions table renderer', () => {
 
 describe('projections mitigations renderer', () => {
     const mitigationsEnv = (mitigations) =>
-        load(['html-utils.mjs', 'projections.js'], {
-            chaosMitigations: [],
-            window: {
-                FireChaos: {
-                    CATALOG: [{ id: 'ev-1', icon: '🔥', label: MARKUP }],
-                    MITIGATIONS: mitigations,
+        load(
+            ['html-utils.mjs', 'projections.js', 'projection-mitigations.js'],
+            {
+                chaosMitigations: [],
+                window: {
+                    FireChaos: {
+                        CATALOG: [{ id: 'ev-1', icon: '🔥', label: MARKUP }],
+                        MITIGATIONS: mitigations,
+                    },
                 },
             },
-        });
+        );
 
     it('renderMitigations escapes mitigation ids, labels and tips', () => {
         const env = mitigationsEnv([
@@ -686,7 +689,12 @@ describe('projections mitigations renderer', () => {
 describe('projections table renderers', () => {
     const projectionsEnv = (settings, networth = 1e9) =>
         load(
-            ['html-utils.mjs', 'projections.js', 'tables/projections-table.js'],
+            [
+                'html-utils.mjs',
+                'projections.js',
+                'projection-mitigations.js',
+                'tables/projections-table.js',
+            ],
             {
                 state: { projectionSettings: settings },
                 getAggregateNetWorth: () => networth,

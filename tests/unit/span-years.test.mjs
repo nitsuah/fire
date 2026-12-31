@@ -10,7 +10,11 @@ const {
     MAX_SPAN_YEARS,
 } = require('../../app/lib/aggregates.mjs');
 
-const projectionSource = ['html-utils.mjs', 'projections.js']
+const projectionSource = [
+    'html-utils.mjs',
+    'projections.js',
+    'projection-mitigations.js',
+]
     .map((file) =>
         asClassic(
             readFileSync(
