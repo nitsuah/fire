@@ -596,3 +596,49 @@ test('chaos mode can be turned off without its engine', async ({ page }) => {
         'false',
     );
 });
+
+// As an old page: the converted helpers arrive only through recovery.
+const servePreModulePage = (page) =>
+    page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            const body = (await response.text()).replace(
+                /<script type="module" src="lib\/(html-utils|deploy-mode|quick-start|quick-start-facts|example-figures)\.mjs"><\/script>/g,
+                '<script defer src="lib/$1.js"></script>',
+            );
+            await route.fulfill({ response, body });
+        },
+    );
+
+test('pre-module HTML: startup waits for a slow html-utils', async ({
+    page,
+}) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await servePreModulePage(page);
+    await page.route('**/lib/html-utils.mjs', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 6500));
+        await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(async () => {
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/, {
+            timeout: 500,
+        });
+    }).toPass({ timeout: 20000 });
+    expect(errors).toEqual([]);
+});
+
+test('pre-module HTML: a failed html-utils asks for a reload', async ({
+    page,
+}) => {
+    await servePreModulePage(page);
+    await page.route('**/lib/html-utils.mjs', (route) => route.abort());
+    const dialog = page.waitForEvent('dialog');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const shown = await dialog;
+    expect(shown.message()).toContain('Reload');
+    await shown.dismiss();
+});

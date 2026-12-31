@@ -213,6 +213,9 @@ async function loadMissingSplitScripts(missing) {
 document.addEventListener('DOMContentLoaded', async () => {
     const missing = SPLIT_SCRIPTS.filter((entry) => !entry.loaded());
     const late = missing.length ? await loadMissingSplitScripts(missing) : null;
+    // Renderers need it to escape: wait past the deadline (it is listed first), never run without.
+    if (typeof window.escHtml !== 'function') await late?.loads[0];
+    if (typeof window.escHtml !== 'function') return alert('Part of the app did not load. Reload when online.');
     standInForMissingParts();
     Object.assign(state.projectionSettings, window.FireQuickStartFacts?.DEFAULT_PROJECTION);
     await loadStateFromServer();
@@ -359,9 +362,7 @@ function editExpenseField(inputId) {
     setTimeout(() => window.revealControl?.(inputId), 0);
 }
 
-/* ==========================================================================
-   Aggregate Helpers (global wrappers around state)
-   ========================================================================== */
+/* Aggregate Helpers (global wrappers around state) */
 
 // Thin wrappers binding the shared aggregates (lib/aggregates.js — the same
 // code the server, MCP server and tests use) to the global `state`, so
@@ -424,7 +425,6 @@ function getAggregateVehicles() {
 function getAggregateNetWorth() {
     return fireAgg.getAggregateNetWorth(state);
 }
-
 /* Investment Positions Table (Collapsible Account Groups) */
 
 

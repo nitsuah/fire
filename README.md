@@ -327,7 +327,7 @@ fire/
 │   │   ├── finance-core.js     # Core FIRE math primitives
 │   │   ├── finance-parsing.js  # CSV parsing helpers
 │   │   ├── projections*.js     # Browser projection engine and Chaos mitigations; controls and settings form
-│   │   ├── html-utils.js       # XSS escape utility (shared by table renderers)
+│   │   ├── html-utils.mjs      # XSS escape utility (shared by table renderers)
 │   │   ├── yahoo-prices.js     # Yahoo Finance price fetcher (crumb-based)
 │   │   ├── prices-provider.js  # Price provider abstraction (Yahoo / Alpha Vantage / Polygon)
 │   │   ├── webhook-integration.js # Webhook payload handler
