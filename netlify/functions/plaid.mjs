@@ -3,6 +3,7 @@ import plaidStatus from '../../app/lib/plaid-status.js';
 import plaid from '../../app/lib/plaid-service.js';
 import grant from '../../app/lib/grant-cookie.js';
 import { withCookies } from '../lib/http.mjs';
+import { invalidTokenError, seal, unseal } from '../lib/plaid-token.mjs';
 
 // Hosted adapter: the Plaid operations live in app/lib/plaid-service.js
 // (shared with the Express routes in app/routes/plaid.js). This function
@@ -12,17 +13,11 @@ import { withCookies } from '../lib/http.mjs';
 
 const { reauthRequired } = plaidStatus;
 
-const PLAID_TOKEN_VERSION = 1;
-// Rolling expiry: every response re-seals the token, so this only locks out
-// a browser that has been idle for the whole window.
-const PLAID_TOKEN_TTL_SECONDS = 180 * 24 * 60 * 60;
 // Status renews the grant only in its last 30 days. Renewing on every status
 // call let a status response that read the grant before a sync land after
 // the sync's response and roll the cookie back to the pre-sync cursor. Sync
 // and link responses still renew it every time.
 const PLAID_TOKEN_RENEW_SECONDS = 30 * 24 * 60 * 60;
-const GCM_IV_BYTES = 12;
-const GCM_TAG_BYTES = 16;
 // The sealed token lives in HttpOnly cookies scoped to the Plaid routes
 // (app/lib/grant-cookie.js); the browser keeps only the `cookie` marker.
 const GRANT = 'plaid_grant';
@@ -82,77 +77,6 @@ function checkCreateLinkRateLimit(req) {
     }
     entry.count += 1;
     return entry.count <= CREATE_LINK_LIMIT;
-}
-
-function encryptionKey() {
-    return crypto
-        .createHash('sha256')
-        .update(process.env.SYNC_MASTER_KEY)
-        .digest();
-}
-
-function invalidTokenError() {
-    return Object.assign(
-        new Error(
-            'Saved Plaid connection is invalid or expired. Link your account again.',
-        ),
-        { code: 'INVALID_TOKEN', status: 401 },
-    );
-}
-
-function seal(payload) {
-    const withExpiry = {
-        ...payload,
-        exp: Math.floor(Date.now() / 1000) + PLAID_TOKEN_TTL_SECONDS,
-    };
-    const iv = crypto.randomBytes(GCM_IV_BYTES);
-    const cipher = crypto.createCipheriv('aes-256-gcm', encryptionKey(), iv, {
-        authTagLength: GCM_TAG_BYTES,
-    });
-    const ciphertext = Buffer.concat([
-        cipher.update(JSON.stringify(withExpiry), 'utf8'),
-        cipher.final(),
-    ]);
-    return [
-        PLAID_TOKEN_VERSION,
-        iv.toString('base64url'),
-        cipher.getAuthTag().toString('base64url'),
-        ciphertext.toString('base64url'),
-    ].join('.');
-}
-
-function unseal(value) {
-    const key = encryptionKey();
-    try {
-        const [version, ivText, tagText, dataText, ...rest] = String(
-            value || '',
-        ).split('.');
-        if (Number(version) !== PLAID_TOKEN_VERSION || !dataText || rest.length)
-            throw new Error('malformed token');
-        const iv = Buffer.from(ivText, 'base64url');
-        const tag = Buffer.from(tagText, 'base64url');
-        if (iv.length !== GCM_IV_BYTES || tag.length !== GCM_TAG_BYTES)
-            throw new Error('bad IV or auth tag length');
-        const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv, {
-            authTagLength: GCM_TAG_BYTES,
-        });
-        decipher.setAuthTag(tag);
-        const plaintext = Buffer.concat([
-            decipher.update(Buffer.from(dataText, 'base64url')),
-            decipher.final(),
-        ]).toString('utf8');
-        const payload = JSON.parse(plaintext);
-        if (
-            !Number.isFinite(payload.exp) ||
-            payload.exp <= Math.floor(Date.now() / 1000)
-        ) {
-            throw new Error('expired');
-        }
-        return payload;
-    } catch (err) {
-        console.warn('[Netlify Plaid] rejected hosted token:', err.message);
-        throw invalidTokenError();
-    }
 }
 
 // The sealed token: the grant cookie, or a token a browser from before the

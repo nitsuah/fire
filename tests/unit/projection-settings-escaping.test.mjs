@@ -41,7 +41,11 @@ function loadModule() {
             }).format(Number(v || 0)),
     };
     vm.createContext(ctx);
-    for (const file of ['html-utils.js', 'projections.js']) {
+    for (const file of [
+        'html-utils.js',
+        'projections.js',
+        'projection-mitigations.js',
+    ]) {
         vm.runInContext(fs.readFileSync(path.join(APP_LIB, file), 'utf8'), ctx);
     }
     return { ctx, el };

@@ -135,6 +135,7 @@ function syncChaosButtons() {
 }
 
 window.toggleChaos = function () {
+    if (!window.FireChaos) return; // engine not loaded; a reload gets it
     chaosMode.enabled = !chaosMode.enabled;
     if (chaosMode.enabled && !chaosMode.seed)
         chaosMode.seed = window.FireChaos.newSeed();
@@ -145,6 +146,7 @@ window.toggleChaos = function () {
 };
 
 window.rerollChaos = function () {
+    if (!window.FireChaos) return;
     chaosMode.seed = window.FireChaos.newSeed();
     chaosMode.enabled = true;
     saveChaosMode();
