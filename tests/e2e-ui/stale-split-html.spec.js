@@ -543,3 +543,56 @@ test('pre-module HTML: the renamed helpers are recovered', async ({ page }) => {
     ]);
     expect(errors).toEqual([]);
 });
+
+test('pre-module HTML: late projection defaults are filled in', async ({
+    page,
+}) => {
+    await page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            // As an old page: the new modules arrive only through recovery.
+            const body = (await response.text()).replace(
+                /<script type="module" src="lib\/(html-utils|deploy-mode|quick-start|quick-start-facts|example-figures)\.mjs"><\/script>/g,
+                '<script defer src="lib/$1.js"></script>',
+            );
+            await route.fulfill({ response, body });
+        },
+    );
+    let release;
+    const released = new Promise((resolve) => (release = resolve));
+    await page.route('**/lib/quick-start-facts.mjs', async (route) => {
+        await released;
+        await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(async () => {
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/, {
+            timeout: 500,
+        });
+    }).toPass({ timeout: 15000 });
+    release();
+    await expect
+        .poll(() =>
+            page.evaluate(() => Object.keys(state.projectionSettings).length),
+        )
+        .toBeGreaterThan(0);
+});
+
+test('chaos mode can be turned off without its engine', async ({ page }) => {
+    await page.addInitScript(() =>
+        localStorage.setItem(
+            'fire_chaos_mode',
+            JSON.stringify({ enabled: true, seed: 7 }),
+        ),
+    );
+    await page.route('**/lib/chaos-simulate.js', (route) => route.abort());
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('.chaos-btn').first().dispatchEvent('click');
+    await expect(page.locator('.chaos-btn').first()).toHaveAttribute(
+        'aria-pressed',
+        'false',
+    );
+});

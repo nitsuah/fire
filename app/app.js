@@ -246,6 +246,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Initial Render
     refreshAllUI();
+    if (missing.length) catchUpRecovered();
     // Kick off background price refresh (every 5 minutes)
     schedulePriceRefresh();
     scheduleMetalsRefresh();
@@ -256,17 +257,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Settings may have been opened before its script arrived. Fill its
             // fields at once, even mid-edit: its save handlers are now live, and
             // a change made to unfilled controls would overwrite what is saved.
-            if (
-                !settingsReady &&
-                typeof window.loadSettingsTab === 'function'
-            ) {
+            if (!settingsReady && typeof window.loadSettingsTab === 'function') {
                 settingsReady = true;
                 const tab = document.getElementById('tab-settings');
                 if (tab?.classList.contains('active')) window.loadSettingsTab();
             }
-            if (
-                !barReady && window.compactFireBarReady === true
-            ) {
+            if (!barReady && window.compactFireBarReady === true) {
                 barReady = true;
                 startCompactFireBar();
             }
@@ -274,20 +270,28 @@ document.addEventListener('DOMContentLoaded', async () => {
                 // A late part may hold picks or a saved chaos mode that the
                 // controls and the profile have not been applied to yet.
                 pruneInapplicableMitigations();
-                if (
-                    !controlsReady &&
-                    typeof window.toggleMitigation === 'function'
-                ) {
+                if (!controlsReady && typeof window.toggleMitigation === 'function') {
                     controlsReady = true;
                     initProjectionsManager();
                 }
                 window.syncChaosButtons?.();
                 window.syncChaosProfilePanel?.();
+                catchUpRecovered();
                 refreshAllUI();
             });
         }),
     );
 });
+
+// Redraw what only draws once, and fill late defaults.
+function catchUpRecovered() {
+    const defaults = window.FireQuickStartFacts?.DEFAULT_PROJECTION;
+    state.projectionSettings = { ...defaults, ...state.projectionSettings };
+    window.applyProjectionSettingsToForm?.();
+    window.renderCoinTrackerCard?.();
+    window.checkPlaidConnection?.();
+    window.refreshQuickStart?.({ cached: true });
+}
 
 // Late recovery rebuilds inputs, so it waits until nothing is being edited.
 function whenNotEditing(run) {
@@ -421,9 +425,7 @@ function getAggregateNetWorth() {
     return fireAgg.getAggregateNetWorth(state);
 }
 
-/* ==========================================================================
-   Investment Positions Table (Collapsible Account Groups)
-   ========================================================================== */
+/* Investment Positions Table (Collapsible Account Groups) */
 
 
 function sortPositions(positions) {
@@ -485,9 +487,7 @@ window.toggleAccountGroup = function(accName) {
     renderDashboardTopPositionsTable();
 };
 
-/* ==========================================================================
-   Utility Functions
-   ========================================================================== */
+/* Utility Functions */
 
 function formatCurrency(val) {
     const num = Number(val);
