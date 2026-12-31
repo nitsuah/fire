@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { asClassic } from './load-classic-scripts.mjs';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -42,11 +43,14 @@ function loadModule() {
     };
     vm.createContext(ctx);
     for (const file of [
-        'html-utils.js',
+        'html-utils.mjs',
         'projections.js',
         'projection-mitigations.js',
     ]) {
-        vm.runInContext(fs.readFileSync(path.join(APP_LIB, file), 'utf8'), ctx);
+        vm.runInContext(
+            asClassic(fs.readFileSync(path.join(APP_LIB, file), 'utf8')),
+            ctx,
+        );
     }
     return { ctx, el };
 }

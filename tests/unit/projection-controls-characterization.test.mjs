@@ -5,13 +5,17 @@ import { describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import fs from 'node:fs';
-import { scriptsInPageOrder, plain } from './load-classic-scripts.mjs';
+import {
+    scriptsInPageOrder,
+    plain,
+    asClassic,
+} from './load-classic-scripts.mjs';
 
 const require = createRequire(import.meta.url);
 const FireAggregates = require('../../app/lib/aggregates.mjs');
 
 const SCRIPTS = [
-    'lib/html-utils.js',
+    'lib/html-utils.mjs',
     ...scriptsInPageOrder(/^lib\/(chaos-[a-z-]+|projections?(-[a-z-]+)?)\.js$/),
 ];
 
@@ -152,9 +156,11 @@ function makeEnv(stored = {}) {
     vm.runInContext('var window = globalThis;', context);
     for (const src of SCRIPTS)
         vm.runInContext(
-            fs.readFileSync(
-                new URL(`../../app/${src}`, import.meta.url),
-                'utf8',
+            asClassic(
+                fs.readFileSync(
+                    new URL(`../../app/${src}`, import.meta.url),
+                    'utf8',
+                ),
             ),
             context,
             { filename: src },

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { asClassic } from './load-classic-scripts.mjs';
 import { createRequire } from 'module';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -8,8 +9,8 @@ const {
     DEFAULT_GROSS_INCOME,
     DEFAULT_EXPENSES,
     exampleFigures,
-} = require('../../app/lib/example-figures.js');
-const { DEFAULT_PROJECTION } = require('../../app/lib/quick-start-facts.js');
+} = require('../../app/lib/example-figures.mjs');
+const { DEFAULT_PROJECTION } = require('../../app/lib/quick-start-facts.mjs');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
 const fresh = () => ({
@@ -86,17 +87,18 @@ describe('dashboard summary markup', () => {
     });
 
     it('precaches the script', () => {
-        expect(read('../../app/sw.js')).toContain("'/lib/example-figures.js'");
+        expect(read('../../app/sw.js')).toContain("'/lib/example-figures.mjs'");
     });
 });
 
 describe('browser load', () => {
-    // No `module` in the sandbox: both scripts take their globalThis branch,
-    // as they do when index.html loads them in this order.
+    // Both modules as classic scripts in one context, in index.html's order:
+    // each sets its window bridge.
     it('reads the projection defaults from the earlier script', () => {
         const sandbox = vm.createContext({});
-        for (const file of ['quick-start-facts.js', 'example-figures.js']) {
-            vm.runInContext(read(`../../app/lib/${file}`), sandbox);
+        sandbox.window = sandbox;
+        for (const file of ['quick-start-facts.mjs', 'example-figures.mjs']) {
+            vm.runInContext(asClassic(read(`../../app/lib/${file}`)), sandbox);
         }
         expect(
             sandbox.FireExampleFigures.exampleFigures({
@@ -105,10 +107,10 @@ describe('browser load', () => {
         ).toContain('growth assumptions');
     });
 
-    it('is loaded after quick-start-facts.js', () => {
+    it('is loaded after quick-start-facts.mjs', () => {
         const html = read('../../app/index.html');
-        expect(html.indexOf('src="lib/quick-start-facts.js"')).toBeLessThan(
-            html.indexOf('src="lib/example-figures.js"'),
+        expect(html.indexOf('src="lib/quick-start-facts.mjs"')).toBeLessThan(
+            html.indexOf('src="lib/example-figures.mjs"'),
         );
     });
 });

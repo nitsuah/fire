@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { asClassic } from './load-classic-scripts.mjs';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -39,7 +40,7 @@ const makeNode = () => ({
     getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 });
 
-// Loads the given app/lib scripts (html-utils.js first, for escHtml) into one
+// Loads the given app/lib scripts (html-utils.mjs first, for escHtml) into one
 // context. `extra` overrides or adds globals such as state and editing lists.
 function load(files, extra = {}) {
     const nodes = new Map();
@@ -67,7 +68,8 @@ function load(files, extra = {}) {
     vm.createContext(ctx);
     for (const f of files) {
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- f is always a literal file name from this test's load() lists
-        vm.runInContext(fs.readFileSync(path.join(APP_LIB, f), 'utf8'), ctx);
+        const source = fs.readFileSync(path.join(APP_LIB, f), 'utf8');
+        vm.runInContext(asClassic(source), ctx);
     }
     return {
         ctx,
@@ -87,7 +89,7 @@ function expectInert(markup) {
     expect(markup).toContain(ESCAPED);
 }
 
-const FI_FILES = ['html-utils.js', 'tables/fixed-income.js'];
+const FI_FILES = ['html-utils.mjs', 'tables/fixed-income.js'];
 
 describe('fixed-income table renderers', () => {
     const fixedIncome = (state = {}, editing = {}) =>
@@ -289,7 +291,7 @@ describe('fixed-income table renderers', () => {
 
 describe('tax-harvest renderer', () => {
     it('renderTaxHarvestTable escapes symbol and description', () => {
-        const env = load(['html-utils.js', 'tables/tax-harvest.js'], {
+        const env = load(['html-utils.mjs', 'tables/tax-harvest.js'], {
             state: {
                 importedPositions: [
                     {
@@ -308,7 +310,7 @@ describe('tax-harvest renderer', () => {
     });
 
     it('renderTaxHarvestTable escapes an imported string taxRate in the summary', () => {
-        const env = load(['html-utils.js', 'tables/tax-harvest.js'], {
+        const env = load(['html-utils.mjs', 'tables/tax-harvest.js'], {
             state: {
                 importedPositions: [
                     {
@@ -328,7 +330,7 @@ describe('tax-harvest renderer', () => {
     });
 
     it('renderTaxHarvestTable still renders an ordinary loss', () => {
-        const env = load(['html-utils.js', 'tables/tax-harvest.js'], {
+        const env = load(['html-utils.mjs', 'tables/tax-harvest.js'], {
             state: {
                 importedPositions: [
                     {
@@ -366,7 +368,7 @@ describe('vehicles table renderer', () => {
     });
 
     it('renderVehiclesTable escapes stored text and numeric fields in view mode', () => {
-        const env = load(['html-utils.js', 'tables/vehicles.js'], {
+        const env = load(['html-utils.mjs', 'tables/vehicles.js'], {
             state: {
                 vehicles: [
                     vehicle({
@@ -384,7 +386,7 @@ describe('vehicles table renderer', () => {
     });
 
     it('renderVehiclesTable escapes values in edit mode', () => {
-        const env = load(['html-utils.js', 'tables/vehicles.js'], {
+        const env = load(['html-utils.mjs', 'tables/vehicles.js'], {
             state: {
                 vehicles: [
                     vehicle({
@@ -407,7 +409,7 @@ describe('vehicles table renderer', () => {
     });
 
     it('renderVehiclesTable still renders an ordinary vehicle', () => {
-        const env = load(['html-utils.js', 'tables/vehicles.js'], {
+        const env = load(['html-utils.mjs', 'tables/vehicles.js'], {
             state: { vehicles: [vehicle()] },
         });
         env.run('renderVehiclesTable()');
@@ -419,7 +421,7 @@ describe('vehicles table renderer', () => {
     });
 
     it('renderVehiclesTable escapes ampersands in ids so they round-trip', () => {
-        const env = load(['html-utils.js', 'tables/vehicles.js'], {
+        const env = load(['html-utils.mjs', 'tables/vehicles.js'], {
             state: { vehicles: [vehicle({ id: 'car&lt;1' })] },
         });
         env.run('renderVehiclesTable()');
@@ -431,7 +433,7 @@ describe('vehicles table renderer', () => {
     });
 
     it('renderVehiclesTable edit mode keeps ordinary input ids and values', () => {
-        const env = load(['html-utils.js', 'tables/vehicles.js'], {
+        const env = load(['html-utils.mjs', 'tables/vehicles.js'], {
             state: { vehicles: [vehicle()] },
             editingVehicles: ['veh-1'],
         });
@@ -448,7 +450,7 @@ describe('vehicles table renderer', () => {
 
     it('vehicle estimate overlay escapes API-supplied values in each accept button', async () => {
         const id = 'car&1';
-        const env = load(['html-utils.js', 'tables/vehicles.js'], {
+        const env = load(['html-utils.mjs', 'tables/vehicles.js'], {
             state: { vehicles: [vehicle({ id })] },
             isBrowserOnlyModeAsync: async () => false,
             // Stub the API response: depreciation, market and suggested values
@@ -510,7 +512,7 @@ describe('real-estate table renderer', () => {
     });
 
     it('renderRealEstateTable escapes stored text in view mode', () => {
-        const env = load(['html-utils.js', 'tables/real-estate.js'], {
+        const env = load(['html-utils.mjs', 'tables/real-estate.js'], {
             state: {
                 realEstate: [
                     property({
@@ -527,7 +529,7 @@ describe('real-estate table renderer', () => {
     });
 
     it('renderRealEstateTable escapes ids and numeric fields in edit mode', () => {
-        const env = load(['html-utils.js', 'tables/real-estate.js'], {
+        const env = load(['html-utils.mjs', 'tables/real-estate.js'], {
             state: {
                 realEstate: [
                     property({
@@ -548,7 +550,7 @@ describe('real-estate table renderer', () => {
     });
 
     it('renderRealEstateTable still renders an ordinary property', () => {
-        const env = load(['html-utils.js', 'tables/real-estate.js'], {
+        const env = load(['html-utils.mjs', 'tables/real-estate.js'], {
             state: { realEstate: [property()] },
         });
         env.run('renderRealEstateTable()');
@@ -559,7 +561,7 @@ describe('real-estate table renderer', () => {
     });
 
     it('renderRealEstateTable edit mode keeps ordinary input ids and values', () => {
-        const env = load(['html-utils.js', 'tables/real-estate.js'], {
+        const env = load(['html-utils.mjs', 'tables/real-estate.js'], {
             state: { realEstate: [property()] },
             editingRealEstate: ['home-1'],
         });
@@ -574,7 +576,7 @@ describe('real-estate table renderer', () => {
 
 describe('positions table renderer', () => {
     const positionsEnv = (positions) =>
-        load(['html-utils.js', 'tables/positions.js'], {
+        load(['html-utils.mjs', 'tables/positions.js'], {
             state: { importedPositions: positions },
             collapsedAccounts: {},
             tableSortColumn: 'value',
@@ -635,15 +637,18 @@ describe('positions table renderer', () => {
 
 describe('projections mitigations renderer', () => {
     const mitigationsEnv = (mitigations) =>
-        load(['html-utils.js', 'projections.js', 'projection-mitigations.js'], {
-            chaosMitigations: [],
-            window: {
-                FireChaos: {
-                    CATALOG: [{ id: 'ev-1', icon: '🔥', label: MARKUP }],
-                    MITIGATIONS: mitigations,
+        load(
+            ['html-utils.mjs', 'projections.js', 'projection-mitigations.js'],
+            {
+                chaosMitigations: [],
+                window: {
+                    FireChaos: {
+                        CATALOG: [{ id: 'ev-1', icon: '🔥', label: MARKUP }],
+                        MITIGATIONS: mitigations,
+                    },
                 },
             },
-        });
+        );
 
     it('renderMitigations escapes mitigation ids, labels and tips', () => {
         const env = mitigationsEnv([
@@ -685,7 +690,7 @@ describe('projections table renderers', () => {
     const projectionsEnv = (settings, networth = 1e9) =>
         load(
             [
-                'html-utils.js',
+                'html-utils.mjs',
                 'projections.js',
                 'projection-mitigations.js',
                 'tables/projections-table.js',

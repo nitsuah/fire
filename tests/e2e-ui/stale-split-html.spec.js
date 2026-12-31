@@ -492,3 +492,153 @@ test('pre-split HTML: a late mitigation script is reconciled', async ({
         .poll(() => page.evaluate(() => chaosMitigations))
         .not.toContain('pet-insurance');
 });
+
+// A page cached from before the helpers became modules (#568) asks for their
+// old .js names, which no longer exist.
+test('pre-module HTML: the renamed helpers are recovered', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const names = [
+        'html-utils',
+        'deploy-mode',
+        'quick-start',
+        'quick-start-facts',
+        'example-figures',
+    ];
+    let renamed = 0;
+    await page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            let body = await response.text();
+            for (const name of names) {
+                const tag = `<script type="module" src="lib/${name}.mjs"></script>`;
+                if (body.includes(tag)) renamed += 1;
+                body = body.replace(
+                    tag,
+                    `<script defer src="lib/${name}.js"></script>`,
+                );
+            }
+            await route.fulfill({ response, body });
+        },
+    );
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    expect(renamed).toBe(names.length);
+    await page.locator('#btn-tab-projections').dispatchEvent('click');
+    await expect(page.locator('#tab-projections')).toHaveClass(/active/);
+    const loaded = await page.evaluate(() => [
+        typeof window.escHtml,
+        typeof window.FireDeployMode,
+        typeof window.FireQuickStart,
+        typeof window.FireQuickStartFacts,
+        typeof window.FireExampleFigures,
+    ]);
+    expect(loaded).toEqual([
+        'function',
+        'object',
+        'object',
+        'object',
+        'object',
+    ]);
+    expect(errors).toEqual([]);
+});
+
+test('pre-module HTML: late projection defaults are filled in', async ({
+    page,
+}) => {
+    await page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            // As an old page: the new modules arrive only through recovery.
+            const body = (await response.text()).replace(
+                /<script type="module" src="lib\/(html-utils|deploy-mode|quick-start|quick-start-facts|example-figures)\.mjs"><\/script>/g,
+                '<script defer src="lib/$1.js"></script>',
+            );
+            await route.fulfill({ response, body });
+        },
+    );
+    let release;
+    const released = new Promise((resolve) => (release = resolve));
+    await page.route('**/lib/quick-start-facts.mjs', async (route) => {
+        await released;
+        await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(async () => {
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/, {
+            timeout: 500,
+        });
+    }).toPass({ timeout: 15000 });
+    release();
+    await expect
+        .poll(() =>
+            page.evaluate(() => Object.keys(state.projectionSettings).length),
+        )
+        .toBeGreaterThan(0);
+});
+
+test('chaos mode can be turned off without its engine', async ({ page }) => {
+    await page.addInitScript(() =>
+        localStorage.setItem(
+            'fire_chaos_mode',
+            JSON.stringify({ enabled: true, seed: 7 }),
+        ),
+    );
+    await page.route('**/lib/chaos-simulate.js', (route) => route.abort());
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.locator('.chaos-btn').first().dispatchEvent('click');
+    await expect(page.locator('.chaos-btn').first()).toHaveAttribute(
+        'aria-pressed',
+        'false',
+    );
+});
+
+// As an old page: the converted helpers arrive only through recovery.
+const servePreModulePage = (page) =>
+    page.route(
+        (url) => url.pathname === '/',
+        async (route) => {
+            const response = await route.fetch();
+            const body = (await response.text()).replace(
+                /<script type="module" src="lib\/(html-utils|deploy-mode|quick-start|quick-start-facts|example-figures)\.mjs"><\/script>/g,
+                '<script defer src="lib/$1.js"></script>',
+            );
+            await route.fulfill({ response, body });
+        },
+    );
+
+test('pre-module HTML: startup waits for a slow html-utils', async ({
+    page,
+}) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await servePreModulePage(page);
+    await page.route('**/lib/html-utils.mjs', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 6500));
+        await route.continue();
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(async () => {
+        await page.locator('#btn-tab-projections').dispatchEvent('click');
+        await expect(page.locator('#tab-projections')).toHaveClass(/active/, {
+            timeout: 500,
+        });
+    }).toPass({ timeout: 20000 });
+    expect(errors).toEqual([]);
+});
+
+test('pre-module HTML: a failed html-utils asks for a reload', async ({
+    page,
+}) => {
+    await servePreModulePage(page);
+    await page.route('**/lib/html-utils.mjs', (route) => route.abort());
+    const dialog = page.waitForEvent('dialog');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const shown = await dialog;
+    expect(shown.message()).toContain('Reload');
+    await shown.dismiss();
+});

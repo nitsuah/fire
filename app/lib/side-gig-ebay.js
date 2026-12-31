@@ -24,12 +24,12 @@ function isApiSyncedEbayEntry(entry) {
 }
 
 // The OAuth `state` cookie protects eBay -> callback; a per-attempt nonce
-// (see oauthStartFlow in html-utils.js) protects callback -> SPA, so a
+// (see oauthStartFlow in html-utils.mjs) protects callback -> SPA, so a
 // crafted /#ebay-connected=<blob> link can't silently connect someone
 // else's eBay account in this browser.
 
 function isBrowserOnlyMode() {
-    // deploy-mode.js knows for certain once state.js's /api/state probe has
+    // deploy-mode.mjs knows for certain once state.js's /api/state probe has
     // answered. Until then, fall back to the revision heuristic — but only
     // after waiting for the probe (see isBrowserOnlyModeAsync) so a status
     // card never paints from the wrong store (#292).

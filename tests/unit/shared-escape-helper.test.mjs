@@ -11,7 +11,7 @@ const listJsFiles = (dir) =>
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- entry.name is a readdir entry under the constant app/lib folder; no request value reaches it
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) return listJsFiles(full);
-        return entry.name.endsWith('.js') ? [full] : [];
+        return /\.m?js$/.test(entry.name) ? [full] : [];
     });
 
 describe('shared escHtml helper', () => {
@@ -21,7 +21,7 @@ describe('shared escHtml helper', () => {
                 /\bfunction\s+escHtml\s*\(/.test(fs.readFileSync(file, 'utf8')),
             )
             .map((file) => path.relative(ROOT, file).split(path.sep).join('/'));
-        expect(declaring).toEqual(['app/lib/html-utils.js']);
+        expect(declaring).toEqual(['app/lib/html-utils.mjs']);
     });
 
     it('is loaded by app/index.html before every lib/tables script', () => {
@@ -29,7 +29,7 @@ describe('shared escHtml helper', () => {
         const srcs = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(
             (m) => m[1],
         );
-        const utilsIndex = srcs.indexOf('lib/html-utils.js');
+        const utilsIndex = srcs.indexOf('lib/html-utils.mjs');
         expect(utilsIndex).toBeGreaterThanOrEqual(0);
         const tableSrcs = srcs.filter((src) => src.startsWith('lib/tables/'));
         expect(tableSrcs.length).toBeGreaterThan(0);

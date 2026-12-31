@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-const { STEPS, quickStartProgress } = require('../../app/lib/quick-start.js');
+const { STEPS, quickStartProgress } = require('../../app/lib/quick-start.mjs');
 const {
     DEFAULT_PROJECTION,
     buildQuickStartFacts,
-} = require('../../app/lib/quick-start-facts.js');
+} = require('../../app/lib/quick-start-facts.mjs');
 
 describe('buildQuickStartFacts', () => {
     it('returns all six false for no input', () => {
@@ -247,7 +247,7 @@ describe('buildQuickStartFacts', () => {
 
 describe('quick start facts: assets and confirmations', () => {
     const { buildQuickStartFacts: build } = createRequire(import.meta.url)(
-        '../../app/lib/quick-start-facts.js',
+        '../../app/lib/quick-start-facts.mjs',
     );
 
     it.each([

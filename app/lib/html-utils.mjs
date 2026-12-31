@@ -1,8 +1,8 @@
 /* ==========================================================================
-   html-utils.js — Shared browser-side HTML encoding utility
+   html-utils.mjs — Shared browser-side HTML encoding utility
    ========================================================================== */
 
-function escHtml(str) {
+export function escHtml(str) {
     if (str == null) return '';
     return String(str)
         .replace(/&/g, '&amp;')
@@ -13,7 +13,7 @@ function escHtml(str) {
 }
 
 // Returns an inline color style on a continuous red→neutral→green scale.
-function pnlColorStyle(pnlPct, maxAbsPct) {
+export function pnlColorStyle(pnlPct, maxAbsPct) {
     if (maxAbsPct < 0.01 || pnlPct === 0) return 'color: var(--text-muted);';
     const norm = Math.max(-1, Math.min(1, pnlPct / maxAbsPct));
     if (norm > 0) {
@@ -35,7 +35,7 @@ function pnlColorStyle(pnlPct, maxAbsPct) {
    the echoed nonce equals the one this tab stored for this attempt.
    -------------------------------------------------------------------------- */
 
-function oauthNewNonce() {
+export function oauthNewNonce() {
     const bytes = new Uint8Array(16);
     crypto.getRandomValues(bytes);
     return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -44,7 +44,7 @@ function oauthNewNonce() {
 // Stores a fresh nonce under pendingKey and navigates to the authorize URL.
 // If the nonce cannot be kept, tells the user and returns false without
 // navigating: the result could not be accepted on return anyway.
-function oauthStartFlow(pendingKey, authorizeUrl) {
+export function oauthStartFlow(pendingKey, authorizeUrl) {
     const nonce = oauthNewNonce();
     try {
         sessionStorage.setItem(pendingKey, nonce);
@@ -60,7 +60,7 @@ function oauthStartFlow(pendingKey, authorizeUrl) {
 
 // Parses '#<prefix>-(connected|error)=<value>&n=<32 lowercase hex>' with
 // string methods only. Returns { kind, value, nonce } or null.
-function oauthParseHash(hash, prefix) {
+export function oauthParseHash(hash, prefix) {
     const head = `#${prefix}-`;
     if (!hash.startsWith(head)) return null;
     const rest = hash.slice(head.length);
@@ -80,7 +80,7 @@ function oauthParseHash(hash, prefix) {
 // the hash is not an OAuth result for that prefix; otherwise clears the hash
 // and the stored nonce and returns { ok, kind, value }. ok is true only when
 // the echoed nonce matches the stored one.
-function oauthTakeResult(prefix, pendingKey) {
+export function oauthTakeResult(prefix, pendingKey) {
     const hash = window.location.hash || '';
     const match = oauthParseHash(hash, prefix);
     const anyResult =
@@ -114,4 +114,16 @@ function oauthTakeResult(prefix, pendingKey) {
         return { ok: false };
     }
     return { ok: true, kind: match.kind, value };
+}
+
+// Temporary bridge for the classic page scripts (#568).
+if (typeof window !== 'undefined') {
+    Object.assign(window, {
+        escHtml,
+        pnlColorStyle,
+        oauthNewNonce,
+        oauthStartFlow,
+        oauthParseHash,
+        oauthTakeResult,
+    });
 }

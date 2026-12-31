@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
+import { asClassic } from './load-classic-scripts.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
 const htmlUtilsSource = fs.readFileSync(
-    new URL('../../app/lib/html-utils.js', import.meta.url),
+    new URL('../../app/lib/html-utils.mjs', import.meta.url),
     'utf8',
 );
 
@@ -78,7 +79,7 @@ function hostedHarness() {
     });
 
     // Run html-utils first to get escHtml
-    vm.runInContext(htmlUtilsSource, context);
+    vm.runInContext(asClassic(htmlUtilsSource), context);
 
     // Run spending-upload script
     vm.runInContext(spendingSource, context);

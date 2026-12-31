@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { asClassic } from './load-classic-scripts.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import etsyHandler from '../../netlify/functions/etsy.mjs';
@@ -203,9 +204,11 @@ describe('browser helpers bind a result to the attempt that started it', () => {
             history: { replaceState: vi.fn() },
         });
         vm.runInContext(
-            fs.readFileSync(
-                new URL('../../app/lib/html-utils.js', import.meta.url),
-                'utf8',
+            asClassic(
+                fs.readFileSync(
+                    new URL('../../app/lib/html-utils.mjs', import.meta.url),
+                    'utf8',
+                ),
             ),
             context,
         );

@@ -28,8 +28,8 @@ var state = {
     spendingTransactions: [],
     merchantCategoryOverrides: {},
     chaosProfile: null,
-    // quick-start-facts.js (loaded first) holds the one set of projection defaults.
-    projectionSettings: { ...FireQuickStartFacts.DEFAULT_PROJECTION },
+    // quick-start-facts.mjs (loaded first) holds the one set of projection defaults.
+    projectionSettings: { ...globalThis.FireQuickStartFacts?.DEFAULT_PROJECTION },
     importedFiles: []
 };
 
@@ -131,8 +131,7 @@ function initCspEventDelegation() {
     });
 }
 
-// html-utils.js defines this. The copy in the offline cache may predate that,
-// so keep the positions table rendering, uncoloured, until a reload online.
+// A cached html-utils can predate this; keep the positions table rendering, uncoloured, until a reload online.
 if (typeof window.pnlColorStyle !== 'function') {
     window.pnlColorStyle = () => 'color: var(--text-muted);';
 }
@@ -141,6 +140,11 @@ if (typeof window.pnlColorStyle !== 'function') {
 // scripts. That page has no tag for a file split out since, so fetch it here.
 // [file, is it loaded, must run in list order (chaos-events needs simulate)]
 const SPLIT_SCRIPTS = [
+    ['html-utils.mjs', () => typeof window.escHtml === 'function'],
+    ['deploy-mode.mjs', () => !!window.FireDeployMode],
+    ['quick-start.mjs', () => !!window.FireQuickStart],
+    ['quick-start-facts.mjs', () => !!window.FireQuickStartFacts],
+    ['example-figures.mjs', () => !!window.FireExampleFigures],
     ['projections-controls.js', () => typeof window.toggleMitigation === 'function'],
     ['tables/diversification-tips.js', () => typeof DIVERSIFICATION_TIPS !== 'undefined'],
     ['managers/settings.js', () => typeof window.loadSettingsTab === 'function'],
@@ -185,6 +189,7 @@ async function loadMissingSplitScripts(missing) {
                 const script = document.createElement('script');
                 script.src = src;
                 script.async = !ordered;
+                if (src.endsWith('.mjs')) script.type = 'module';
                 script.onload = resolve;
                 script.onerror = () => {
                     console.error(`Could not load ${src}; reload when online.`);
@@ -201,14 +206,18 @@ async function loadMissingSplitScripts(missing) {
         }),
     ]);
     clearTimeout(timer);
-    // Wrapped, so that awaiting this function does not wait for the loads.
+    // Wrapped, so awaiting this does not wait for the loads.
     return inTime ? null : { loads };
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
     const missing = SPLIT_SCRIPTS.filter((entry) => !entry.loaded());
     const late = missing.length ? await loadMissingSplitScripts(missing) : null;
+    // Renderers need it to escape: wait past the deadline (it is listed first), never run without.
+    if (typeof window.escHtml !== 'function') await late?.loads[0];
+    if (typeof window.escHtml !== 'function') return alert('Part of the app did not load. Reload when online.');
     standInForMissingParts();
+    Object.assign(state.projectionSettings, window.FireQuickStartFacts?.DEFAULT_PROJECTION);
     await loadStateFromServer();
     // Reconcile persisted mitigation picks against the fully restored household profile.
     pruneInapplicableMitigations();
@@ -240,7 +249,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Initial Render
     refreshAllUI();
-
+    if (missing.length) catchUpRecovered();
     // Kick off background price refresh (every 5 minutes)
     schedulePriceRefresh();
     scheduleMetalsRefresh();
@@ -251,17 +260,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Settings may have been opened before its script arrived. Fill its
             // fields at once, even mid-edit: its save handlers are now live, and
             // a change made to unfilled controls would overwrite what is saved.
-            if (
-                !settingsReady &&
-                typeof window.loadSettingsTab === 'function'
-            ) {
+            if (!settingsReady && typeof window.loadSettingsTab === 'function') {
                 settingsReady = true;
                 const tab = document.getElementById('tab-settings');
                 if (tab?.classList.contains('active')) window.loadSettingsTab();
             }
-            if (
-                !barReady && window.compactFireBarReady === true
-            ) {
+            if (!barReady && window.compactFireBarReady === true) {
                 barReady = true;
                 startCompactFireBar();
             }
@@ -269,20 +273,28 @@ document.addEventListener('DOMContentLoaded', async () => {
                 // A late part may hold picks or a saved chaos mode that the
                 // controls and the profile have not been applied to yet.
                 pruneInapplicableMitigations();
-                if (
-                    !controlsReady &&
-                    typeof window.toggleMitigation === 'function'
-                ) {
+                if (!controlsReady && typeof window.toggleMitigation === 'function') {
                     controlsReady = true;
                     initProjectionsManager();
                 }
                 window.syncChaosButtons?.();
                 window.syncChaosProfilePanel?.();
+                catchUpRecovered();
                 refreshAllUI();
             });
         }),
     );
 });
+
+// Redraw what only draws once, and fill late defaults.
+function catchUpRecovered() {
+    const defaults = window.FireQuickStartFacts?.DEFAULT_PROJECTION;
+    state.projectionSettings = { ...defaults, ...state.projectionSettings };
+    window.applyProjectionSettingsToForm?.();
+    window.renderCoinTrackerCard?.();
+    window.checkPlaidConnection?.();
+    window.refreshQuickStart?.({ cached: true });
+}
 
 // Late recovery rebuilds inputs, so it waits until nothing is being edited.
 function whenNotEditing(run) {
@@ -290,9 +302,7 @@ function whenNotEditing(run) {
     else run();
 }
 
-/* ==========================================================================
-   UI Refresh & Computations
-   ========================================================================== */
+/* UI Refresh & Computations */
 
 function refreshAllUI() {
     calculateEbayProfit();
@@ -352,9 +362,7 @@ function editExpenseField(inputId) {
     setTimeout(() => window.revealControl?.(inputId), 0);
 }
 
-/* ==========================================================================
-   Aggregate Helpers (global wrappers around state)
-   ========================================================================== */
+/* Aggregate Helpers (global wrappers around state) */
 
 // Thin wrappers binding the shared aggregates (lib/aggregates.js — the same
 // code the server, MCP server and tests use) to the global `state`, so
@@ -417,10 +425,7 @@ function getAggregateVehicles() {
 function getAggregateNetWorth() {
     return fireAgg.getAggregateNetWorth(state);
 }
-
-/* ==========================================================================
-   Investment Positions Table (Collapsible Account Groups)
-   ========================================================================== */
+/* Investment Positions Table (Collapsible Account Groups) */
 
 
 function sortPositions(positions) {
@@ -482,9 +487,7 @@ window.toggleAccountGroup = function(accName) {
     renderDashboardTopPositionsTable();
 };
 
-/* ==========================================================================
-   Utility Functions
-   ========================================================================== */
+/* Utility Functions */
 
 function formatCurrency(val) {
     const num = Number(val);

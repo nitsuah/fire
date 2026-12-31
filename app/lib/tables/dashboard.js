@@ -143,7 +143,7 @@ function initGrowthSizeControls() {
     );
 }
 
-// escHtml comes from lib/html-utils.js (loaded first in index.html).
+// escHtml comes from lib/html-utils.mjs (loaded first in index.html).
 
 // All annual income for savings-rate purposes: salary + estimated
 // interest/yield (banner Annual Income) + side-hustle net annualized from

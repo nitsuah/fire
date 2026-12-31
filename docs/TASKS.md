@@ -248,6 +248,7 @@ for shipped capabilities. Its follow-up items are below._
   - Context: the SPA loads ~40 plain `<script>` files that share one global scope, so any helper is a cross-file global by design. Fixing just `fetchJson` would mean converting every consumer to `import`; doing it properly means moving the frontend to ES modules with a bundler (or native `type="module"`) as one migration.
   - Acceptance Criteria: decision recorded (native modules vs. bundler), helpers exported/imported explicitly, `no-undef` lint enforced for cross-file references, and the Playwright suite still green.
   - [x] Native-module migration step 2: `ens-lookup.js` imports `fetchJson` directly (#634).
+  - [x] Layer 1 of 4: the shared helpers are ES modules with window bridges (#568).
 
 ---
 

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { asClassic } from './load-classic-scripts.mjs';
 import {
     ebayBuildOutcome,
     ebayReadOutcome,
@@ -217,7 +218,7 @@ function hostedHarness() {
         console,
     });
     context.crypto = globalThis.crypto;
-    vm.runInContext(source('html-utils.js'), context);
+    vm.runInContext(asClassic(source('html-utils.mjs')), context);
     vm.runInContext(source('ebay-status.js'), context);
     vm.runInContext(source('side-gig-ebay.js'), context);
     vm.runInContext(source('side-gig.js'), context);
@@ -604,7 +605,7 @@ describe('self-hosted eBay status request failures', () => {
             FireDeployMode: { whenKnown: async () => {} },
             console,
         });
-        vm.runInContext(source('html-utils.js'), context);
+        vm.runInContext(asClassic(source('html-utils.mjs')), context);
         vm.runInContext(source('ebay-status.js'), context);
         vm.runInContext(source('side-gig-ebay.js'), context);
         return { context, status: els['ebay-sync-status'] };

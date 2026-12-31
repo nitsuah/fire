@@ -11,7 +11,7 @@ const PLAID_HOSTED_SYNC_KEY = 'fire_plaid_hosted_sync_enabled';
 const PLAID_HOSTED_ACCESS_KEY = 'fire_plaid_hosted_access_key';
 
 // Hosted means "no server behind this deploy", the same answer every other
-// provider card uses (deploy-mode.js, from the /api/state probe). The
+// provider card uses (deploy-mode.mjs, from the /api/state probe). The
 // hostname list only covers the moment before that probe has answered.
 function isHostedPlaid() {
     if (typeof FireDeployMode !== 'undefined' && !FireDeployMode.isUnknown())
