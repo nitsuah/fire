@@ -289,3 +289,18 @@ function updateSortHeaders() {
         if (col === tableSortColumn) th.classList.add(`sort-${tableSortDir}`);
     });
 }
+
+export {
+    isQuotedToday,
+    getPortfolioDayChange,
+    renderDashboardTopPositionsTable,
+    updateSortHeaders,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    isQuotedToday,
+    getPortfolioDayChange,
+    renderDashboardTopPositionsTable,
+    updateSortHeaders,
+});

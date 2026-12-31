@@ -161,3 +161,16 @@ function computeEffectiveTaxRate(grossIncome, filingState) {
     const effectiveRate = Math.round((totalTax / grossIncome) * 100);
     return Math.min(Math.max(effectiveRate, 0), 50);
 }
+
+export {
+    syncExpenseInputsFromState,
+    initExpenseManager,
+    computeEffectiveTaxRate,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    syncExpenseInputsFromState,
+    initExpenseManager,
+    computeEffectiveTaxRate,
+});

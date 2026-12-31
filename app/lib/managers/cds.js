@@ -130,3 +130,8 @@ window.saveEditCD = async function (id) {
         refreshAllUI();
     }
 };
+
+export { initCDManager };
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, { initCDManager });

@@ -132,3 +132,5 @@
         module.exports = MITIGATIONS;
     else root.FireChaosMitigations = MITIGATIONS;
 })(globalThis);
+
+export {};

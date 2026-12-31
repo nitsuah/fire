@@ -300,3 +300,5 @@
         }
     }
 })(globalThis);
+
+export {};

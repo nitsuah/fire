@@ -278,3 +278,18 @@ function parseFidelityPositions(rows) {
     }
     return importedCount;
 }
+
+export {
+    initCSVImport,
+    setFidelityImportDisabled,
+    parseCSVText,
+    parseFidelityPositions,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    initCSVImport,
+    setFidelityImportDisabled,
+    parseCSVText,
+    parseFidelityPositions,
+});

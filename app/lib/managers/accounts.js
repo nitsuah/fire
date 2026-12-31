@@ -407,3 +407,8 @@ window.refreshMetalAccount = async function (id) {
         });
     }
 };
+
+export { initAccountsManager };
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, { initAccountsManager });

@@ -58,3 +58,8 @@ function plaidLinkLabel(data) {
     if (data.connected) return 'Link Another Account via Plaid';
     return 'Link Investment Account via Plaid';
 }
+
+export { plaidStatusBadge, plaidLinkLabel };
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, { plaidStatusBadge, plaidLinkLabel });

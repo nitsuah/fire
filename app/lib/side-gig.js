@@ -301,3 +301,22 @@ function initEbayReportUpload() {
         }
     });
 }
+
+export {
+    showSideGigToast,
+    initSideGigManager,
+    initSideGigLedgerActions,
+    importEbayReportText,
+    importMarketplaceReportText,
+    initEbayReportUpload,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    showSideGigToast,
+    initSideGigManager,
+    initSideGigLedgerActions,
+    importEbayReportText,
+    importMarketplaceReportText,
+    initEbayReportUpload,
+});

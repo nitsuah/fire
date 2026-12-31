@@ -368,3 +368,22 @@ function initProjectionsManager() {
         });
     });
 }
+
+export {
+    rehydrateChaosProfile,
+    syncChaosProfilePanel,
+    syncChaosButtons,
+    applyProjectionSettingsToForm,
+    applyProjSettingsPreset,
+    initProjectionsManager,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    rehydrateChaosProfile,
+    syncChaosProfilePanel,
+    syncChaosButtons,
+    applyProjectionSettingsToForm,
+    applyProjSettingsPreset,
+    initProjectionsManager,
+});

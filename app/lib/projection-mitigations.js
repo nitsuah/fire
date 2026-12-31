@@ -150,3 +150,38 @@ function renderMitigations(raw) {
         );
     });
 }
+
+export {
+    CHAOS_STORAGE_KEY,
+    loadChaosMode,
+    chaosMode,
+    MITIGATION_STORAGE_KEY,
+    chaosMitigations,
+    pruneInapplicableMitigations,
+    renderMitigations,
+};
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, {
+    CHAOS_STORAGE_KEY,
+    loadChaosMode,
+    MITIGATION_STORAGE_KEY,
+    pruneInapplicableMitigations,
+    renderMitigations,
+});
+Object.defineProperties(globalThis, {
+    chaosMode: {
+        configurable: true,
+        get: () => chaosMode,
+        set: (v) => {
+            chaosMode = v;
+        },
+    },
+    chaosMitigations: {
+        configurable: true,
+        get: () => chaosMitigations,
+        set: (v) => {
+            chaosMitigations = v;
+        },
+    },
+});

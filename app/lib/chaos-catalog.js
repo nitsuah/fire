@@ -443,3 +443,5 @@
     if (typeof module !== 'undefined' && module.exports) module.exports = ALL;
     else root.FireChaosCatalog = ALL;
 })(globalThis);
+
+export {};

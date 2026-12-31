@@ -110,3 +110,8 @@ window.saveEditVehicle = async function (id) {
     await saveState();
     refreshAllUI();
 };
+
+export { initVehiclesManager };
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, { initVehiclesManager });

@@ -21,6 +21,7 @@ export function scriptsInPageOrder(pattern) {
 // context across files: import lines and `export` keywords removed.
 export const asClassic = (source) =>
     source
+        .replace(/^\/\/ window bridges[\s\S]*$/m, '')
         .replace(/^import [\s\S]*?;$/gm, '')
         .replace(/^export \{[\s\S]*?\};$/gm, '')
         .replace(/^export /gm, '');

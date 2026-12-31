@@ -353,3 +353,8 @@ window.checkAndNotify = function (s, sendPush) {
 
 // Exposed so refreshAllUI() can call it after state is loaded
 window.updateNotifUI = _updateNotifUI;
+
+export { _updateNotifUI };
+
+// window bridges: removed once every reader imports these (#568).
+Object.assign(globalThis, { _updateNotifUI });
