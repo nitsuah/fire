@@ -9,10 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Security
-
-- Require `ws` 8.23.4 or later, which fixes four high-severity denial-of-service advisories.
-
 ### Changed
 
 - Split the remaining code files over 500 lines into smaller modules. Code moved only; behavior is unchanged (#788).
@@ -87,6 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Require `ws` 8.23.4 or later, which fixes four high-severity denial-of-service advisories.
 - Add regression coverage that the global API-key gate protects Etsy status, toggle, and disconnect routes against missing and incorrect credentials.
 
 - CI: run the risk guard from the trusted base-branch workflow after bootstrap.
