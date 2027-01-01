@@ -6,7 +6,7 @@ const css = readFileSync(
     'utf8',
 );
 const spec = readFileSync(
-    new URL('../../tests/e2e-ui/dashboard-layout.spec.js', import.meta.url),
+    new URL('../../tests/e2e-ui/dashboard-widths.spec.js', import.meta.url),
     'utf8',
 );
 const capture = readFileSync(
